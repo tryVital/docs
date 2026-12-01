@@ -40,25 +40,25 @@ Provide these values in `patient_details` when [creating an order](/api-referenc
 
 | Modality | SMS | Email |
 | --- | --- | --- |
-| [At-home test kit](/lab/testkits/overview) | Yes | No |
+| [At-home test kit](/lab/testkits/overview) | Yes | Results-ready only |
 | [Mobile phlebotomy](/lab/at-home-phlebotomy/overview) | Yes | Yes |
 | [Walk-in](/lab/walk-in/overview) | Yes | Yes |
 | [On-site collection](/lab/on-site-collection/overview) | Yes | Yes |
 
 ## At-home test kits
 
-At-home test kit communications use SMS only. Junction does not send patient emails for this modality.
+At-home test kit lifecycle updates use SMS. Junction also sends a results-ready email when the order moves to `completed`, if patient email is enabled and the order includes a patient email address.
 
 The following communications correspond to events in the [test kit order lifecycle](/lab/testkits/order-lifecycle):
 
-| Event | Default SMS template |
-| --- | --- |
-| Order created with `ordered` status | Hey `{receiver_name}`,<br />Your order for the `{team_name}` health kit has been placed! We'll update you with where it is in the process via messages. |
-| Kit moves to `transit_customer` | Your order for the `{team_name}` test kit is in transit, and should be arriving by `{eta}`. |
-| Kit moves to `out_for_delivery` | Your order for the `{team_name}` test kit is out for delivery, and should be arriving by today |
-| Sample moves to `delivered_to_lab` | Your test kit has arrived at our labs. We're processing your sample now! |
-| Order moves to `completed` | The lab has finished processing your test kit, and your results should be ready soon. |
-| Order moves to `cancelled` | Hey, your order for the `{team_name}` test kit has been cancelled. If this is by accident please contact support. |
+| Event | Default SMS template | Email |
+| --- | --- | --- |
+| Order created with `ordered` status | Hey `{receiver_name}`,<br />Your order for the `{team_name}` health kit has been placed! We'll update you with where it is in the process via messages. | None |
+| Kit moves to `transit_customer` | Your order for the `{team_name}` test kit is in transit, and should be arriving by `{eta}`. | None |
+| Kit moves to `out_for_delivery` | Your order for the `{team_name}` test kit is out for delivery, and should be arriving by today | None |
+| Sample moves to `delivered_to_lab` | Your test kit has arrived at our labs. We're processing your sample now! | None |
+| Order moves to `completed` | The lab has finished processing your test kit, and your results should be ready soon. | Sends a results-ready email when patient email is enabled and the order includes a patient email address |
+| Order moves to `cancelled` | Hey, your order for the `{team_name}` test kit has been cancelled. If this is by accident please contact support. | None |
 
 ### Collection reminders
 
@@ -87,7 +87,7 @@ The following communications correspond to events in the [mobile phlebotomy orde
 | Appointment is confirmed | Your appointment with the phlebotomist has been booked at `{date}`! You can reschedule or cancel using the following link `{booking_link}`. | Provides the appointment time and management link when email is enabled |
 | Appointment is cancelled | Hey, your at-home-phlebotomy appointment at `{date}` for the `{team_name}` has been cancelled. You can rebook using the following link `{booking_link}`. | Confirms the cancellation and provides a rebooking link when email is enabled |
 | Draw is completed | Your at-home phlebotomy draw is complete! We're delivering your sample to the lab for processing. | None |
-| Order moves to `completed` | The lab has finished processing your blood sample, and your results should be ready soon. | None |
+| Order moves to `completed` | The lab has finished processing your blood sample, and your results should be ready soon. | Sends a results-ready email when patient email is enabled and the order includes a patient email address |
 | Order moves to `cancelled` | Hey, your order for the `{team_name}` at-home-phlebotomy appointment has been cancelled. If this is by accident please contact support. | None |
 
 When email and SMS are both enabled, requisition creation produces both communications. Appointment status updates are delivered by email; SMS is the fallback when email is disabled and SMS is enabled.
@@ -105,7 +105,7 @@ Junction sends communications for selected events—not every status in the [wal
 | Junction appointment is confirmed | Your appointment with the lab has been booked at `{date}` over at `{address}`! Here's your appointment key: `{appointment_key}`. | None |
 | Junction appointment is cancelled | Hey, your lab appointment at `{date}` for `{team_name}` has been cancelled. | None |
 | Order moves to `redraw_available` | Hi `{patient_first_name}`, your `{team_name}` results have come back with at least one missing biomarker. We recommend a redraw to complete your lab testing. We will send you an email shortly with more information. | Sends a redraw notification and, when available, a new requisition PDF |
-| Order moves to `completed` | Your results have finished processing, and your results should be ready soon. | None |
+| Order moves to `completed` | Your results have finished processing, and your results should be ready soon. | Sends a results-ready email when patient email is enabled and the order includes a patient email address |
 | Order moves to `cancelled` | Hey, your order for the `{team_name}` walk-in-test has been cancelled. If this is by accident please contact support. | None |
 
 Statuses not listed in this table do not produce a default patient communication. For example, Junction does not send a default patient message for `partial_results`, `sample_error`, or `requisition_bypassed`.
@@ -206,7 +206,7 @@ The following communications correspond to events in the [on-site collection ord
 | Order created with `ordered` status | Hi `{patient_first_name}`, your lab test with `{team_name}` has been ordered. Updates will be sent here. If you need help, please ask your on-site provider as this is a no-reply phone number. | None |
 | Order moves to `requisition_created` | Your lab order form is ready! Please check your email for the PDF and follow your provider's instructions for sample collection. You will receive follow-up communications when results are ready. | Provides the requisition PDF and collection instructions |
 | Draw is completed | Your on-site collection is complete! We're delivering your sample to the lab for processing. | None |
-| Order moves to `completed` | Your results have finished processing and should be ready soon. | None |
+| Order moves to `completed` | Your results have finished processing and should be ready soon. | Sends a results-ready email when patient email is enabled and the order includes a patient email address |
 | Order moves to `cancelled` | Hey, your order for the `{team_name}` on-site collection has been cancelled. If this is by accident, please contact support. | None |
 
 ## Customize or replace Junction communications
