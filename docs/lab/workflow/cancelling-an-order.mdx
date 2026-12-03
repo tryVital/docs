@@ -5,6 +5,26 @@ description: "Cancel lab test orders based on their current status and collectio
 
 Order cancellation depends on the current status of your order and its collection method. Orders follow a finite state machine (FSM) with specific rules governing when cancellation is permitted.
 
+## Grouped test-kit fulfillments
+
+Cancel all kits in a fulfillment through that fulfillment. Individual child orders cannot be cancelled or recreated:
+
+```http
+POST /v3/testkit_fulfillment/{testkit_fulfillment_id}/cancel
+```
+
+Use team credentials. User-scoped credentials cannot cancel a fulfillment. A missing fulfillment or one owned by another team returns `404`.
+
+A new request returns `409` once any parcel has been reported, including a parcel still in `pre_transit`. Before that cutoff, the endpoint returns the current fulfillment resource:
+
+- `cancelled`: cancellation is complete for the fulfillment and its child orders.
+- `cancellation_pending`: cancellation is not confirmed. This includes uncertain submission or cancellation responses; do not treat a successful HTTP response as proof that the kits were cancelled.
+- A delivery status such as `ordered` or `transit_customer`: DOT rejected cancellation. Child orders remain unchanged.
+
+Repeating a request while cancellation is pending or complete returns the current fulfillment without another DOT cancellation request, even if a parcel has since appeared. Uncertain provider outcomes remain pending while the recovery contract is being confirmed; repeated requests do not resolve that uncertainty. Acceptance remains recorded as `submission_status: accepted` if DOT had accepted the order before cancellation.
+
+Cancellation changes emit `labtest.testkit_fulfillment.updated`. A confirmed warehouse-state rejection also emits `labtest.testkit_fulfillment.cancellation_failed`, containing the fulfillment ID, current status, and a customer-safe explanation. These events are team-scoped; individual child lifecycle webhooks continue.
+
 <Warning>
 **Important timing considerations to avoid financial costs:**
 
