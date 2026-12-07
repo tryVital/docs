@@ -4,6 +4,7 @@ description: "Connect Fitbit and Pixel Watch data through Junction's Google Heal
 ---
 
 import BYOO from '/snippets/byoo.mdx';
+import OrgManagementAPI from '/snippets/org-management-api-upsell.mdx';
 
 <Info>
 Junction's default Google Health OAuth application is conditionally approved and available while Junction completes the required Cloud Application Security Assessment (CASA). Teams using Junction's default application do not need to complete a separate assessment. Customers using their own OAuth application remain responsible for Google's verification and CASA requirements.
@@ -71,6 +72,35 @@ Google Health covers the primary Junction resources used by Fitbit integrations 
 <Note>
 This is resource-level parity, not a guarantee of identical fields or data availability. Granted scopes, device capabilities, recorded source data, and the user's synchronization state determine which fields and resources are populated.
 </Note>
+
+## Restrict data sources
+
+<OrgManagementAPI />
+
+Google Health merges data from every source synchronized to a user's Google Account, including Fitbit and Pixel devices, manual entries, phone-estimated activity, and third-party apps that sync through Health Connect or Apple Health. To ingest only some of these sources, set a [data source family](https://developers.google.com/health/filters#filter_by_data_source_family) for your team.
+
+| Value | Data Junction ingests |
+| --- | --- |
+| `null` (default) | All sources |
+| `google-wearables` | Google and Fitbit trackers only. Manual entries, phone-estimated data, and third-party apps are excluded. |
+| `google-sources` | Google first-party data: trackers, manual entries in Google apps, and Health Connect data written by Google apps |
+
+Set the value for each environment with [Update Team](/api-reference/org-management/team/update-team). Set it to `null` to return to all sources.
+
+```json
+{
+  "production": {
+    "google_health_data_source_family": "google-wearables"
+  }
+}
+```
+
+The setting applies to every Google Health connection in the team, with Junction's default application or your own. Google applies the family before it returns records or computes totals, so daily summaries such as steps include only the selected sources.
+
+- Users whose data comes only from excluded sources, such as an iPhone or Apple Watch, receive no Google Health data.
+- Sleep sessions keep their original source details. Where sessions from the selected sources overlap, Junction keeps Google's reconciled session.
+- Workout streams, profile, and devices are not filtered by source.
+- A change applies to data fetches that start after it. Data ingested earlier is not removed or re-fetched.
 
 ## Configure Bring Your Own OAuth
 
