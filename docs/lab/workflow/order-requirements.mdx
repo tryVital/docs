@@ -32,6 +32,8 @@ Patient names must conform to a specific regex pattern due to lab restrictions. 
 - Spaces are only allowed between words
 - Cannot start or end with a space
 - Cannot have consecutive spaces
+- A period (.) must be followed by a space, unless it is the last character
+- Must be at most 50 characters
 
 **Valid Name Examples:**
 - `John`
@@ -39,6 +41,8 @@ Patient names must conform to a specific regex pattern due to lab restrictions. 
 - `O'Connor`
 - `Dr. Smith`
 - `Jean-Pierre`
+- `St. Louis`
+- `Jr.`
 
 **Invalid Name Examples:**
 - ` John` (starts with space)
@@ -46,6 +50,8 @@ Patient names must conform to a specific regex pattern due to lab restrictions. 
 - `-John` (starts with hyphen)
 - `John@Smith` (contains @)
 - `José` (contains accented character)
+- `St.Louis` (period not followed by a space)
+- `john.smith@example.com` (contains @)
 
 
 ## Minors
