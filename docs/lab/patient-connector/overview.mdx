@@ -77,7 +77,7 @@ Connecting asks the patient to sign in and approve the connection, and nothing e
 | `book_appointment` | Books a slot for a paid order. |
 | `reschedule_appointment` | Moves an existing appointment to a new slot. |
 | `cancel_appointment` | Cancels an appointment. The order stays active. |
-| `list_orders` | Lists the patient's orders with status, appointment and whether a requisition is ready. |
+| `list_orders` | Lists the patient's orders with status, appointment, alerts and whether a requisition is ready. |
 | `get_results` | Returns an order's results marker by marker, with a disclaimer. |
 | `get_order_document` | Returns a short-lived download link for the requisition form or the results PDF. |
 | `get_support_contact` | Returns the provider's name and support contact. |
@@ -98,6 +98,7 @@ The server's instructions tell agents to read `junction://guides/patient_journey
 Your agent must follow the patient journey guide. In particular, it must:
 
 - Show disclaimers returned with results and documents word for word.
+- Lead with any `action_required` order alerts when it reports on orders.
 - Show the patient the price and get their agreement before it opens checkout, and confirm before it pays, books, moves or cancels anything.
 - Report results as the lab gives them, without interpreting them or giving medical advice, and point the patient to their clinician.
 - Tell a patient who describes a possible emergency to call 911 or go to the nearest emergency room, before anything else.
@@ -113,6 +114,32 @@ Platforms with a Stripe Link wallet can pay in the conversation instead: once ch
 Purchases can't be changed. To change the slot or replace an expired payment link before paying, call `create_checkout` again; this cancels the patient's earlier unpaid checkouts for that panel and releases their held slots. Use `get_checkout` to follow a payment and `cancel_checkout` to cancel an unpaid checkout.
 
 If the patient picks an appointment slot before paying, pass it to `create_checkout` and the slot is held through checkout. Slots chosen before payment start at least a day out; for a sooner visit, the patient pays first and the agent books afterwards. Labcorp slots can't be held before payment yet. A new order can take a few minutes to appear in `list_orders` after payment.
+
+## Order status and alerts
+
+Each order from `list_orders` has a `status`:
+
+| Status | Meaning |
+| --- | --- |
+| `visit_needed` | Paid. The patient can book a visit or walk in with their requisition. |
+| `appointment_pending` | The lab is still confirming an appointment. |
+| `appointment_scheduled` | The patient has a confirmed appointment. |
+| `partial_results` | Some results are in; the rest are still to come. |
+| `results_ready` | All results are in. |
+| `sample_problem` | The lab reported a problem with the sample. |
+| `redraw_needed` | The patient needs to give another sample. |
+| `cancelled` | The order was cancelled. |
+
+An order can also carry `alerts` about things that need the patient's attention. Each alert has a `kind`, such as `redraw` or `refund`, a `status`, a `description` and an `updated_at` time.
+
+| Alert status | Meaning |
+| --- | --- |
+| `action_required` | The patient needs to do something. The description says what. |
+| `action_taken` | A step is underway, such as a redraw appointment awaiting confirmation. |
+| `info` | An update for the patient. No action needed. |
+| `resolved` | History. The current order and appointment show what happened. |
+
+For a `redraw` alert that needs action, the agent can look for appointment slots for the order straight away, even before `requisition_available` is true. The patient journey guide covers how to explain each alert.
 
 ## Results and documents
 
