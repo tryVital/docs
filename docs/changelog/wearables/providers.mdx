@@ -3,6 +3,21 @@ title: "Providers and Resources"
 description: "Changelog of wearable provider updates including Health SDK Explicit Connect mode, sync progress logs, and provider-specific improvements."
 ---
 
+### Oura: VO2 max (Dec 2026)
+
+Our Oura integration now supports VO2 max, shown as Cardio Capacity in the Oura app.
+
+<Accordion icon="heart-pulse" iconType="duotone" title="Details" defaultOpen>
+VO2 max requires the Oura `heart_health` scope, which Junction Link now requests. Existing connections without this
+scope continue to work but do not receive VO2 max. Users can reconnect Oura to grant it.
+
+If your team sets [Team Scope Requirements](/changelog/wearables/api#team-scope-requirements-apr-2024) for Oura, add
+`heart_health` to the [Set Team Scope Requirements](/api-reference/org-management/team-scope-requirements/upsert-team-scope-requirements) configuration to receive VO2 max.
+
+Check out the [Get VO2 Max](/api-reference/data/timeseries/vo2-max) endpoint and
+the [VO2 Max Created](/event-catalog/daily.data.vo2_max.created) event for more information.
+</Accordion>
+
 ### Sleep summary: nullable sleep stage fields (Oct 2026)
 
 The [Sleep summary](/api-reference/data/sleep/get-summary) now includes nullable stage duration fields, in seconds:
