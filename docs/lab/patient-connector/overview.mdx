@@ -15,57 +15,64 @@ Typical integrations include:
 - **Health and wellness apps** whose own agent orders and explains tests for their members.
 - **Agentic systems** that run lab testing as one step in a wider workflow, such as a care or coaching program.
 
-Each connection is authorized by one patient and acts only for that patient. Junction remains the provider of record for ordering, payment, scheduling and results, and your agent drives the conversation.
+Each connection is authorized by one patient and acts only for that patient. Junction handles ordering, payment, scheduling and results, and your agent drives the conversation.
 
 ## How it works
 
 1. **Your team gets its own server.** Junction provisions an MCP server for your team, with the panels your patients can order and their prices.
-2. **The patient connects.** Your platform starts an OAuth flow and the patient approves the connection. Your agent can list panels and prices straight away.
-3. **The agent helps the patient choose and pay.** When the patient picks a panel, the agent opens a checkout session and gives the patient a secure, hosted checkout link. The checkout page collects any missing patient details and consent, including HIPAA authorization, and takes payment. Card details never pass through your agent.
-4. **The agent books the visit.** The agent finds slots at nearby patient service centers, and books, moves or cancels the appointment. The patient can also walk in with their requisition form.
-5. **The agent tracks the order and shares results.** The agent reports where the order stands and, once results arrive, returns them marker by marker with the lab's PDF report.
+2. **The patient connects.** Your platform starts an OAuth flow, and the patient signs in and approves the connection. Your agent can list panels and prices straight away.
+3. **The patient sets up once.** Before their first order, the agent shares a secure setup link where the patient enters their details and accepts the terms and HIPAA authorization.
+4. **The agent helps the patient choose and pay.** Once the patient agrees to a panel's price, the agent opens checkout and shares a secure payment link. Card details never pass through your agent.
+5. **The agent books the visit.** The agent finds slots at nearby patient service centers, and books, moves or cancels the appointment. The patient can also walk in with their requisition form.
+6. **The agent tracks the order and shares results.** The agent reports where the order stands and, once results arrive, returns them marker by marker with the lab's PDF report.
 
 ## Getting access
 
 The Patient MCP server is in closed beta. Contact your Junction account team to enable it for your team. We'll configure:
 
 - the panels your patients can order, and their pricing
+- how patients sign in when they connect
 - the support contact the agent gives patients when they need help
 - your server URLs
 
 | Environment | Server URL |
 | --- | --- |
-| Sandbox | `https://<team-id>.mcp.sandbox.us.junction.com/` |
-| Production | `https://<team-id>.mcp.us.junction.com/` |
+| Sandbox | `https://<team-host>.mcp.sandbox.us.junction.com/` |
+| Production | `https://<team-host>.mcp.us.junction.com/` |
 
-Use sandbox to build and test your integration. Orders there never reach a real lab, and you can move them through their lifecycle with the `simulate_order` tool.
+`<team-host>` is an identifier Junction gives you for your team. Use sandbox to build and test your integration. Orders there never reach a real lab, and you can move them through their lifecycle with the `simulate_order` tool.
 
 ## Authentication
 
-The server follows the [MCP authorization specification](https://modelcontextprotocol.io/specification/2026-07-28/basic/authorization). Tokens are scoped to a single patient.
+The server follows the [MCP authorization specification](https://modelcontextprotocol.io/specification/latest/basic/authorization). Tokens are scoped to a single patient.
 
 | | |
 | --- | --- |
 | Discovery | Protected resource metadata at `/.well-known/oauth-protected-resource` (RFC 9728), which names the authorization server |
 | Grant | OAuth 2.0 authorization code with PKCE (`S256`), and refresh tokens |
-| Client registration | Client ID Metadata Documents: use the URL of your client metadata document as your `client_id` |
+| Client registration | Client ID Metadata Documents: use the HTTPS URL of your client metadata document as your `client_id`. Redirect URIs must match the document exactly. Dynamic client registration isn't supported. |
 | Client authentication | None (public clients) |
 | Scopes | `mcp:read`, `mcp:write`, and `offline_access` for refresh tokens |
 | Token use | Bearer token in the `Authorization` header |
 
 ### Patient consent
 
-Connecting asks the patient for one approval and no other input. Junction collects the patient's details, terms acceptance and HIPAA authorization on the checkout page the first time they order, so a patient can browse panels and prices before sharing anything.
+Connecting asks the patient to sign in and approve the connection, and nothing else, so a patient can browse panels and prices before sharing anything. Before their first checkout, the `onboarding` tool returns a setup link where Junction collects the patient's details, terms acceptance and HIPAA authorization. Until the patient finishes, checkout returns `onboarding_required`.
 
 ## Tools
 
 | Tool | What it does |
 | --- | --- |
-| `list_panels` | Lists the panels your team offers, with each one's price for the patient's state. Accepts keyword search. |
-| `get_panel` | Returns one panel in full: markers, fasting, turnaround and price. |
+| `list_panels` | Lists the panels your team offers, with each one's price for the patient's state. A panel offered by more than one lab lists one option per lab, cheapest first. Accepts keyword search. |
+| `get_panel` | Returns one panel option in full: lab, markers, fasting, turnaround and price. |
 | `get_profile` | Returns the patient's details on file. |
 | `update_profile` | Saves or corrects the patient's details. Panel pricing needs only the patient's state. |
-| `start_checkout_session` | Opens checkout for a panel and returns the checkout URL. Pass a slot to hold an appointment during checkout. |
+| `onboarding` | Reports whether the patient has finished setup, and if not, returns a setup link. |
+| `create_checkout` | Opens checkout for a panel and returns a payment link. Pass a slot to hold an appointment during checkout. |
+| `get_checkout` | Returns a checkout's payment and order status. |
+| `update_checkout` | Confirms a checkout's selection. Purchases can't be changed once created. |
+| `complete_checkout` | Pays for a checkout with a Stripe shared payment token supplied by your platform. |
+| `cancel_checkout` | Cancels an unpaid checkout. |
 | `find_appointment_slots` | Finds patient service center slots near a ZIP code, for a panel before payment or for a paid order. |
 | `book_appointment` | Books a slot for a paid order. |
 | `reschedule_appointment` | Moves an existing appointment to a new slot. |
@@ -91,17 +98,21 @@ The server's instructions tell agents to read `junction://guides/patient_journey
 Your agent must follow the patient journey guide. In particular, it must:
 
 - Show disclaimers returned with results and documents word for word.
-- Confirm with the patient before it starts checkout, books, moves or cancels anything.
+- Show the patient the price and get their agreement before it opens checkout, and confirm before it pays, books, moves or cancels anything.
 - Report results as the lab gives them, without interpreting them or giving medical advice, and point the patient to their clinician.
 - Tell a patient who describes a possible emergency to call 911 or go to the nearest emergency room, before anything else.
-- Pass on checkout and document links exactly as returned.
+- Pass on setup, checkout and document links exactly as returned.
 - Keep internal IDs, slot IDs and error codes out of what it says to the patient.
 
 ## Checkout and payment
 
-`start_checkout_session` returns a link to a hosted checkout page powered by Stripe. The page shows the final amount with tax, collects any missing patient details and consent, and takes payment. Each patient has one payment link per panel: starting checkout again replaces the earlier link.
+`create_checkout` returns the purchase, with its line items and total, and a `continue_url` to a hosted payment page powered by Stripe. The page shows the final amount with tax and takes payment. If the price has changed since the patient saw it, the tool returns `price_review_required` with the new price; show it and get the patient's agreement before trying again.
 
-If the patient picks an appointment slot before paying, pass it to `start_checkout_session` and the slot is held through checkout. Slots chosen before payment start at least a day out; for a sooner visit, the patient pays first and the agent books afterwards. A new order can take a few minutes to appear in `list_orders` after payment.
+Platforms with a Stripe Link wallet can pay in the conversation instead: once checkout is payable, obtain a shared payment token from the wallet and pass it to `complete_checkout`. Reuse the same idempotency key and payment details when retrying, so an uncertain payment is never charged twice. Every client can fall back to `continue_url`.
+
+Purchases can't be changed. To change the slot or replace an expired payment link before paying, call `create_checkout` again; this cancels the patient's earlier unpaid checkouts for that panel and releases their held slots. Use `get_checkout` to follow a payment and `cancel_checkout` to cancel an unpaid checkout.
+
+If the patient picks an appointment slot before paying, pass it to `create_checkout` and the slot is held through checkout. Slots chosen before payment start at least a day out; for a sooner visit, the patient pays first and the agent books afterwards. Labcorp slots can't be held before payment yet. A new order can take a few minutes to appear in `list_orders` after payment.
 
 ## Results and documents
 
@@ -117,10 +128,15 @@ Tools report failures as MCP tool errors with a stable code. The patient journey
 | --- | --- |
 | `address_required` | The tool needs the patient's state or ZIP code. |
 | `address_invalid`, `phone_invalid` | The address or phone number on file couldn't be verified. |
+| `profile_invalid` | The patient's details are incomplete. `get_profile` lists what's missing. |
+| `onboarding_required` | The patient must finish setup through the `onboarding` link before checkout. |
+| `price_review_required` | The price has changed. Show the new price and get the patient's agreement before retrying. |
 | `invalid_search` | The appointment search parameters are invalid. |
 | `not_found` | The panel, order or appointment doesn't exist for this patient. |
 | `panel_unavailable` | The panel can't be ordered. |
 | `checkout_unavailable` | Payments can't be taken right now. |
+| `checkout_invalid` | The checkout can't do what was asked in its current state. Read it with `get_checkout`. |
+| `idempotency_key_conflicted` | The idempotency key was reused with different inputs. |
 | `no_slots` | No slots were found within 25 miles. |
 | `slot_unavailable` | The slot is taken or its ID has expired. Slot IDs last 30 minutes. |
 | `scheduling_unavailable` | Appointments can't be booked here. The patient can walk in with their requisition. |
@@ -134,6 +150,7 @@ Tools report failures as MCP tool errors with a stable code. The patient journey
 | `results_not_ready` | The results aren't in yet. |
 | `results_unavailable` | The results can't be shown in chat. |
 | `document_unavailable` | The document isn't available for the order's current status. |
+| `session_expired` | The patient's connection has ended. Ask them to reconnect. |
 | `step_not_allowed` | Sandbox only: `simulate_order` can't move the order to that step. |
 
 Patients can't cancel an order through the server. Direct them to the support contact from `get_support_contact`.
@@ -147,4 +164,5 @@ Patients can't cancel an order through the server. Direct them to the support co
 | Authentication | OAuth 2.0 authorization code with PKCE, using Client ID Metadata Documents |
 | Scopes | `mcp:read`, `mcp:write`, `offline_access` |
 | Regions | US |
-| Collection | Walk-in visits at Quest, Sonora Quest and Labcorp patient service centers |
+| Payment | Hosted Stripe checkout, or Stripe shared payment tokens |
+| Collection | Visits at Quest and Labcorp patient service centers, including Sonora Quest in Arizona |
