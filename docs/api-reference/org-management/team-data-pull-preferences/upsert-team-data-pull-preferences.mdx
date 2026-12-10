@@ -83,8 +83,8 @@ In a resource override, `historical_days_to_pull` is optional. If you omit it, t
 The request is rejected with `400` if:
 
 * any provider other than `apple_health_kit` and `health_connect` sets `background_sync_frequency`; or
-* a `health_connect` resource override sets `historical_days_to_pull`. Health Connect limits historical data to 30 days,
-  so only `background_sync_frequency` can be overridden per resource.
+* a `health_connect` resource override sets `historical_days_to_pull`. The Android SDK always backfills a fixed 30 days
+  and does not use per-resource historical days, so only `background_sync_frequency` can be overridden per resource.
 
 ## Supported Providers
 
