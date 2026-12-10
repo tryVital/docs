@@ -58,6 +58,34 @@ may not adhere strictly to your stated preferences.
 
 
 
+## Background sync frequency
+
+For `apple_health_kit` and `health_connect`, a resource override can set `background_sync_frequency` to `hourly` or `daily`
+to make the Junction Health SDK sync that resource less often in the background.
+See [Configuring background sync frequency per resource](/wearables/sdks/health/overview#configuring-background-sync-frequency-per-resource).
+
+```json
+"apple_health_kit": {
+    "default": {
+        "historical_days_to_pull": 90
+    },
+    "resource_overrides": {
+        "heartrate": {
+            "background_sync_frequency": "daily"
+        }
+    }
+}
+```
+
+In a resource override, `historical_days_to_pull` is optional. If you omit it, the resource uses the provider's
+`default.historical_days_to_pull`.
+
+The request is rejected with `400` if:
+
+* any provider other than `apple_health_kit` and `health_connect` sets `background_sync_frequency`; or
+* a `health_connect` resource override sets `historical_days_to_pull`. Health Connect limits historical data to 30 days,
+  so only `background_sync_frequency` can be overridden per resource.
+
 ## Supported Providers
 
 <HistoricalPullLimitTable />

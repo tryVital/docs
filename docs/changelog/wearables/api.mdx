@@ -5,6 +5,23 @@ description: "Changelog of Junction Wearables API and Junction Sense."
 
 import HorizonAIBeta from '/snippets/horizon-ai-beta.mdx';
 
+### Per-resource background sync frequency (December 2026)
+
+You can now make the Junction Health SDK sync specific Apple HealthKit and Health Connect resources less often
+in the background, for example once a day.
+
+<Accordion title="Details" defaultOpen icon="battery-half" iconType="duotone">
+
+- [Team Data Pull Preferences](/api-reference/org-management/team-data-pull-preferences/upsert-team-data-pull-preferences)
+  resource overrides accept a new `background_sync_frequency` setting: `hourly` or `daily`. Unset resources sync as soon as possible.
+- `historical_days_to_pull` is now optional in resource overrides. Omitted values fall back to the provider default.
+- `health_connect` is now accepted by Team Data Pull Preferences, for `background_sync_frequency` only.
+
+See [Configuring background sync frequency per resource](/wearables/sdks/health/overview#configuring-background-sync-frequency-per-resource)
+for SDK requirements and platform behavior.
+
+</Accordion>
+
 ### Google Health data source restriction (December 2026)
 
 You can now restrict the Google Health sources Junction ingests, for example to
