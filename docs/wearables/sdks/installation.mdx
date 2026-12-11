@@ -11,10 +11,10 @@ description: "Install Junction Mobile SDKs on iOS and Android with platform-spec
 | Parameter | Requirement |
 | --------- | ----------- |
 | Minimum deployment target | iOS 15.1 |
-| Xcode (Swift Package Manager, including React Native) | 16.3 or above |
+| Xcode (Swift Package Manager, including React Native and Flutter) | 16.3 or above |
 
 <Note>
-If you are integrating on React Native or Flutter, or integrating on Native iOS via CocoaPods,
+If you are integrating on React Native, or integrating on Native iOS via CocoaPods,
 make sure you have updated the minimum iOS deployment target in:
 
 * your `Podfile`; and
@@ -27,6 +27,9 @@ make sure you have updated the minimum iOS deployment target in:
 # Set minimum deployment target to be iOS 15.1.
 +platform :ios, '15.1'
 ```
+
+If you are integrating on Flutter, update the minimum iOS deployment target of your iOS App Target, and also your
+`Podfile` if your project still has one.
 </Note>
 
 ### Android
@@ -44,7 +47,13 @@ make sure you have updated the minimum iOS deployment target in:
 
 | Parameter | Requirement |
 | --------- | ----------- |
-| Flutter SDK | 3.13 or above |
+| Flutter SDK | 3.44 or above |
+| Dart SDK | 3.12 or above |
+| Swift Package Manager | Must be enabled (default since Flutter 3.44) |
+
+<Note>
+Android projects using AGP 9 with built-in Kotlin (`android.builtInKotlin=true`) require Flutter 3.47 or above.
+</Note>
 
 ### React Native
 
@@ -263,17 +272,24 @@ Add Junction SDK packages to your `pubspec.yaml`:
 
 ```yaml
 dependencies:
-  vital_core: ^3.1.1
-  vital_health: ^3.1.1
-  vital_devices: ^3.1.1
+  vital_core: ^5.0.0
+  vital_health: ^5.0.0
+  vital_devices: ^5.0.0
 ```
+
+On iOS, the Junction Flutter SDK is distributed only as Swift packages, and pulls in the Junction iOS SDK through
+Swift Package Manager. CocoaPods is not supported.
+
+<Warning>
+Do not disable Swift Package Manager in your Flutter project, through either `flutter config --no-enable-swift-package-manager`
+or `enable-swift-package-manager: false` under `flutter: config:` in your `pubspec.yaml`. The Junction Flutter SDK cannot
+be built without it.
+
+If you are upgrading from an earlier version, remove any Junction iOS SDK pods (`VitalCore`, `VitalHealthKit`, `VitalDevices`)
+your `Podfile` declares, and re-run `flutter pub get`.
+</Warning>
 
 <Info>
-`pod install` on your iOS project might error due to version lock conflicts on the Junction iOS libraries.
-This usually happens after you have bumped the Flutter SDK package versions.
-
-Use `pod update` to resolve the conflict:
-```commandline
-pod update VitalCore VitalDevices VitalHealthKit --repo-update
-```
+If Xcode keeps a previously resolved version of the `vital-ios` package after you have bumped the Flutter SDK package
+versions, update it through **File > Packages > Update to Latest Package Versions** in Xcode.
 </Info>
