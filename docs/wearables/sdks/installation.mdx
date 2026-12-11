@@ -11,6 +11,7 @@ description: "Install Junction Mobile SDKs on iOS and Android with platform-spec
 | Parameter | Requirement |
 | --------- | ----------- |
 | Minimum deployment target | iOS 15.1 |
+| Xcode (Swift Package Manager, including React Native) | 16.3 or above |
 
 <Note>
 If you are integrating on React Native or Flutter, or integrating on Native iOS via CocoaPods,
@@ -56,7 +57,7 @@ make sure you have updated the minimum iOS deployment target in:
 #### Bare React Native projects
 | Parameter | Requirement |
 | --------- | ----------- |
-| React Native Core | 0.72.0 or above |
+| React Native Core | 0.75.0 or above |
 | Node.js | 20.0 or above |
 
 
@@ -106,12 +107,12 @@ repositories {
 Then include our Android SDK artifacts as dependencies of your modules as needed:
 
 ```groovy
-def vital_version = '3.2.1'
+def vital_version = '5.1.0'
 
-implementation 'io.tryvital:vital-client:$vital_version'
-implementation 'io.tryvital:vital-health-connect:$vital_version'
-implementation 'io.tryvital:vital-samsung-health:$vital_version'
-implementation 'io.tryvital:vital-devices:$vital_version'
+implementation "io.tryvital:vital-client:$vital_version"
+implementation "io.tryvital:vital-health-connect:$vital_version"
+implementation "io.tryvital:vital-samsung-health:$vital_version"
+implementation "io.tryvital:vital-devices:$vital_version"
 ```
 
 <Note>
@@ -165,8 +166,8 @@ In your Expo app configuration file (`app.json` or `app.config.js`), use the `ex
         "expo-build-properties",
         {
           "android": {
-            "compileSdkVersion": 34,
-            "targetSdkVersion": 34,
+            "compileSdkVersion": 36,
+            "targetSdkVersion": 36,
             "minSdkVersion": 26
           }
         }
@@ -182,6 +183,11 @@ Refer to [Project Requirements > Android](#android) for the constraints on these
 </Note>
 
 Next, rebuild your app as described in the ["Adding custom native code"](https://docs.expo.dev/workflow/customizing/) guide.
+
+<Note>
+On iOS, the Junction React Native SDK pulls in the Junction iOS SDK through Swift Package Manager. Expo Prebuild sets this up
+automatically; no additional configuration is needed.
+</Note>
 
 ##### Customizations
 
@@ -224,20 +230,31 @@ npm install @tryvital/vital-health-react-native
 npm install @tryvital/vital-devices-react-native
 ```
 
+<Note>
+`@tryvital/vital-core-react-native` is required by both `@tryvital/vital-health-react-native` and
+`@tryvital/vital-devices-react-native`.
+</Note>
+
 Pull all dependencies for your React Native iOS project:
 ```commandline
 cd ios
 pod install
 ```
 
-<Info>
-`pod install` on your iOS project might error due to version lock conflicts on the Junction iOS libraries.
-This usually happens after you have bumped the React Native SDK package versions.
+The Junction React Native SDK pulls in the Junction iOS SDK as a Swift package, using React Native's
+`spm_dependency` CocoaPods integration. `pod install` adds the `vital-ios` package to your Pods project, and Xcode
+resolves it when you build.
 
-Use `pod update` to resolve the conflict:
-```commandline
-pod update VitalCore VitalDevices VitalHealthKit VitalLogging --repo-update
-```
+<Warning>
+Do not add the Junction iOS SDK pods (`VitalCore`, `VitalHealthKit`, `VitalDevices`) to your `Podfile`, nor add the
+`vital-ios` Swift package to your app target yourself. If your `Podfile` declares these pods from an earlier integration,
+remove them and re-run `pod install`.
+</Warning>
+
+<Info>
+After bumping the React Native SDK package versions, re-run `pod install`. If Xcode keeps a previously resolved
+version of the `vital-ios` package, update it through **File > Packages > Update to Latest Package Versions** in Xcode,
+or run `xcodebuild -resolvePackageDependencies` on your workspace.
 </Info>
 
 ### Flutter
