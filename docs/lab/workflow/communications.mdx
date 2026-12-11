@@ -224,6 +224,16 @@ To prevent Junction from contacting patients, disable both patient email and SMS
 
 Your integration is responsible for deciding which events should contact the patient and for preventing duplicate messages.
 
+## Patient languages
+
+Junction can send SMS and emails, and show the [Junction User Portal](https://support.junction.com/articles/7021490417-patient-portal-product-guide?lang=en), in English (`en-US`) or Spanish (`es-US`).
+
+Every Team offers English. To also offer Spanish, turn on **Spanish** under **Team settings → General → Patient languages** in the [Junction Dashboard](https://app.junction.com/), or set `patient_languages` with the Org Management API when you [create](/api-reference/org-management/team/create-team) or [update](/api-reference/org-management/team/update-team) a Team. `patient_languages` must include `en-US`.
+
+Junction uses the patient's preferred language when your Team offers it, and English otherwise. Set `preferred_language` when you [create](/api-reference/user/create-user) or update the user. In the User Portal, patients can also change the language themselves, and Junction remembers their choice.
+
+Your custom SMS templates are translated with AI when you save them. You can review and edit each translation under **Team settings → Communication**. Junction sends a custom message in English when it has no translation in the patient's language, or when its AI translation is older than the English text.
+
 ## Test communications in sandbox
 
 Use the Junction Dashboard or the [Simulate Order endpoint](/api-reference/lab-testing/simulate-order) to move an order through supported statuses and test the corresponding communications. See [Testing in Sandbox](/lab/overview/sandbox) for the complete simulation workflow.
