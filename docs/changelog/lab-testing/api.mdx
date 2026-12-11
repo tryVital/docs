@@ -4,6 +4,16 @@ sidebarTitle: "API"
 description: "Changelog of Junction Lab Testing API updates including custom requisition comments, report parsing, and order management enhancements."
 ---
 
+### Spanish for patients (Dec 2026)
+
+You can now offer your patients Spanish (`es-US`) as well as English. Patients who prefer Spanish get their order SMS, emails, login codes and the Junction User Portal in Spanish. A native-speaking medical translator reviewed all of Junction's Spanish wording, including consent and HIPAA text.
+
+- Turn on **Spanish** under **Team settings → General → Patient languages** in the Junction Dashboard, or set `patient_languages` when you [create](/api-reference/org-management/team/create-team) or [update](/api-reference/org-management/team/update-team) a Team. `patient_languages` must include `en-US`. Teams offer English only by default.
+- Set `preferred_language` when you [create](/api-reference/user/create-user) or update the user. Patients can also change the language in the User Portal, and Junction remembers their choice. Patients whose preferred language your Team doesn't offer get English.
+- Custom SMS templates are translated with AI when you save them, and you can review and edit each translation under **Team settings → Communication**. Junction sends a custom message in English when it has no translation, or when the English changed after it was translated.
+
+See [Patient languages](/lab/workflow/communications#patient-languages).
+
 ### PSC location names in appointment responses (Nov 2026)
 
 PSC appointments booked or rescheduled through Junction are now linked to the selected patient service center. `location_name` is returned on later appointment reads, cancellation responses and [`labtest.appointment.updated`](/event-catalog/labtest.appointment.updated) webhooks, not only in the booking and rescheduling responses.
