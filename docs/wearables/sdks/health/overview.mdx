@@ -520,6 +520,47 @@ The only possible exception is when your product experience does involve
 apps initiating an Apple Watch workout session that would be live synced with your iPhone app.
 
 
+### Configuring background sync frequency per resource
+
+You can make the SDK sync specific resources less often in the background, for example to save battery
+on resources that your product only needs once a day. Set `background_sync_frequency` in the resource overrides of
+your [Team Data Pull Preferences](/api-reference/org-management/team-data-pull-preferences/upsert-team-data-pull-preferences)
+for `apple_health_kit` or `health_connect`. You don't need to set a provider `default`:
+
+| Value      | Behavior |
+| ---------- | -------- |
+| _(unset)_  | The resource syncs as soon as the OS allows. This is the default. |
+| `hourly`   | The resource syncs at most once an hour in the background. |
+| `daily`    | The resource syncs at most once a day in the background. |
+
+```json
+{
+  "team_ids": ["<uuid>"],
+  "providers": {
+    "apple_health_kit": {
+      "resource_overrides": {
+        "heartrate": { "background_sync_frequency": "daily" },
+        "steps": { "background_sync_frequency": "hourly" }
+      }
+    }
+  }
+}
+```
+
+The SDK picks up changes the next time it refreshes its sync state from Junction, so no app update is needed.
+
+* The setting only affects background sync. Sync on app launch, foreground sync and manual `syncData()` calls are not throttled.
+* On iOS, the SDK passes the frequency to [Apple HealthKit Background Delivery](/wearables/guides/apple-healthkit#sync-frequency).
+  When several resources are read from the same HealthKit data type, the most frequent configured setting among them applies.
+* On Android, [Background Sync](/wearables/guides/android-health-connect#background-sync) keeps its hourly schedule,
+  but skips a `daily` resource until a day has passed since its last background sync.
+* Like the hourly schedule, the frequency is an upper bound. The OS may still defer background work.
+* The SDK does not apply this setting to Samsung Health yet.
+
+<Note>
+Requires iOS SDK 1.10.0 or later, and Android SDK 5.1.1 or later. Earlier SDK versions ignore the setting.
+</Note>
+
 ### Pausing Data Synchronization
 
 You can pause and unpause data sync at any time, without having to sign out the user from the Junction Mobile SDK.

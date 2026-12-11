@@ -58,6 +58,43 @@ may not adhere strictly to your stated preferences.
 
 
 
+## Optional provider default
+
+`default` is optional. A provider can have only resource overrides, for example to set only background sync
+frequencies. Without a `default`, resources without their own `historical_days_to_pull` use Junction's default
+history length for the provider, or the history length configured in the SDK.
+
+`historical_days_to_pull` is also optional in a resource override. If you omit it, the resource uses the provider's
+`default.historical_days_to_pull`, or the fallback above.
+
+GET returns `default.historical_days_to_pull: null` for a provider without a `default`.
+
+<Note>
+iOS SDK versions before 1.10.0 ignore the Team Data Pull Preferences of a provider without a `default`, and use
+the app's `numberOfDaysToBackFill` instead.
+</Note>
+
+## Background sync frequency
+
+For `apple_health_kit`, `health_connect` and `samsung_health`, a resource override can set `background_sync_frequency`
+to `hourly` or `daily` to make the Junction Health SDK sync that resource less often in the background.
+See [Configuring background sync frequency per resource](/wearables/sdks/health/overview#configuring-background-sync-frequency-per-resource).
+
+```json
+"apple_health_kit": {
+    "resource_overrides": {
+        "heartrate": {
+            "background_sync_frequency": "daily"
+        }
+    }
+}
+```
+
+The frequency is advisory, and the SDK enforces it on a best-effort basis. Omitting it, or setting it to `null`,
+keeps the SDK's default behavior.
+
+Setting `background_sync_frequency` for any other provider is rejected with `400`.
+
 ## Supported Providers
 
 <HistoricalPullLimitTable />
