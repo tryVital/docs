@@ -7,18 +7,21 @@ import HorizonAIBeta from '/snippets/horizon-ai-beta.mdx';
 
 ### Per-resource background sync frequency (December 2026)
 
-You can now make the Junction Health SDK sync specific Apple HealthKit and Health Connect resources less often
-in the background, for example once a day.
+You can now make the Junction Health SDK sync specific resources less often in the background, for example
+once a day. Team Data Pull Preferences now also apply to Android Health Connect and Samsung Health.
 
 <Accordion title="Details" defaultOpen icon="battery-half" iconType="duotone">
 
 - [Team Data Pull Preferences](/api-reference/org-management/team-data-pull-preferences/upsert-team-data-pull-preferences)
-  resource overrides accept a new `background_sync_frequency` setting: `hourly` or `daily`. Unset resources sync as soon as possible.
-- `historical_days_to_pull` is now optional in resource overrides. Omitted values fall back to the provider default.
-- `health_connect` is now accepted by Team Data Pull Preferences, for `background_sync_frequency` only.
+  resource overrides accept a new `background_sync_frequency` setting for `apple_health_kit`, `health_connect` and
+  `samsung_health`: `hourly` or `daily`. Unset resources keep the SDK's default behavior.
+- The provider `default` is now optional, and so is `historical_days_to_pull` in resource overrides. Omitted values
+  fall back to Junction's or the SDK's default history length.
+- `health_connect` and `samsung_health` are now accepted by Team Data Pull Preferences. The Android SDK applies
+  their history length, up to 30 days.
 
 See [Configuring background sync frequency per resource](/wearables/sdks/health/overview#configuring-background-sync-frequency-per-resource)
-for SDK requirements and platform behavior.
+and [Historical Data Pull Range](/wearables/providers/historical-data-pull-range) for SDK requirements and platform behavior.
 
 </Accordion>
 

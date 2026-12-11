@@ -68,3 +68,27 @@ configuration or team pull preferences does not automatically restart or extend 
 [Data ingestion bounds](/wearables/providers/data-ingestion-bounds) and the user's
 [HealthKit authorization window](/wearables/guides/apple-healthkit#limited-historical-access) can further restrict
 the data available to sync.
+
+<Note>
+iOS SDK versions before 1.10.0 ignore Team Data Pull Preferences for Apple HealthKit when the provider has no
+`default`, and always use `numberOfDaysToBackFill`.
+</Note>
+
+### Android Health Connect and Samsung Health (Android SDK)
+
+The Android SDK defaults to **30 days** of historical data, and never pulls more than 30 days. You can lower this using
+`numberOfDaysToBackFill` when configuring the SDK.
+
+For each resource, the SDK uses the first available value in this order, capped at 30 days:
+
+1. The resource-specific Team Data Pull Preference.
+2. The provider-wide Team Data Pull Preference.
+3. The SDK's `numberOfDaysToBackFill` setting (30 days by default).
+
+As on iOS, the SDK keeps the preferences from the first sync state that includes them, so later changes don't
+restart or extend an existing historical backfill. [Data ingestion bounds](/wearables/providers/data-ingestion-bounds)
+can further restrict the data available to sync.
+
+<Note>
+Requires Android SDK **TBD** or later. Earlier versions always pull 30 days, or `numberOfDaysToBackFill` if lower.
+</Note>

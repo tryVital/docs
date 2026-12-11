@@ -525,7 +525,7 @@ apps initiating an Apple Watch workout session that would be live synced with yo
 You can make the SDK sync specific resources less often in the background, for example to save battery
 on resources that your product only needs once a day. Set `background_sync_frequency` in the resource overrides of
 your [Team Data Pull Preferences](/api-reference/org-management/team-data-pull-preferences/upsert-team-data-pull-preferences)
-for `apple_health_kit` or `health_connect`:
+for `apple_health_kit` or `health_connect`. You don't need to set a provider `default`:
 
 | Value      | Behavior |
 | ---------- | -------- |
@@ -538,7 +538,6 @@ for `apple_health_kit` or `health_connect`:
   "team_ids": ["<uuid>"],
   "providers": {
     "apple_health_kit": {
-      "default": { "historical_days_to_pull": 90 },
       "resource_overrides": {
         "heartrate": { "background_sync_frequency": "daily" },
         "steps": { "background_sync_frequency": "hourly" }
@@ -556,10 +555,10 @@ The SDK picks up changes the next time it refreshes its sync state from Junction
 * On Android, [Background Sync](/wearables/guides/android-health-connect#background-sync) keeps its hourly schedule,
   but skips a `daily` resource until a day has passed since its last background sync.
 * Like the hourly schedule, the frequency is an upper bound. The OS may still defer background work.
-* Samsung Health does not support this setting.
+* The SDK does not apply this setting to Samsung Health yet.
 
 <Note>
-Requires iOS SDK **TBD** or later, and Android SDK **TBD** or later. Earlier SDK versions ignore the setting.
+Requires iOS SDK 1.10.0 or later, and Android SDK **TBD** or later. Earlier SDK versions ignore the setting.
 </Note>
 
 ### Pausing Data Synchronization
