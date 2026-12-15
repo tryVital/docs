@@ -15,15 +15,62 @@ curl --request POST \
      --header 'x-vital-api-key: YOUR_API_KEY'
 ```
 
-</RequestExample>
+```python Python
+from junction import Junction
+from junction.environment import JunctionEnvironment
 
-<ResponseExample>
+client = Junction(
+    api_key="YOUR_API_KEY",
+    environment=JunctionEnvironment.SANDBOX,
+)
 
-```json Response
-{
-  "file_url": "https://storage.googleapis.com/...",
-  "expires_at": "2026-12-15T09:05:00+00:00"
-}
+data = client.order_transaction.create_transaction_result_url("<transaction_id>")
 ```
 
-</ResponseExample>
+```typescript TypeScript
+import { JunctionClient, JunctionEnvironment } from "@junction-api/sdk";
+
+const client = new JunctionClient({
+    apiKey: "YOUR_API_KEY",
+    environment: JunctionEnvironment.Sandbox,
+});
+
+const data = await client.orderTransaction.createTransactionResultUrl({ transactionId: "<transaction_id>" });
+```
+
+```java Java
+import com.junction.api.Junction;
+import com.junction.api.core.Environment;
+
+Junction client = Junction.builder()
+    .apiKey("YOUR_API_KEY")
+    .environment(Environment.SANDBOX)
+    .build();
+
+var data = client.orderTransaction().createTransactionResultUrl("<transaction_id>");
+```
+
+```go Go
+import (
+    "context"
+
+    junction "github.com/junction-api/junction-go"
+    "github.com/junction-api/junction-go/client"
+    "github.com/junction-api/junction-go/option"
+)
+
+c := client.NewClient(
+    option.WithApiKey("YOUR_API_KEY"),
+    option.WithBaseURL(junction.Environments.Sandbox),
+)
+
+response, err := c.OrderTransaction.CreateTransactionResultUrl(context.TODO(), &junction.CreateTransactionResultUrlOrderTransactionRequest{
+    TransactionId: "<transaction_id>",
+})
+if err != nil {
+    return err
+}
+fmt.Printf("Received data %s\n", response)
+```
+
+</RequestExample>
