@@ -4,6 +4,18 @@ sidebarTitle: "API"
 description: "Changelog of Junction Lab Testing API updates including custom requisition comments, report parsing, and order management enhancements."
 ---
 
+### Download URLs for order PDFs (Dec 2026)
+
+Order PDFs are now downloaded through short-lived URLs. Each endpoint returns a signed `file_url`, which downloads the PDF without API credentials, and `expires_at`, when the URL stops working. Request a new URL for each download.
+
+- [Create Results PDF URL](/api-reference/lab-testing/results/create-results-url) and [Create Order Transaction Results PDF URL](/api-reference/lab-testing/results/create-order-transaction-results-url)
+- [Create Requisition Form URL](/api-reference/lab-testing/create-requisition-url)
+- [Create ABN Form URL](/api-reference/lab-testing/create-abn-url)
+- [Create Labels URL](/api-reference/lab-testing/create-labels-url)
+- [Create Collection Instructions URL For Order](/api-reference/lab-testing/create-order-collection-instructions-url)
+
+The endpoints that return PDF bytes directly are deprecated. See [Deprecations](/changelog/lab-testing/deprecations).
+
 ### Spanish for patients (Dec 2026)
 
 You can now offer your patients Spanish (`es-US`) as well as English. Patients who prefer Spanish get their order SMS, emails, login codes and the Junction User Portal in Spanish. A native-speaking medical translator reviewed all of Junction's Spanish wording, including consent and HIPAA text.
@@ -70,7 +82,7 @@ Prices are estimates, and final charges can vary based on service conditions and
 
 When enabled for your team, Junction generates a specimen collection guide PDF using Labcorp AccuDraw for orders using `at_home_phlebotomy` or `on_site_collection` modalities. The guide helps phlebotomists or clinical staff collect and prepare specimens, with container quantities, collection sequence, special draw instructions, and transport and shipping details based on the order's test codes and selected [Lab Accounts](/lab/overview/lab-accounts) configuration.
 
-Junction attempts to generate the guide before requisition submission. A guide generation failure does not prevent the requisition from being submitted. Download the saved guide through [Get Collection Instructions PDF for Order](/api-reference/lab-testing/order-collection-instructions-pdf).
+Junction attempts to generate the guide before requisition submission. A guide generation failure does not prevent the requisition from being submitted. Download the saved guide through [Create Collection Instructions URL For Order](/api-reference/lab-testing/create-order-collection-instructions-url).
 
 See [Collection Instructions: Labcorp](/lab/workflow/collection-instructions#labcorp) for generation timing, availability, and partial-guide behavior, or [contact Junction support](/home/getting-support) to enable collection instructions and PDF access.
 

@@ -1,0 +1,29 @@
+---
+title: "Create Results PDF URL"
+description: "Create a short-lived download URL for an order result PDF via the Junction API. Requires authentication with your team API key."
+openapi: "POST /v3/order/{order_id}/create_result_url"
+---
+
+Returns a signed `file_url` that downloads the PDF without API credentials, and `expires_at`, when the URL stops working. URLs are valid for a few minutes, so request a new URL for each download instead of storing it.
+
+<RequestExample>
+
+```bash cURL
+curl --request POST \
+     --url '{{BASE_URL}}/v3/order/<order_id>/create_result_url' \
+     --header 'accept: application/json' \
+     --header 'x-vital-api-key: YOUR_API_KEY'
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json Response
+{
+  "file_url": "https://storage.googleapis.com/...",
+  "expires_at": "2026-12-15T09:05:00+00:00"
+}
+```
+
+</ResponseExample>

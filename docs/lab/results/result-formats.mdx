@@ -10,13 +10,12 @@ Junction's API returns results in two different formats.
 
 ## PDF Results
 
-We return the raw results in PDF form that we receive directly from our partner labs. This can be retrieved as follows:
+We return the raw results in PDF form that we receive directly from our partner labs. Request a short-lived download URL as follows, then download the PDF from the returned `file_url`:
 
-```bash Get order results PDF
-curl --request GET \
-     --url {{BASE_URL}}/v3/order/{order_id}/result/pdf \
+```bash Create order results PDF URL
+curl --request POST \
+     --url {{BASE_URL}}/v3/order/{order_id}/create_result_url \
      --header 'Accept: application/json' \
-     --header 'Content-Type: application/pdf' \
      --header 'x-vital-api-key: <your_api_key>'
 ```
 
