@@ -1,22 +1,18 @@
 ---
-title: "Get ABN Form PDF"
-description: "Retrieve order ABN PDF via the Junction API. Requires authentication with your team API key."
-openapi: "GET /v3/order/{order_id}/abn_pdf"
-version: beta
+title: "Create Requisition Form URL"
+description: "Create a short-lived download URL for an order requisition PDF via the Junction API. Requires authentication with your team API key."
+openapi: "POST /v3/order/{order_id}/create_requisition_url"
 ---
 
-Retrieving ABNs is currently in closed beta.
-
-When [getting an order](/api-reference/lab-testing/get-order#response-has-abn), you can view the `has_abn` field to determine if an ABN form is available for this order.
+Returns a signed `file_url` that downloads the PDF without API credentials, and `expires_at`, when the URL stops working. URLs are valid for a few minutes, so request a new URL for each download instead of storing it.
 
 <RequestExample>
 
 ```bash cURL
-curl --request GET \
-     --url '{{BASE_URL}}/v3/order/<order_id>/abn_pdf' \
-     --header 'accept: application/pdf' \
-     --header 'x-vital-api-key: YOUR_API_KEY' \
-     --output file.pdf
+curl --request POST \
+     --url '{{BASE_URL}}/v3/order/<order_id>/create_requisition_url' \
+     --header 'accept: application/json' \
+     --header 'x-vital-api-key: YOUR_API_KEY'
 ```
 
 ```python Python
@@ -28,7 +24,7 @@ client = Junction(
     environment=JunctionEnvironment.SANDBOX,
 )
 
-data = client.lab_tests.get_order_abn_pdf("<order_id>")
+data = client.lab_tests.create_order_requisition_url("<order_id>")
 ```
 
 ```typescript TypeScript
@@ -39,7 +35,7 @@ const client = new JunctionClient({
     environment: JunctionEnvironment.Sandbox,
 });
 
-const data = await client.labTests.getOrderAbnPdf({ orderId: "<order_id>" });
+const data = await client.labTests.createOrderRequisitionUrl({ orderId: "<order_id>" });
 ```
 
 ```java Java
@@ -51,7 +47,7 @@ Junction client = Junction.builder()
     .environment(Environment.SANDBOX)
     .build();
 
-var data = client.labTests().getOrderAbnPdf("<order_id>");
+var data = client.labTests().createOrderRequisitionUrl("<order_id>");
 ```
 
 ```go Go
@@ -68,7 +64,7 @@ c := client.NewClient(
     option.WithBaseURL(junction.Environments.Sandbox),
 )
 
-response, err := c.LabTests.GetOrderAbnPdf(context.TODO(), &junction.GetOrderAbnPdfLabTestsRequest{
+response, err := c.LabTests.CreateOrderRequisitionUrl(context.TODO(), &junction.CreateOrderRequisitionUrlLabTestsRequest{
     OrderId: "<order_id>",
 })
 if err != nil {

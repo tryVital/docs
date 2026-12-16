@@ -26,6 +26,6 @@ A failure to generate the guide does not prevent requisition submission. A succe
 
 ### Downloading and using the guide
 
-Retrieve the saved PDF with [Get Collection Instructions PDF for Order](/api-reference/lab-testing/order-collection-instructions-pdf): `GET /v3/order/{order_id}/collection_instruction_pdf`. The endpoint returns `application/pdf` when the guide is available and `404` when the order has no saved guide. Downloading does not generate or regenerate instructions.
+Get a download URL for the saved PDF with [Create Collection Instructions URL For Order](/api-reference/lab-testing/create-order-collection-instructions-url): `POST /v3/order/{order_id}/create_collection_instruction_url`. The endpoint returns a short-lived `file_url` when the guide is available and `404` when the order has no saved guide. Downloading does not generate or regenerate instructions.
 
 For at-home phlebotomy appointments, Junction attaches the saved guide to the provider's appointment when available. Booking does not call AccuDraw again and can continue if the guide is unavailable.

@@ -3,6 +3,19 @@ title: "Deprecations"
 description: "Deprecated features in the Junction Lab Testing API, including the lab_test_id field replaced by order_set in order creation."
 ---
 
+### Order PDF endpoints in favor of download URLs
+
+The endpoints below return PDF bytes directly and are deprecated. Use the matching endpoint that returns a short-lived download URL instead.
+
+| Deprecated | Replacement |
+| --- | --- |
+| `GET /v3/order/{order_id}/result/pdf` | [`POST /v3/order/{order_id}/create_result_url`](/api-reference/lab-testing/results/create-results-url) |
+| `GET /v3/order_transaction/{transaction_id}/result/pdf` | [`POST /v3/order_transaction/{transaction_id}/create_result_url`](/api-reference/lab-testing/results/create-order-transaction-results-url) |
+| `GET /v3/order/{order_id}/requisition/pdf` | [`POST /v3/order/{order_id}/create_requisition_url`](/api-reference/lab-testing/create-requisition-url) |
+| `GET /v3/order/{order_id}/abn_pdf` | [`POST /v3/order/{order_id}/create_abn_url`](/api-reference/lab-testing/create-abn-url) |
+| `GET /v3/order/{order_id}/labels/pdf` | [`POST /v3/order/{order_id}/create_labels_url`](/api-reference/lab-testing/create-labels-url) |
+| `GET /v3/order/{order_id}/collection_instruction_pdf` | [`POST /v3/order/{order_id}/create_collection_instruction_url`](/api-reference/lab-testing/create-order-collection-instructions-url) |
+
 ### `lab_test_id` in the [POST /v3/order](/api-reference/lab-testing/create-order) endpoint
 
 `lab_test_id` is deprecated in favor of the `order_set` field. See [Configuring Lab Orders](/lab/workflow/ordering) for supported test-selection options.
@@ -42,7 +55,7 @@ Parse the `result` field in accordance with the `result_type` field. [More infor
 
 ### `requisition_form_url` in the `order` object
 
-This field is a signed GCP bucket URL, which is only active for 7 days. It will be removed in favor of the [download PDF](/api-reference/lab-testing/requisition-pdf) endpoint.
+This field is a signed GCP bucket URL, which is only active for 7 days. It will be removed in favor of the [Create Requisition Form URL](/api-reference/lab-testing/create-requisition-url) endpoint.
 
 ### `GET /v3/lab_tests` in favor of `GET /v3/lab_test`
 
