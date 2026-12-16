@@ -5,25 +5,29 @@ description: "Cancel lab test orders based on their current status and collectio
 
 Order cancellation depends on the current status of your order and its collection method. Orders follow a finite state machine (FSM) with specific rules governing when cancellation is permitted.
 
-## Grouped test-kit fulfillments
+## Test kit fulfillments
 
-Cancel all kits in a fulfillment through that fulfillment. Individual child orders cannot be cancelled or recreated:
+Registrable test kits ordered with [`POST /v3/testkit_fulfillment`](/lab/testkits/fulfillments) are cancelled together, through their fulfillment. Their child orders cannot be cancelled individually: [`POST /v3/order/{order_id}/cancel`](/api-reference/lab-testing/cancel-order) returns `409 Conflict` for a child order.
 
 ```http
 POST /v3/testkit_fulfillment/{testkit_fulfillment_id}/cancel
 ```
 
-Use team credentials. User-scoped credentials cannot cancel a fulfillment. A missing fulfillment or one owned by another team returns `404`.
+Use your team API key. The request has no body. A fulfillment that does not exist or belongs to another team returns `404 Not Found`.
 
-A new request returns `409` once any parcel has been reported, including a parcel still in `pre_transit`. Before that cutoff, the endpoint returns the current fulfillment resource:
+Cancellation is possible only until the kits are packed. Once any parcel has been reported, including a parcel in `pre_transit`, a new request returns `409 Conflict`. It also returns `409 Conflict` when cancellation needs Junction's help, or when an earlier cancellation request was refused; contact Junction support in those cases.
 
-- `cancelled`: cancellation is complete for the fulfillment and its child orders.
-- `cancellation_pending`: cancellation is not confirmed. This includes uncertain submission or cancellation responses; do not treat a successful HTTP response as proof that the kits were cancelled.
-- A delivery status such as `ordered` or `transit_customer`: DOT rejected cancellation. Child orders remain unchanged.
+Otherwise, the endpoint returns the fulfillment with one of these statuses:
 
-Repeating a request while cancellation is pending or complete returns the current fulfillment without another DOT cancellation request, even if a parcel has since appeared. Uncertain provider outcomes remain pending while the recovery contract is being confirmed; repeated requests do not resolve that uncertainty. Acceptance remains recorded as `submission_status: accepted` if DOT had accepted the order before cancellation.
+- `cancelled`: the fulfillment and all its child orders are cancelled. This happens immediately when the logistics provider has already rejected the fulfillment (`submission_status: failed`).
+- `cancellation_pending`: Junction is cancelling the fulfillment with its logistics provider. A successful response does not mean the kits are cancelled yet.
 
-Cancellation changes emit `labtest.testkit_fulfillment.updated`. A confirmed warehouse-state rejection also emits `labtest.testkit_fulfillment.cancellation_failed`, containing the fulfillment ID, current status, and a customer-safe explanation. These events are team-scoped; individual child lifecycle webhooks continue.
+The outcome of a pending cancellation is reported by webhook:
+
+- If cancellation succeeds, the fulfillment and all its child orders move to `cancelled` and Junction sends [`labtest.testkit_fulfillment.updated`](/event-catalog/labtest.testkit_fulfillment.updated).
+- If cancellation fails, for example because the kits have already shipped, the fulfillment returns to its delivery status, the child orders are unchanged, and Junction sends `labtest.testkit_fulfillment.updated` and [`labtest.testkit_fulfillment.cancellation_failed`](/event-catalog/labtest.testkit_fulfillment.cancellation_failed). The `cancellation_failed` event contains the fulfillment ID, its current status and a message explaining why.
+
+Repeating the request while cancellation is pending or complete returns the current fulfillment without starting another cancellation. If the logistics provider accepted the fulfillment before it was cancelled, `submission_status` stays `accepted`. Child orders keep sending their own `labtest.order.updated` events.
 
 <Warning>
 **Important timing considerations to avoid financial costs:**

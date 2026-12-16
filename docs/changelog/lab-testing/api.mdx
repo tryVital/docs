@@ -4,6 +4,20 @@ sidebarTitle: "API"
 description: "Changelog of Junction Lab Testing API updates including custom requisition comments, report parsing, and order management enhancements."
 ---
 
+### Test kit fulfillments (Dec 2026)
+
+<Note>
+  Test kit fulfillments are in early access. Contact Junction to enable them for your team. Until they're enabled, `POST /v3/testkit_fulfillment` returns `400 Bad Request`.
+</Note>
+
+You can now order many registrable test kits for one destination with a single [`POST /v3/testkit_fulfillment`](/api-reference/lab-testing/testkit-fulfillment/create-testkit-fulfillment) request, instead of one [`POST /v3/order/testkit`](/api-reference/lab-testing/create-unregistered-order) request per kit. Junction creates one child order per kit, ships the kits together, and reports delivery for every parcel.
+
+- Track the delivery with the fulfillment read endpoints and the new [`labtest.testkit_fulfillment.created`](/event-catalog/labtest.testkit_fulfillment.created), [`labtest.testkit_fulfillment.updated`](/event-catalog/labtest.testkit_fulfillment.updated) and [`labtest.testkit_fulfillment.cancellation_failed`](/event-catalog/labtest.testkit_fulfillment.cancellation_failed) webhooks.
+- Child orders have `user_id: null` and send team-scoped order webhooks until you [register](/api-reference/lab-testing/register-order) each kit for a patient.
+- Cancel the whole fulfillment with [`POST /v3/testkit_fulfillment/{testkit_fulfillment_id}/cancel`](/api-reference/lab-testing/testkit-fulfillment/cancel-testkit-fulfillment). Child orders cannot be cancelled individually.
+
+See [Ordering Multiple Registrable Test Kits](/lab/testkits/fulfillments).
+
 ### Spanish for patients (Dec 2026)
 
 You can now offer your patients Spanish (`es-US`) as well as English. Patients who prefer Spanish get their order SMS, emails, login codes and the Junction User Portal in Spanish. A native-speaking medical translator reviewed all of Junction's Spanish wording, including consent and HIPAA text.

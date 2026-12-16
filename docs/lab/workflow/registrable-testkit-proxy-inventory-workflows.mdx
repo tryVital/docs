@@ -5,19 +5,19 @@ description: "Recommended proxy-ordering and inventory workflows for registrable
 
 Junction's registrable test kit flow supports ordering kits before the final patient registration step. These are also called unregistered test kits because registration happens after the kit is ordered.
 
-The initial [`POST /v3/order/testkit`](/api-reference/lab-testing/create-unregistered-order) request still requires a `user_id`. That endpoint creates a user-bound single-kit order. Bulk fulfillment is different: Junction creates each child order without a user and assigns the patient when the kit is registered.
+The initial [`POST /v3/order/testkit`](/api-reference/lab-testing/create-unregistered-order) request still requires a `user_id`. That endpoint creates a user-bound single-kit order. A [test kit fulfillment](/lab/testkits/fulfillments) is different: Junction creates a child order without a user for each unregistered kit, and assigns the patient when the kit is registered.
 
 When the kit is registered with [`POST /v3/order/testkit/register`](/api-reference/lab-testing/register-order), you can provide a different `user_id`. If that user exists on the same team as the order, Junction rebinds the order to that user during registration. If `user_id` is omitted, the order stays bound to the user from the original order request.
 
 This workflow guide outlines recommended implementation patterns for two flows where the patient may not be the person or system initiating the order:
 
 - A user orders a registrable test kit on behalf of another person.
-- A clinic receives registrable test kits through Junction bulk fulfillment for on-hand inventory.
+- A clinic receives registrable test kits through a test kit fulfillment for on-hand inventory.
 
 These are general recommendations. Your implementation may need to adjust these patterns based on your specific user model, inventory workflow, registration workflow, and result display/retrieval requirements.
 
 <Note>
-  The `user_id` on a single-kit create request is the current order owner. The `user_id` on the registration request is the final patient and result owner when it is supplied. Registration-time rebinding only works for an existing user on the same team as the order. A bulk fulfillment child has no current user before registration.
+  The `user_id` on a single-kit create request is the current order owner. The `user_id` on the registration request is the final patient and result owner when it is supplied. Registration-time rebinding only works for an existing user on the same team as the order. A fulfillment child order has no current user before registration.
 </Note>
 
 ## Relevant API requests
@@ -55,7 +55,7 @@ If User B is known before the kit is ordered, create the Junction order directly
 
 ### If the final patient is not known yet
 
-If User A orders one kit before the final patient is known, use registration-time rebinding:
+User A may order one kit before the final patient is known. In that case, use registration-time rebinding:
 
 1. Create or resolve a stock, household, account, or orderer Junction user for the initial order.
 2. Place the registrable testkit order with that user's `user_id`.
@@ -63,7 +63,7 @@ If User A orders one kit before the final patient is known, use registration-tim
 4. Register the kit for that Junction order with User B's Junction `user_id` and User B's patient information.
 5. Junction rebinds the order to User B during registration.
 
-## Scenario 2: Bulk registrable kits for inventory
+## Scenario 2: Registrable kits for inventory
 
 ### Example
 
@@ -71,7 +71,7 @@ Your clinic wants to order 100 registrable test kits and keep them in inventory 
 
 ### Recommended flow
 
-Use Junction bulk fulfillment rather than creating placeholder or stock users. Each physical kit has an unassigned child order with `user_id: null` until registration.
+Order the kits in one [test kit fulfillment](/lab/testkits/fulfillments) with [`POST /v3/testkit_fulfillment`](/api-reference/lab-testing/testkit-fulfillment/create-testkit-fulfillment) rather than creating placeholder or stock users. Each physical kit has an unassigned child order with `user_id: null` until registration.
 
 For example, if you receive 100 kits for one clinic location:
 
@@ -100,7 +100,7 @@ Your inventory tracking may look like this. Registration is keyed by the kit's `
 
 ## Webhook and event attribution
 
-Before registration, order lifecycle events for a bulk fulfillment child are team-scoped. The event omits the top-level `user_id` and `client_user_id`, and the order in `data` has `user_id: null`.
+Before registration, order lifecycle events for a fulfillment child order are team-scoped. The event omits the top-level `user_id` and `client_user_id`, and the order in `data` has `user_id: null`.
 
 After registration-time rebinding, the registration event and later order lifecycle events are associated with the patient user supplied in [`POST /v3/order/testkit/register`](/api-reference/lab-testing/register-order).
 
