@@ -412,7 +412,7 @@
         ]
       },
       {
-        "tab": "Junction Billing",
+        "tab": "Junction Checkout",
         "icon": "credit-card",
         "anchors": [
           {
@@ -420,44 +420,44 @@
             "icon": "credit-card",
             "groups": [
               {
-                "group": "Junction billing",
+                "group": "Junction Checkout",
                 "pages": [
-                  "billing/overview",
-                  "billing/concepts",
-                  "billing/legal-relationships"
+                  "checkout/overview",
+                  "checkout/concepts",
+                  "checkout/legal-relationships"
                 ]
               },
               {
                 "group": "Getting Started",
                 "pages": [
-                  "billing/working-with-dynamic-quotes",
-                  "billing/working-with-static-quotes"
+                  "checkout/working-with-dynamic-quotes",
+                  "checkout/working-with-static-quotes"
                 ]
               },
               {
                 "group": "Quotes",
                 "pages": [
-                  "billing/how-pricing-works",
-                  "billing/managing-quotes",
-                  "billing/caching-quotes",
-                  "billing/addendums"
+                  "checkout/how-pricing-works",
+                  "checkout/managing-quotes",
+                  "checkout/caching-quotes",
+                  "checkout/addendums"
                 ]
               },
               {
-                "group": "Checkout",
+                "group": "Checkout sessions",
                 "pages": [
-                  "billing/checkout",
-                  "billing/holding-appointments",
-                  "billing/sales-tax",
-                  "billing/receipts"
+                  "checkout/collecting-payment",
+                  "checkout/holding-appointments",
+                  "checkout/sales-tax",
+                  "checkout/receipts"
                 ]
               },
               {
                 "group": "Payouts",
                 "pages": [
-                  "billing/payouts",
-                  "billing/payout-accounts",
-                  "billing/payout-statements"
+                  "checkout/payouts",
+                  "checkout/payout-accounts",
+                  "checkout/payout-statements"
                 ]
               }
             ]
@@ -469,29 +469,29 @@
               {
                 "group": "Quotes",
                 "pages": [
-                  "api-reference/billing/quotes/create-quote",
-                  "api-reference/billing/quotes/get-quote",
-                  "api-reference/billing/quotes/refine-quote"
+                  "api-reference/checkout/quotes/create-quote",
+                  "api-reference/checkout/quotes/get-quote",
+                  "api-reference/checkout/quotes/refine-quote"
                 ]
               },
               {
                 "group": "Addendums",
                 "pages": [
-                  "api-reference/billing/addendums/create-addendum",
-                  "api-reference/billing/addendums/list-addendums",
-                  "api-reference/billing/addendums/get-addendum",
-                  "api-reference/billing/addendums/update-addendum",
-                  "api-reference/billing/addendums/submit-addendum",
-                  "api-reference/billing/addendums/archive-addendum"
+                  "api-reference/checkout/addendums/create-addendum",
+                  "api-reference/checkout/addendums/list-addendums",
+                  "api-reference/checkout/addendums/get-addendum",
+                  "api-reference/checkout/addendums/update-addendum",
+                  "api-reference/checkout/addendums/submit-addendum",
+                  "api-reference/checkout/addendums/archive-addendum"
                 ]
               },
               {
                 "group": "Checkout Sessions",
                 "pages": [
-                  "api-reference/billing/checkout-sessions/create-checkout-session",
-                  "api-reference/billing/checkout-sessions/get-checkout-session",
-                  "api-reference/billing/checkout-sessions/confirm-checkout-session",
-                  "api-reference/billing/checkout-sessions/create-checkout-session-receipt-url"
+                  "api-reference/checkout/checkout-sessions/create-checkout-session",
+                  "api-reference/checkout/checkout-sessions/get-checkout-session",
+                  "api-reference/checkout/checkout-sessions/confirm-checkout-session",
+                  "api-reference/checkout/checkout-sessions/create-checkout-session-receipt-url"
                 ]
               }
             ]
@@ -1766,6 +1766,30 @@
     }
   },
   "redirects": [
+    {
+      "source": "/billing",
+      "destination": "/checkout/overview"
+    },
+    {
+      "source": "/billing/checkout",
+      "destination": "/checkout/collecting-payment"
+    },
+    {
+      "source": "/checkout/checkout",
+      "destination": "/checkout/collecting-payment"
+    },
+    {
+      "source": "/billing/:subpaths*",
+      "destination": "/checkout/:subpaths*"
+    },
+    {
+      "source": "/api-reference/billing/:subpaths*",
+      "destination": "/api-reference/checkout/:subpaths*"
+    },
+    {
+      "source": "/img/billing/:subpaths*",
+      "destination": "/img/checkout/:subpaths*"
+    },
     {
       "source": "/api-reference/org-management/ehr-integration/app-embed",
       "destination": "/api-reference/org-management/connect/junction-connect"
