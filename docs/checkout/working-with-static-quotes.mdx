@@ -1,0 +1,112 @@
+---
+title: "Working with static quotes"
+description: "Match a contracted panel to a preconfigured quote, collect payment, and verify an order for each patient."
+---
+
+import FeatureBeta from '/snippets/feature-beta.mdx';
+import CheckoutSandbox from '/snippets/checkout-sandbox.mdx';
+import CheckoutSession from '/snippets/checkout-session.mdx';
+import CheckoutVerifyOrder from '/snippets/checkout-verify-order.mdx';
+import CheckoutTestReceipt from '/snippets/checkout-test-receipt.mdx';
+
+<FeatureBeta />
+
+Use a [static quote](/checkout/managing-quotes#reuse-a-static-quote) when Junction has preconfigured a price for a panel under your agreement.
+
+<Tip>
+  **You can reuse the same quote ID across multiple checkout sessions and patients.** For example, if ten patients select the same panel and meet the quote's terms, use one quote ID to create ten separate checkout sessions.
+</Tip>
+
+This walkthrough uses a California walk-in panel. If your patients [select their own markers](/lab/workflow/ordering#choose-markers-à-la-carte), follow [Working with dynamic quotes](/checkout/working-with-dynamic-quotes).
+
+## Place a Sandbox order
+
+<Steps titleSize="h3">
+  <Step title="Set up Sandbox">
+    <CheckoutSandbox />
+
+    Ask your customer success manager for the **Sandbox quote ID** for the panel and state you want to test. Store the ID alongside the panel in your catalog, scoped to the team, environment, and state.
+  </Step>
+  <Step title="Retrieve the preconfigured quote">
+    When the patient selects a panel, your app looks up its quote ID in your catalog. The example passes that ID to [Get Quote](/api-reference/checkout/quotes/get-quote) to retrieve the agreed price and order details.
+
+    Enter the ID when prompted in Bash. For the SDK examples, set `JUNCTION_STATIC_QUOTE_ID` in your environment.
+
+    <CodeGroup>
+
+    ```bash cURL
+    read -r -p 'Sandbox static quote ID: ' static_quote_id
+    quote=$(api "/checkout/v1/quote/$static_quote_id")
+    jq '{
+      id, expires_at, order_set, modality, us_state, priority,
+      walk_in_collection_networks,
+      subtotal_cents: ([.line_items[].amount_minor] | add)
+    }' <<< "$quote"
+    ```
+
+    ```python Python
+    quote = client.checkout.get_quote(os.environ["JUNCTION_STATIC_QUOTE_ID"])
+    subtotal_cents = sum(item.amount_minor for item in quote.line_items)
+    print(quote.id, quote.expires_at, quote.order_set, subtotal_cents)
+    print(quote.modality, quote.us_state, quote.priority, quote.walk_in_collection_networks)
+    ```
+
+    ```typescript TypeScript
+    const quote = await client.checkout.getQuote({
+      quoteId: process.env.JUNCTION_STATIC_QUOTE_ID!,
+    });
+    const subtotalCents = quote.lineItems.reduce((sum, item) => sum + item.amountMinor, 0);
+    console.log(quote.id, quote.expiresAt, quote.orderSet, subtotalCents);
+    console.log(quote.modality, quote.usState, quote.priority, quote.walkInCollectionNetworks);
+    ```
+
+    ```go Go
+    quote, err := api.Checkout.GetQuote(ctx, &junction.GetQuoteCheckoutRequest{
+        QuoteId: os.Getenv("JUNCTION_STATIC_QUOTE_ID"),
+    })
+    if err != nil { panic(err) }
+    subtotalCents := 0
+    for _, item := range quote.LineItems { subtotalCents += item.AmountMinor }
+    fmt.Println(quote.Id, quote.ExpiresAt, quote.OrderSet, subtotalCents)
+    fmt.Println(quote.Modality, quote.UsState, quote.Priority, quote.WalkInCollectionNetworks)
+    ```
+
+    ```java Java
+    var quote = client.checkout().getQuote(System.getenv("JUNCTION_STATIC_QUOTE_ID"));
+    int subtotalCents = quote.getLineItems().stream()
+        .mapToInt(CheckoutQuoteLineItem::getAmountMinor).sum();
+    System.out.println(quote.getId() + " " + quote.getExpiresAt());
+    System.out.println(quote.getOrderSet() + " " + subtotalCents);
+    System.out.println(quote.getModality() + " " + quote.getUsState() + " "
+        + quote.getPriority() + " " + quote.getWalkInCollectionNetworks());
+    ```
+
+    </CodeGroup>
+  </Step>
+  <Step title="Match the quote to the patient">
+    Check these fields before showing the [pre-tax subtotal](/checkout/how-pricing-works). Junction calculates any sales tax at checkout using the patient's residential address.
+
+    | Field | What to check |
+    | --- | --- |
+    | `order_set` and `priority` | The tests and priority match the offer the patient selected. |
+    | `modality` and `us_state` | The example uses `walk_in_test` and `CA`. If your quote covers another state, use a matching Sandbox patient and address. |
+    | `walk_in_collection_networks` | If the quote specifies a network, the patient's selected location belongs to it. |
+    | `expires_at` | The quote is still valid. If it has expired, request a replacement from your customer success manager. |
+
+    Static quotes [cannot be refined](/checkout/managing-quotes#reuse-a-static-quote). If the selection doesn't match, use another configured quote or request a replacement before continuing.
+  </Step>
+  <Step title="Start hosted checkout">
+    <CheckoutSession />
+  </Step>
+  <Step title="Verify the order">
+    <CheckoutVerifyOrder />
+  </Step>
+</Steps>
+
+## Voila!
+
+You've completed the full flow with a static quote, from retrieving the price to verifying the order. You can reuse the same `quote_id` across as many checkout sessions and patients as you need, as long as the quote remains valid and matches each order.
+
+For each new checkout, repeat the checks in step 3 and create a separate session with the patient's `user_id`, details, address, and a fresh `X-Idempotency-Key`. Share the new checkout URL with that patient.
+
+<CheckoutTestReceipt />

@@ -1,0 +1,160 @@
+---
+title: "Collecting payment"
+description: "Connect a quote to a patient, collect payment, and track order placement."
+---
+
+import FeatureBeta from '/snippets/feature-beta.mdx';
+
+<FeatureBeta />
+
+| Payment flow | Where the patient pays |
+| --- | --- |
+| [Hosted checkout](#hosted-checkout) | On a Junction payment page that your web or mobile app opens in a browser. |
+
+## Create a session
+
+Your team needs an [active payout account](/checkout/payout-accounts) to [create a checkout session](/api-reference/checkout/checkout-sessions/create-checkout-session), even if you don't charge your own fees.
+
+| Request field | What to send |
+| --- | --- |
+| `quote_id` | The ID of a valid quote for the patient's selections. If you [cache catalog prices](/checkout/caching-quotes#use-the-displayed-price-at-checkout), check how much time remains before the quote expires. |
+| `user_id` | The patient's Junction user ID. |
+| `patient_details` | The patient's personal and contact information. |
+| `patient_address` | The patient's residential address for [sales tax](/checkout/sales-tax). If the state differs from the quote's `us_state`, [select or create a matching quote](/checkout/managing-quotes). |
+| `payment` | Set `channel` to `stripe` and `flow` to `hosted_checkout`. |
+| `appointment` (optional) | The selected slot and notes if you want to [hold an appointment](/checkout/holding-appointments). |
+
+Send a unique `X-Idempotency-Key` header for each checkout attempt. Reuse it when retrying after a timeout. Without it, each request starts a new session.
+
+| Response field | What to do |
+| --- | --- |
+| `checkout_session_id` | Save this ID on your backend to check payment and order status. |
+| `pay_before` | Show the patient this deadline. The session expires at quote expiry or 24 hours after creation, whichever comes first. |
+| `payment` | Open `payment.checkout_url` in the patient's browser while the session is unpaid. |
+
+Before the patient authorizes payment, show the order fee and any applicable physician fee on separate lines. The [quoted pre-tax subtotal](/checkout/how-pricing-works#example-walk-in-panel) already includes both fees.
+
+## Hosted checkout
+
+These examples set `success_url` and `cancel_url` in the [checkout session request](/api-reference/checkout/checkout-sessions/create-checkout-session) so patients can return to your app. Replace the example URLs with your own.
+
+In the [Bash walkthrough](/checkout/working-with-dynamic-quotes), insert this snippet at the optional settings comment before the script sends `session_body`.
+
+<CodeGroup>
+
+```bash cURL
+session_body=$(jq '.payment = {
+  channel: "stripe",
+  flow: "hosted_checkout",
+  success_url: "https://example.com/checkout/success?session={JUNCTION_CHECKOUT_SESSION_ID}",
+  cancel_url: "https://example.com/checkout/cancel?session={JUNCTION_CHECKOUT_SESSION_ID}"
+}' <<< "$session_body")
+```
+
+```python Python
+from junction import CheckoutSessionPayment, CheckoutSessionPaymentFlow
+
+payment = CheckoutSessionPayment(
+    channel="stripe",
+    flow=CheckoutSessionPaymentFlow.HOSTED_CHECKOUT,
+    success_url="https://example.com/checkout/success?session={JUNCTION_CHECKOUT_SESSION_ID}",
+    cancel_url="https://example.com/checkout/cancel?session={JUNCTION_CHECKOUT_SESSION_ID}",
+)
+```
+
+```typescript TypeScript
+const payment = {
+  channel: "stripe",
+  flow: "hosted_checkout",
+  successUrl: "https://example.com/checkout/success?session={JUNCTION_CHECKOUT_SESSION_ID}",
+  cancelUrl: "https://example.com/checkout/cancel?session={JUNCTION_CHECKOUT_SESSION_ID}",
+} as const;
+```
+
+```go Go
+payment := &junction.CheckoutSessionPayment{
+    Flow: junction.CheckoutSessionPaymentFlowHostedCheckout,
+    SuccessUrl: junction.String("https://example.com/checkout/success?session={JUNCTION_CHECKOUT_SESSION_ID}"),
+    CancelUrl: junction.String("https://example.com/checkout/cancel?session={JUNCTION_CHECKOUT_SESSION_ID}"),
+}
+```
+
+```java Java
+var payment = CheckoutSessionPayment.builder()
+    .flow(CheckoutSessionPaymentFlow.HOSTED_CHECKOUT)
+    .successUrl("https://example.com/checkout/success?session={JUNCTION_CHECKOUT_SESSION_ID}")
+    .cancelUrl("https://example.com/checkout/cancel?session={JUNCTION_CHECKOUT_SESSION_ID}")
+    .build();
+```
+
+</CodeGroup>
+
+Both return URLs are optional. To include an ID in a return URL, use one of these placeholders with the braces intact.
+
+| Placeholder | Value on return |
+| --- | --- |
+| `{JUNCTION_CHECKOUT_SESSION_ID}` | Junction checkout session ID. Use this to match the return to the session you created. |
+| `{CHECKOUT_SESSION_ID}` | Stripe's resource ID. |
+
+### Web and mobile flow
+
+Send the returned `payment.checkout_url` to your app. The following sequence shows a successful checkout with a return URL configured.
+
+```mermaid
+sequenceDiagram
+    participant App as Your app
+    participant Server as Your backend
+    participant API as Junction API
+    participant Page as Hosted checkout
+    App->>Server: Start checkout
+    Server->>API: Create hosted session
+    API-->>Server: Session ID and checkout URL
+    Server-->>App: checkout_url
+    alt Web
+        App->>Page: Redirect the browser
+    else Mobile
+        App->>Page: Open the system browser
+    end
+    Note over Page: Patient authorizes payment
+    Page->>API: Confirm authorization
+    API->>API: Place the order
+    API-->>Page: authorized and order_id
+    alt Web
+        Page-->>App: Redirect to the success page
+    else Mobile
+        Page-->>App: Open the app link or fallback page
+    end
+    App->>Server: Request order status
+    Server->>API: Get session by ID
+    API-->>Server: status and order_id
+    Server-->>App: Show order confirmation
+```
+
+| Platform | Open checkout | Return to your app |
+| --- | --- | --- |
+| Web | Redirect the current tab to `payment.checkout_url`. | Use pages on your site for the success and cancellation URLs. |
+| Mobile | Open `payment.checkout_url` in the system browser. | Configure HTTPS return URLs as [iOS Universal Links](https://developer.apple.com/documentation/xcode/allowing-apps-and-websites-to-link-to-your-content/) or [Android App Links](https://developer.android.com/training/app-links/about). Provide a web fallback if the browser stays open. |
+
+### Handle the patient's return
+
+| Outcome | What happens | What to do |
+| --- | --- | --- |
+| Payment authorized and order created | Junction redirects to `success_url` or shows the order summary if you omit it. | Check the session before showing confirmation. |
+| Checkout cancelled | Junction redirects to `cancel_url` or shows its cancellation page if you omit it. | Check the session status before offering another attempt. |
+| Browser closed before redirect | The patient may leave without returning to your app. | Listen for `checkout.session.updated` and refresh the session when the app reopens. |
+
+If you set `payment.patient_experience` to `full`, omit `payment.success_url`.
+
+## Check order placement
+
+Junction handles payment confirmation during hosted checkout. To check whether Junction placed the order, [retrieve the session](/api-reference/checkout/checkout-sessions/get-checkout-session) using the ID you saved for the patient or [configure webhooks](/webhooks/introduction) to receive [`checkout.session.updated`](/event-catalog/checkout.session.updated).
+
+Only authenticated session endpoints return the checkout URL, and only while the session is unpaid. Webhooks omit it.
+
+| Session status | What to do |
+| --- | --- |
+| `unpaid` | Let the patient complete payment before `pay_before`. |
+| `authorized` | Check for `order_id`. If it's still empty, wait for an update before showing an order confirmation. |
+| `expired` or `cancelled` | Start a new session if the patient wants to continue. Get a new quote if the original has expired. |
+
+Authorization reserves funds on the patient's card and lets Junction place the order. For a walk-in order, Junction can capture the payment once the lab requisition is created. After capture, the [receipt](/checkout/receipts) becomes available and Junction can transfer your share to your [payout account](/checkout/payout-accounts).
