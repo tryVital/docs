@@ -23,6 +23,20 @@ The [Quote API](/api-reference/billing/quotes/create-quote) shows you the same h
 
 If you create the quote with an [addendum](/billing/addendums), **the quoted order fee already includes the overheads specified in your addendum**. In the example below, the \$146.19 order fee includes your \$10.00 data processing fee.
 
+## How Junction builds a quote
+
+<Note>
+  **Pricing breakdowns are internal to Junction.** All prices, fees, and allocations shown here are for illustrative purposes only.
+</Note>
+
+When setting the order fee, Junction spreads the following costs across orders.
+
+- Payment processing and operating costs
+- Data processing costs on the Junction platform
+- Costs of complex orders, such as panels with reflex codes that may trigger additional tests based on the initial results
+
+To display the pre-tax subtotal in your app, sum `amount_minor` across the quote's `line_items`. In the [walk-in panel example](#example-walk-in-panel) below, the order fee and physician fee total `15319` US cents. When you [start checkout](/billing/checkout), Junction uses the price associated with the `quote_id` you provide.
+
 ## Example walk-in panel
 
 A patient orders a walk-in testosterone replacement therapy (TRT) panel. The order uses [Junction's physician network](/lab/overview/physicians). Your organization includes a fixed \$10.00 data processing fee through an approved [addendum](/billing/addendums). The patient pays **\$155.19** in one transaction.
@@ -61,17 +75,3 @@ Junction remits the full \$2.00 to the tax authority and covers the cost of proc
 ### Total paid · \$155.19
 
 The patient pays the \$153.19 pre-tax subtotal plus \$2.00 in sales tax.
-
-## How Junction builds a quote
-
-<Note>
-  **Pricing breakdowns are internal to Junction.** All prices, fees, and allocations shown here are for illustrative purposes only.
-</Note>
-
-When setting the order fee, Junction spreads the following costs across orders.
-
-- Payment processing and operating costs
-- Data processing costs on the Junction platform
-- Costs of complex orders, such as panels with reflex codes that may trigger additional tests based on the initial results
-
-To display the pre-tax subtotal in your app, sum `amount_minor` across the quote's `line_items`. In this example, the order fee and physician fee total `15319` US cents. When you [start checkout](/billing/checkout), Junction uses the price associated with the `quote_id` you provide.
