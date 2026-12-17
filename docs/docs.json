@@ -493,6 +493,32 @@
                   "api-reference/checkout/checkout-sessions/confirm-checkout-session",
                   "api-reference/checkout/checkout-sessions/create-checkout-session-receipt-url"
                 ]
+              },
+              {
+                "group": "Management API",
+                "pages": [
+                  "api-reference/checkout/management-api/overview",
+                  "api-reference/checkout/management-api/platform-integration",
+                  {
+                    "group": "Payout accounts",
+                    "pages": [
+                      "api-reference/checkout/management-api/payout-accounts/create-payout-account",
+                      "api-reference/checkout/management-api/payout-accounts/list-payout-accounts",
+                      "api-reference/checkout/management-api/payout-accounts/get-payout-account",
+                      "api-reference/checkout/management-api/payout-accounts/update-payout-account",
+                      "api-reference/checkout/management-api/payout-accounts/create-stripe-account-session",
+                      "api-reference/checkout/management-api/payout-accounts/refresh-payout-account",
+                      "api-reference/checkout/management-api/payout-accounts/archive-payout-account"
+                    ]
+                  },
+                  {
+                    "group": "Payout statements",
+                    "pages": [
+                      "api-reference/checkout/management-api/payout-statements/list-payout-statements",
+                      "api-reference/checkout/management-api/payout-statements/create-payout-statement-url"
+                    ]
+                  }
+                ]
               }
             ]
           },
@@ -1724,7 +1750,8 @@
     "openapi": [
       "swagger.json",
       "org-management-api.json",
-      "checkout-addendums.yaml"
+      "checkout-addendums.yaml",
+      "checkout-payouts.yaml"
     ],
     "mdx": {
       "server": [
@@ -1766,6 +1793,18 @@
     }
   },
   "redirects": [
+    {
+      "source": "/api-reference/checkout/payout-accounts/overview",
+      "destination": "/api-reference/checkout/management-api/overview"
+    },
+    {
+      "source": "/api-reference/checkout/payout-accounts/:subpaths*",
+      "destination": "/api-reference/checkout/management-api/payout-accounts/:subpaths*"
+    },
+    {
+      "source": "/api-reference/checkout/payout-statements/:subpaths*",
+      "destination": "/api-reference/checkout/management-api/payout-statements/:subpaths*"
+    },
     {
       "source": "/billing",
       "destination": "/checkout/overview"

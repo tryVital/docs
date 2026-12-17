@@ -1,0 +1,11 @@
+---
+title: "Refresh Payout Account"
+description: "Check onboarding progress with Stripe and activate the payout account when onboarding is complete."
+openapi: "POST /v1/org/{org_id}/order_receivable_channel_account/{env}/{region}/{account_id}/refresh"
+---
+
+import PayoutManagementAPI from '/snippets/payout-management-api.mdx';
+
+<PayoutManagementAPI />
+
+Check `account.status` in the response. An `active` account can receive funds from [checkout sessions](/checkout/collecting-payment#create-a-session). If the account is still in `onboarding`, check `currently_due` and [start a new onboarding session](/api-reference/checkout/management-api/payout-accounts/create-stripe-account-session) to collect missing details.

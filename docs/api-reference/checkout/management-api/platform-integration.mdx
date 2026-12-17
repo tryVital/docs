@@ -1,0 +1,41 @@
+---
+title: "Platform integration"
+description: "Let customers complete Stripe onboarding and manage payout accounts in your app."
+icon: code
+---
+
+Your backend uses the [Junction Management API](/api-reference/checkout/management-api/overview#api-access) to create payout accounts and Stripe account sessions. Your frontend uses Stripe Connect.js to display the forms where an admin enters business and bank details.
+
+## Create or find a payout account
+
+- **New account** — [Create a payout account](/api-reference/checkout/management-api/payout-accounts/create-payout-account) for the organization or [specific teams](/checkout/payout-accounts#route-payouts-by-team). Save the returned `id` as `account_id`. New accounts start in `onboarding`.
+- **Existing account** — [List payout accounts](/api-reference/checkout/management-api/payout-accounts/list-payout-accounts) to find the `account_id` for the organization or team.
+
+## Embed onboarding and account management
+
+When you call [Create Stripe Account Session](/api-reference/checkout/management-api/payout-accounts/create-stripe-account-session), request the component that matches the admin's task. Use the [Stripe Connect.js SDK](https://docs.stripe.com/connect/get-started-connect-embedded-components?platform=web) to display that component in your app.
+
+| Admin task | `components` in the Junction request | Connect.js component |
+| --- | --- | --- |
+| Complete initial onboarding | `["account_onboarding"]` | [`account-onboarding`](https://docs.stripe.com/connect/supported-embedded-components/account-onboarding?platform=web) |
+| Update business or bank details on an active account | `["account_management"]` | [`account-management`](https://docs.stripe.com/connect/supported-embedded-components/account-management) |
+
+<Steps titleSize="h3">
+  <Step title="Create a session on your backend">
+    Verify the admin has access to the payout account. Call [Create Stripe Account Session](/api-reference/checkout/management-api/payout-accounts/create-stripe-account-session) with the Junction `account_id` and the components for that task. Keep the Management Key on your backend.
+  </Step>
+  <Step title="Display the Stripe component in your app">
+    Call `loadConnectAndInitialize` from `@stripe/connect-js` with the returned `publishable_key` as `publishableKey`. Supply a `fetchClientSecret` callback that returns the first session's `client_secret` once. On subsequent calls, request a new session from your backend and return its fresh secret.
+
+    Use the Connect.js instance to display the component for the admin's task.
+  </Step>
+  <Step title="Check activation after onboarding">
+    When the admin exits onboarding, [refresh the payout account](/api-reference/checkout/management-api/payout-accounts/refresh-payout-account). Check for `account.status` of `active` before starting checkout. If it's still `onboarding`, use `currently_due` to identify missing information.
+  </Step>
+</Steps>
+
+## Manage existing accounts
+
+- [Get a payout account](/api-reference/checkout/management-api/payout-accounts/get-payout-account) to check its status and [payout tier](/checkout/payouts#payout-tiers).
+- [Update a payout account](/api-reference/checkout/management-api/payout-accounts/update-payout-account) to change its description or team assignments.
+- [Archive a payout account](/api-reference/checkout/management-api/payout-accounts/archive-payout-account) to retire it from future checkouts.

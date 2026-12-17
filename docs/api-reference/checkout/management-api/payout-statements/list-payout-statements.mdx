@@ -1,0 +1,23 @@
+---
+title: "List Payout Statements"
+description: "List daily statements for a payout account in chronological order."
+openapi: "GET /v1/org/{org_id}/order_receivable_channel_account/{env}/{region}/{account_id}/statement"
+---
+
+import PayoutManagementAPI from '/snippets/payout-management-api.mdx';
+
+<PayoutManagementAPI />
+
+## Retrieve a statement
+
+1. Find the `account_id` with [List Payout Accounts](/api-reference/checkout/management-api/payout-accounts/list-payout-accounts).
+2. List statements for that account. To narrow the date range, set `start_date` and `end_date`. Find the entry in `data` with the `statement_date` you need.
+3. Pass the entry's `id` as `statement_id` to [Create Payout Statement URL](/api-reference/checkout/management-api/payout-statements/create-payout-statement-url). Download the CSV from `file_url` before `expires_at`.
+
+## Automate recurring downloads
+
+Save the last statement ID you processed for each payout account. On the next run, pass that ID as `after_statement_id`. If the response includes statements, check that the first entry's `previous_statement_id` matches the ID you saved.
+
+To fetch subsequent pages, pass `next_cursor` until the response returns `null`. A cursor takes precedence over `after_statement_id`.
+
+See [Reconcile the CSV](/checkout/payout-statements#reconcile-the-csv) to match transfers to orders and payouts to bank deposits.

@@ -1,51 +1,39 @@
 ---
 title: "Payout statements"
-description: "Reconcile lab orders, transfers, and bank payouts using daily CSV statements."
+description: "Match your share of each lab order to the deposits in your bank account."
 ---
 
 import FeatureBeta from '/snippets/feature-beta.mdx';
 
 <FeatureBeta />
 
-A payout account records your share of each payment. To reconcile a [two-way payment](/checkout/overview#how-one-payment-covers-two-parties), match your service fee to the transfer and the payout to the bank deposit. A single deposit can include fees from several orders.
+A payout statement is a daily CSV that shows activity in one [payout account](/checkout/payout-accounts) since its previous statement. It records your share of patient payments as **transfers** into the account and tracks **payouts** from that account to your bank.
 
-| Organization | Where to find payout records |
-| --- | --- |
-| Customer | Review the balance and [payout history](/checkout/payouts#track-a-payout) in the Junction Dashboard. |
-| Lab or affiliate partner | Retrieve a daily CSV for each payout account. Each statement covers activity since the previous statement. |
+To check your balance or the status of a payout, open [payout history in the Junction Dashboard](/checkout/payouts#track-a-payout). Use statements when you need to reconcile those payouts with individual orders.
 
-The following instructions apply to lab and affiliate partners with organization admin access.
+## How two orders become one deposit
 
-<Note>
-Statements can contain patient names, dates of birth, and addresses. Limit access to the files and their download links to authorized staff.
-</Note>
+Suppose your payout account starts at \$0 and you earn a \$10 service fee on each of two orders. Both transfers become available on Monday.
 
-## Retrieve a statement
-
-Use an organization-wide [Management Key](/api-details/junction-management-api#authentication) in the `X-Management-Key` header. These partner endpoints are available through the Management API and are omitted from its public OpenAPI schema.
-
-Append the paths below to `https://api.management.junction.com/v1/org/{org_id}/order_receivable_channel_account/{env}/{region}/{account_id}`. Use your organization and payout account IDs. For a US account, use `production/us` or `sandbox/us` for the environment and region.
-
-| Operation | Method and path | What to do |
+| Activity | Change in payout account balance | Balance |
 | --- | --- | --- |
-| List statements | `GET /statement` | Optionally filter by `start_date` and `end_date`. Find the desired `statement_date` in `data` and save its `id`. If the response includes `next_cursor`, pass it to retrieve the next page. |
-| Request a download link | `POST /statement/{statement_id}/create_statement_url` | Replace `{statement_id}` with the saved ID. Download the CSV from `file_url` before `expires_at`. |
+| Monday — Transfer for the first order | +\$10.00 | \$10.00 |
+| Monday — Transfer for the second order | +\$10.00 | \$20.00 |
+| Tuesday at 8 AM Eastern — Junction sends the payout | −\$20.00 | \$0.00 |
+| The same payout is marked paid | No change | \$0.00 |
 
-For recurring downloads, pass the last statement ID you processed as `after_statement_id`. Check that the first result's `previous_statement_id` matches it.
+Your bank receives **one \$20 deposit**. The date it appears on your bank statement depends on your [payout tier](/checkout/payouts#payout-tiers). A transfer that becomes available after the [daily payout](/checkout/payouts#payout-schedule) goes into a later payout.
 
 ## Reconcile the CSV
 
-Use `entry_type` to separate money transferred into the account from payouts to your bank.
+1. **Match transfers to orders.** For each transfer, use the order ID (`order_id`) when available to compare the amount with your share of that order.
+2. **Group updates for the same payout.** Look for the same payout ID (`payout_id`) across statements. The amount leaves your balance when Junction creates the payout. Later updates can have a blank amount because they report progress on the same payout.
+3. **Match the payout to your bank deposit.** Compare the amount with your bank records. The arrival date (`arrival_date`) and bank trace ID (`trace_id`) can help identify the deposit when available.
 
-| Entry | How to reconcile it |
-| --- | --- |
-| `transfer` | Match the amount to a lab order using `order_id` or `control_numbers`. |
-| `payout` | Group events by `payout_id`, even when they appear on different statements. Use `arrival_date` and `trace_id` when available to locate the bank deposit. |
+If a payout fails or is canceled, the amount returns to your payout account balance. You can check its status in the [Junction Dashboard](/checkout/payouts#track-a-payout).
 
-Count each payout amount only once. Use its events to track changes to the account balance.
+<Note>
+  Statements can contain patient names, dates of birth, and addresses. Limit access to the files and their download links to authorized staff.
+</Note>
 
-| Payout event | Effect on the balance |
-| --- | --- |
-| `created` | Deduct the payout amount. |
-| `failed` or `canceled` | Return the amount to the balance. |
-| `paid` or `trace_id` | No change. The amount is blank because the event updates an existing payout. |
+To automate reconciliation, see [Retrieve payout statements with the Management API](/api-reference/checkout/management-api/payout-statements/list-payout-statements).
