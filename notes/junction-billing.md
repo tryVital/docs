@@ -8,6 +8,7 @@ Write for the customer building a lab ordering experience. Start with what the p
 - **Keep step headings in the customer's voice.** “Create or reuse a quote” makes the choice explicit. “Get a quote” can sound like a patient shopping for a price. Follow with “Start checkout,” “Collect payment,” and “Track the order.”
 - **Be direct and specific.** Use short sentences, active verbs, and sentence case. Say “physician fee.” Use “Junction billing” in the tab and sidebar. Preserve exact API field names in backticks.
 - **Assume ordinary competence.** State the prerequisite and its consequence. “Checkout requires an active payout account” is useful. A reminder to stay on the same team throughout a walkthrough adds friction without explaining a likely failure.
+- **Explain what Junction already handles.** “The subtotal includes the physician fee, so you don’t need to add it again” gives the reader a reason. Use direct instructions for actions the reader must take, such as verifying the order ID.
 - **Separate requirements from recommendations.** “Dynamic quotes expire after seven days” describes product behavior. “We recommend refreshing catalog quotes daily” describes an integration strategy.
 
 ## Give each page a job
@@ -19,7 +20,11 @@ Write for the customer building a lab ordering experience. Start with what the p
 | [How pricing works](../docs/billing/how-pricing-works.mdx) | What does the patient pay, and who receives it? | Start with the receipt. Break each line down by purpose, fixed amount or percentage basis, and payee. |
 | Product guides | What should my integration do next? | Give each topic one home. Link to it from related pages with a short, actionable callout. |
 
-Use three-column cards for modalities and payment methods, with network names inside each payment card. Use tables for comparisons, fields, and outcomes. Use diagrams to trace money or show how web and mobile apps hand off to hosted checkout.
+Use three-column cards for modalities and payment methods, with network names inside each payment card. Use diagrams to trace money or show how web and mobile apps hand off to hosted checkout.
+
+- **Use tables when the rows answer the same question.** They work well for comparisons, fields, and outcomes. Explain independent pricing factors such as administration fees and reflex testing in short paragraphs.
+- **Show the value where readers need it.** In a request table, pair the field name with a literal value and its meaning, such as `walk_in_test` for walk-in testing. Check the schema and the product’s current support. A shared enum can include values unavailable in Billing.
+- **Give shared claims balanced examples.** If both quote types support reuse, show how a cached dynamic quote serves several patients and how a contracted static quote does the same. One example per type in the comparison table is enough.
 
 ## Explain what the example does
 
@@ -33,7 +38,7 @@ Use one Mintlify `CodeGroup` per API example with tabs in this order — cURL (B
 
 Tell readers what result confirms success. In the [static quote walkthrough](../docs/billing/working-with-static-quotes.mdx), the matching order ID and status tell them the integration worked. They can stop there.
 
-Label any follow-up as optional in the heading. Lead with what readers can now do, then explain what carries over and what changes. For example, they can reuse a valid quote ID across patients, but each checkout needs its own session.
+Keep the conclusion outside the numbered steps. Label extra exercises as optional. Lead with what readers can now do, then explain what carries over and what changes. For example, they can reuse a valid quote ID across patients, but each checkout needs its own session.
 
 ## Keep the story consistent
 

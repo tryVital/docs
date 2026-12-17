@@ -1,18 +1,18 @@
 ---
 title: "Managing quotes"
-description: "Create a dynamic quote for a patient's selections or reuse a static quote prepared by Junction."
+description: "Choose between dynamic and static quotes and reuse them across patients and checkout sessions."
 ---
 
 import FeatureBeta from '/snippets/feature-beta.mdx';
 
 <FeatureBeta />
 
-| Quote type | How you get a quote |
-| --- | --- |
-| [Dynamic](#create-a-dynamic-quote) | Use the [Quote API](/api-reference/billing/quotes/create-quote) to get an instant price for a combination of markers from Junction's lab compendiums. |
-| [Static](#reuse-a-static-quote) | Junction preloads quotes for your organization based on the terms of your contract. |
+**You can reuse both dynamic and static quotes across multiple checkout sessions and patients.** Use the same `quote_id` while the quote remains valid and the order details match. [Create a separate checkout session](/billing/checkout#create-a-session) for each patient.
 
-**Both dynamic and static quotes are reusable across multiple checkout sessions and patients.** Use the same `quote_id` while the quote remains valid and the order details match. [Create a separate checkout session](/billing/checkout#create-a-session) for each patient.
+| Quote type | How you get a quote | Example of reuse |
+| --- | --- | --- |
+| [Dynamic](#create-a-dynamic-quote) | The [Quote API](/api-reference/billing/quotes/create-quote) instantly prices a combination of markers from Junction's lab compendiums. | Two California patients select the same Quest walk-in panel from your catalog. Use the [cached quote](/billing/caching-quotes) for both checkouts. |
+| [Static](#reuse-a-static-quote) | Junction preloads quotes for your organization based on your contract. | Two California patients select the same contracted panel. Use the panel's preconfigured California quote for both checkouts. |
 
 Quotes show pre-tax prices. Junction calculates applicable sales tax at checkout based on each patient's residential address.
 
@@ -22,11 +22,11 @@ Quotes show pre-tax prices. Junction calculates applicable sales tax at checkout
 
 | Request field | What to send |
 | --- | --- |
-| `order_set` | The tests and markers to price. |
-| `modality` | The collection method. |
+| `order_set` | Panel IDs in `lab_test_ids` or individual marker IDs in `add_on.marker_ids`. |
+| `modality` | `walk_in_test` for walk-in testing at a Patient Service Center (PSC). See [supported modalities](/billing/overview#supported-modalities). |
 | `priority` | `true` for a priority order or `false` for a standard order. |
-| `us_state` | The patient's state of residence. |
-| `walk_in_collection_networks` | Up to one [collection network](#choose-a-walk-in-collection-network) for a walk-in order. |
+| `us_state` | The two-letter code for the patient's state of residence, such as `CA` for California. |
+| `walk_in_collection_networks` | An array with at most one [collection network](#choose-a-walk-in-collection-network), such as `["quest"]` for a Quest PSC. |
 | `checkout_addendum_id` (optional) | The ID of an approved [addendum](/billing/addendums) to include your fees. |
 
 | Response field | What to do |

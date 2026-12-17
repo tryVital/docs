@@ -52,11 +52,8 @@ The patient pays the \$146.19 order price, the \$7.00 physician fee, and \$2.00 
 
 ## How Junction builds a quote
 
-The quote combines all applicable pre-tax charges, including any physician fee. Two additional factors can affect the price.
+The quote includes all applicable pre-tax charges. In addition to the charges in the example, Junction applies any **administration fee** specified in your pricing agreement.
 
-| Factor | How it affects the quote |
-| --- | --- |
-| Junction admin fee | Junction applies the administration fee in your pricing agreement. |
-| Complex panels with reflex testing | A lab runs a reflex test only when an initial result meets certain criteria. Junction accounts for the panel's reflex rules in the upfront price. Use the quoted panel total even when the catalog shows a range of possible costs. |
+For **panels with reflex testing**, the lab runs additional tests only when an initial result meets certain criteria. Junction accounts for those rules in the upfront price. If your catalog shows a range of possible costs, use the panel total from the [Quote API](/api-reference/billing/quotes/create-quote).
 
-Sum `amount_minor` across the [Quote API](/api-reference/billing/quotes/create-quote) response's `line_items` to get the pre-tax subtotal in US cents. In this example, the subtotal is `15319` cents. The physician fee is already included. Don't add it again when you [start checkout](/billing/checkout).
+To calculate the pre-tax subtotal in US cents, sum `amount_minor` across the quote's `line_items`. In this example, the subtotal of `15319` cents already includes the \$7.00 physician fee, so you don't need to add it again when you [start checkout](/billing/checkout).

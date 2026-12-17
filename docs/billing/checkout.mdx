@@ -24,7 +24,7 @@ Choose where the patient enters their payment details.
 | `user_id` | The patient's Junction user ID. |
 | `patient_details` | The patient's personal and contact information. |
 | `patient_address` | The patient's residential address for sales tax. If the state differs from the quote's `us_state`, [get a new quote](/billing/managing-quotes). |
-| `payment` | The payment channel, flow, and options described below. |
+| `payment` | Set `channel` to `stripe`. Set `flow` to `hosted_checkout` for [Junction's payment page](#hosted-checkout) or `stripe_payment_intent` to [collect payment in your app](#collect-payment-in-your-app). |
 | `appointment` (optional) | The selected slot and notes if you want to [hold an appointment](/billing/holding-appointments). |
 
 Send a unique `X-Idempotency-Key` header for each checkout attempt. Reuse it when retrying after a timeout. Without it, each request starts a new session.
