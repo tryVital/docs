@@ -10,7 +10,11 @@ import BillingVerifyOrder from '/snippets/billing-verify-order.mdx';
 
 <FeatureBeta />
 
-Use a static quote when Junction has preconfigured a price for a panel under your agreement. You can reuse the quote ID for multiple patients. Each patient gets a separate checkout session and order.
+Use a static quote when Junction has preconfigured a price for a panel under your agreement.
+
+<Tip>
+  **You can reuse the same quote ID across multiple checkout sessions and patients.** For example, if ten patients select the same panel and meet the quote's terms, use one quote ID to create ten separate checkout sessions.
+</Tip>
 
 This walkthrough uses a California walk-in panel. If your patients select their own markers, follow [Working with dynamic quotes](/billing/working-with-dynamic-quotes).
 
@@ -55,6 +59,8 @@ Static quotes [cannot be refined](/billing/managing-quotes#reuse-a-static-quote)
 
 <BillingVerifyOrder />
 
-## 6. Reuse the quote for another patient
+## 6. Reuse the quote for another checkout
 
-Repeat the checks for the next patient. Use the same static quote ID while it remains valid, but supply the new patient's `user_id`, details, and address. Generate a new idempotency key and save the new session and order IDs against that patient. Each checkout URL belongs to one session.
+If a patient starts over after a cancelled checkout or another patient selects the same panel, repeat the checks in step 3. As long as the quote is still valid and matches the order, keep the same `quote_id`.
+
+Create a new session with the patient's `user_id`, details, and address. Use a fresh `X-Idempotency-Key` and give the patient only the checkout URL returned for that session.
