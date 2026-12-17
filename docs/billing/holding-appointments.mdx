@@ -25,7 +25,9 @@ Labcorp and MOMS locations don't support appointment holds during checkout. For 
     The appointment must start after the checkout payment deadline. If the quote lists a collection network, the slot must belong to that network. [Refine a dynamic quote](/api-reference/billing/quotes/refine-quote) if the patient switches networks and show them the updated price.
   </Step>
   <Step title="Include the slot at checkout">
-    The `appointment` field in the [create session request](/api-reference/billing/checkout-sessions/create-checkout-session) contains the key for the selected time and any appointment notes. In the [Bash walkthrough](/billing/working-with-dynamic-quotes), set `booking_key` and insert this snippet at the optional settings comment, just before the script sends `session_body`. The SDK tabs preview this field. If your SDK lacks `appointment`, use cURL.
+    Pass the selected slot's `booking_key` and any notes in `appointment` when you [create the checkout session](/api-reference/billing/checkout-sessions/create-checkout-session).
+
+    In the [Bash walkthrough](/billing/working-with-dynamic-quotes), set `booking_key` and insert this snippet at the optional settings comment before the script sends `session_body`.
 
     <CodeGroup>
 
