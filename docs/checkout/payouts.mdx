@@ -19,12 +19,13 @@ Each [payout account](/checkout/payout-accounts) has a payout tier. **Standard**
 | Payout tier | Standard payouts | Instant payouts |
 | --- | --- | --- |
 | Typical arrival after Junction sends the payout | A few working days via ACH | Within 30 minutes |
-| Fee on your proceeds | **0.50%** | **1.50%** |
-| Payout fee on \$10.00 in proceeds | \$0.05 | \$0.15 |
-| Your share of that order | \$10.00 | \$10.00 |
+| Payout fee as a percentage of your share | **0.50%** | **1.50%** |
+| Your service fee | \$10.00 | \$10.00 |
+| Payout fee added to the patient's order fee | \$0.05 | \$0.15 |
+| Amount you receive | \$10.00 | \$10.00 |
 | `payout_tier` in the Quote API | `standard` | `instant` |
 
-Junction includes the payout fee in the patient's [quoted order fee](/checkout/how-pricing-works#example-walk-in-panel). Your payout account receives your full share.
+Junction adds the payout fee **on top of your share** when it calculates the patient's [quoted order fee](/checkout/how-pricing-works#example-walk-in-panel). For example, with instant payouts, the order fee includes \$10.00 for your service plus \$0.15 for payout processing. Your payout account receives the full \$10.00.
 
 ### How the tier affects a quote
 
