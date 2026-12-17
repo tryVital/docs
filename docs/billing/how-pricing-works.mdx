@@ -19,9 +19,9 @@ In a standard [two-way checkout](/billing/overview#how-one-payment-covers-two-pa
 
 ## What you see
 
-The [Quote API](/api-reference/billing/quotes/create-quote) shows you the same high-level breakdown of pre-tax charges the patient sees. In the current beta, the `order` line combines the order fee and any applicable physician fee. Junction's internal costs and payment allocations stay private.
+The [Quote API](/api-reference/billing/quotes/create-quote) shows you the same high-level breakdown the patient sees. The pre-tax subtotal is the **order fee** plus the **physician fee**, when applicable. Junction's internal costs and payment allocations stay private.
 
-If you create the quote with an [addendum](/billing/addendums), **the quoted price already includes the overheads specified in your addendum**. In the example below, the \$153.19 pre-tax quote includes your \$10.00 data processing fee. You don't need to add it again at checkout.
+If you create the quote with an [addendum](/billing/addendums), **the quoted order fee already includes the overheads specified in your addendum**. In the example below, the \$146.19 order fee includes your \$10.00 data processing fee. You don't need to add it again at checkout.
 
 ## Example walk-in panel
 
@@ -31,7 +31,7 @@ A patient orders a walk-in testosterone replacement therapy (TRT) panel. The ord
   **The amounts below are for illustration only.** The diagram shows how a patient's payment flows to each party. The detailed cost breakdown is internal to Junction.
 </Note>
 
-The example shows the \$146.19 order fee and \$7.00 physician fee separately. The current beta Quote API and [PDF receipt](/billing/receipts) combine them in a single \$153.19 order line.
+The [receipt](/billing/receipts) shows the \$146.19 order fee and \$7.00 physician fee on separate lines. Together they make up the **\$153.19 pre-tax subtotal**.
 
 ![Illustrative patient charges of \$146.19 for the order, \$7.00 for the physician, and \$2.00 in tax, alongside a private example of how Junction allocates the payment.](/img/billing/receipt-breakdown.svg)
 
