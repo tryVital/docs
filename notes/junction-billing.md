@@ -29,6 +29,12 @@ For example, “The script prints the checkout URL and payment deadline, then st
 
 Use one Mintlify `CodeGroup` per API example with tabs in this order — cURL (Bash), Python, TypeScript, Go, and Java. Keep each language's variable names consistent across steps. Check method names against the SDKs and request fields against the OpenAPI schema. Label unreleased bindings as previews and provide a working cURL path.
 
+## Show when the walkthrough is complete
+
+Tell readers what result confirms success. In the [static quote walkthrough](../docs/billing/working-with-static-quotes.mdx), the matching order ID and status tell them the integration worked. They can stop there.
+
+Label any follow-up as optional in the heading. Lead with what readers can now do, then explain what carries over and what changes. For example, they can reuse a valid quote ID across patients, but each checkout needs its own session.
+
 ## Keep the story consistent
 
 ### Price the catalog before checkout
