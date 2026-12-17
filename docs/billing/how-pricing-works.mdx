@@ -21,11 +21,17 @@ In a standard [two-way checkout](/billing/overview#how-one-payment-covers-two-pa
 
 A patient orders a walk-in testosterone replacement therapy (TRT) panel. The order uses [Junction's physician network](/lab/overview/physicians). Your organization includes a fixed \$10.00 data processing fee through an approved [addendum](/billing/addendums). The patient pays **\$155.19** in one transaction.
 
-The example shows the \$146.19 order fee and \$7.00 physician fee separately. The current beta Quote API and [PDF receipt](/billing/receipts) combine them in a single \$153.19 order line. The cost and payee details below illustrate how Junction could allocate that amount internally.
+<Note>
+  **The amounts below are for illustration only.** The diagram shows how a patient's payment flows to each party. The detailed cost breakdown is internal to Junction.
+</Note>
+
+The example shows the \$146.19 order fee and \$7.00 physician fee separately. The current beta Quote API and [PDF receipt](/billing/receipts) combine them in a single \$153.19 order line.
 
 ![Illustrative patient charges of \$146.19 for the order, \$7.00 for the physician, and \$2.00 in tax, alongside a private example of how Junction allocates the payment.](/img/billing/receipt-breakdown.svg)
 
 ### Order fee · \$146.19
+
+This table illustrates how Junction might allocate the order fee internally. The Quote API doesn't return these individual costs.
 
 | Purpose | Pricing basis | Amount | Payee |
 | --- | --- | ---: | --- |
@@ -52,7 +58,11 @@ The patient pays the \$153.19 pre-tax subtotal plus \$2.00 in sales tax.
 
 ## How Junction builds a quote
 
-The [Quote API](/api-reference/billing/quotes/create-quote) gives you the **total pre-tax sales price**. For a two-way checkout, that price consists of the order fee and any applicable physician fee. The service costs and payment allocations in the example are private to Junction and don't appear in the quote.
+<Note>
+  **The example above is illustrative.** Junction keeps the underlying costs and payment allocations private. Use the [Quote API](/api-reference/billing/quotes/create-quote) to price each order.
+</Note>
+
+The quote gives you the **total pre-tax sales price**. For a two-way checkout, that price consists of the order fee and any applicable physician fee.
 
 Junction spreads several costs across orders when setting the order fee. These include payment processing and operations, data processing on the Junction platform, and the cost of complex orders. For example, a panel with reflex codes may require additional tests depending on the initial results.
 
