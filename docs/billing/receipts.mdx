@@ -1,0 +1,39 @@
+---
+title: "Receipts"
+description: "Send patients a receipt by email or provide a PDF download in your app."
+---
+
+import FeatureBeta from '/snippets/feature-beta.mdx';
+
+<FeatureBeta />
+
+Junction generates a PDF receipt once it captures the patient's payment. The patient should see the physician fee on its own line whenever it applies. The split between Junction and your organization stays internal.
+
+In the [walk-in panel example](/billing/how-pricing-works#example-walk-in-panel), the patient pays \$146.19 for the order, \$7.00 for the physician fee, and \$2.00 in tax, for a total of \$155.19. Your \$10.00 data processing fee is part of the order price.
+
+<Note>
+  The current Quote API and Junction-generated PDF group the physician fee into the order price. The example shows the intended patient-facing breakdown. The physician fee is already part of the quoted subtotal.
+</Note>
+
+If the lab receives payment directly, the receipt identifies the lab on each line paid to it.
+
+## Email the patient
+
+Junction automatically emails the receipt to the patient if your team has enabled [patient email communications](/lab/workflow/communications#configure-patient-communications). Include the patient's email address at checkout.
+
+## Offer a download
+
+You can retrieve the receipt even when patient emails are disabled. Call [Create Checkout Session Receipt URL](/api-reference/billing/checkout-sessions/create-checkout-session-receipt-url) from your server with the original checkout session ID.
+
+```http
+POST /checkout/v1/session/{checkout_session_id}/create_receipt_url
+```
+
+| Response field | How to use it |
+| --- | --- |
+| `file_url` | Share the signed PDF link only with the intended recipient. Anyone with the link can download the receipt. |
+| `expires_at` | Request a new link after this timestamp. |
+
+<Note>
+  If the card payment is authorized but hasn't been captured yet, the endpoint returns `404`. Wait for capture before requesting the receipt again.
+</Note>

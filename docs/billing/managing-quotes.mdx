@@ -1,0 +1,59 @@
+---
+title: "Managing quotes"
+description: "Create a dynamic quote for a patient's selections or reuse a static quote prepared by Junction."
+---
+
+import FeatureBeta from '/snippets/feature-beta.mdx';
+
+<FeatureBeta />
+
+| Quote type | How you get a quote |
+| --- | --- |
+| [Dynamic](#create-a-dynamic-quote) | Use the [Quote API](/api-reference/billing/quotes/create-quote) to get an instant price for a combination of markers from Junction's lab compendiums. |
+| [Static](#reuse-a-static-quote) | Junction preloads quotes for your organization based on the terms of your contract. |
+
+Both dynamic and static quotes show pre-tax prices. Junction calculates applicable sales tax at checkout based on the patient's residential address.
+
+## Create a dynamic quote
+
+[Create a quote](/api-reference/billing/quotes/create-quote) using the patient's selections.
+
+| Request field | What to send |
+| --- | --- |
+| `order_set` | The tests and markers to price. |
+| `modality` | The collection method. |
+| `priority` | `true` for a priority order or `false` for a standard order. |
+| `us_state` | The patient's state of residence. |
+| `walk_in_collection_networks` | Up to one [collection network](#choose-a-walk-in-collection-network) for a walk-in order. |
+| `checkout_addendum_id` (optional) | The ID of an approved [addendum](/billing/addendums) to include your fees. |
+
+| Response field | What to do |
+| --- | --- |
+| `id` | Save the quote ID. When the patient accepts the price, pass it as `quote_id` to [create a checkout session](/api-reference/billing/checkout-sessions/create-checkout-session). |
+| `expires_at` | Check that the quote is still valid. Dynamic quotes expire after seven days. Checkout has its own payment deadline, `pay_before`. |
+| `line_items` | Show the [pre-tax subtotal](/billing/how-pricing-works) to the patient. |
+
+### Choose a walk-in collection network
+
+| Patient's selection | How to quote the draw |
+| --- | --- |
+| Chose a Patient Service Center | Pass its network in `walk_in_collection_networks` to use that network's draw fee. |
+| Hasn't chosen a location | If the quote allows you to omit the network, Junction uses the highest draw fee available to your team for that lab and state. Refine the quote once the patient chooses a network. |
+
+### Handle changes before checkout
+
+| What changed? | What to do |
+| --- | --- |
+| Priority or walk-in collection network | [Refine the quote](/api-reference/billing/quotes/refine-quote). You can add or replace a network. |
+| Tests, markers, lab account, state, collection method, or addendum | Create a new quote. Also create a new quote to remove a network. |
+| The quote expired or Junction reports it as stale | Create a new quote using the patient's current selections. |
+
+Refining a quote returns a new quote with its own ID and expiration. Its `parent_id` points to the original quote. Show the updated subtotal and use the new ID at checkout.
+
+## Reuse a static quote
+
+Under some agreements, Junction provides a set of preconfigured static quotes for your services. These quotes remain valid for an extended period specified in your contract.
+
+[Retrieve the quote](/api-reference/billing/quotes/get-quote) by ID and check that the order details match and `expires_at` is still in the future. Create a separate checkout session for each patient using the same quote ID.
+
+Static quotes have a fixed price and cannot be refined. If the price or services change, request a replacement from your customer success manager. Switch to the replacement ID for new checkouts.

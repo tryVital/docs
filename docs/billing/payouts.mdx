@@ -1,0 +1,32 @@
+---
+title: "Payout overview"
+description: "Learn when Junction sends your share of patient payments to your bank."
+---
+
+import FeatureBeta from '/snippets/feature-beta.mdx';
+
+<FeatureBeta />
+
+There are two steps between a patient payment and a deposit in your bank.
+
+1. **Transfer to your payout account.** After Junction captures the payment, it transfers your share of the order to your Stripe connected account. In the [walk-in panel example](/billing/how-pricing-works#example-walk-in-panel), that's your \$10.00 service fee. Junction pays the lab and collection providers separately.
+2. **Payout to your bank.** Funds from multiple orders accumulate in your account. Junction sends the available balance to your bank in a daily payout. Standard payouts use ACH.
+
+## Payout schedule
+
+Junction starts payouts **every day at 8 AM Eastern time**. Funds still pending at that time carry over until they become available. Your bank may post the deposit later.
+
+![Two \$10 service fees available Monday go into Tuesday's \$20 payout. A third \$10 fee available after 8 AM ET Tuesday goes into Wednesday's payout.](/img/billing/daily-payouts.svg)
+
+For example, suppose two \$10.00 transfers become available on Monday. Tuesday's payout includes both, for a total of \$20.00. A third \$10.00 transfer that becomes available at 10 AM Eastern on Tuesday goes into Wednesday's payout.
+
+## Refunds and chargebacks
+
+As merchant of record, Junction handles patient refunds and card disputes. In a two-way split, Junction covers refunds of lab and draw fees. Depending on your agreement, Junction may recover part or all of your service fee from your payout account. This reduces the balance available for future payouts.
+
+## Track a payout
+
+In the Junction Dashboard, open **Payout Accounts**. From the menu beside an active account, select **Manage payouts** to review the balance and payout history.
+
+- [Set up a payout account](/billing/payout-accounts) to choose where your team receives funds.
+- If you're a lab partner, use [payout statements](/billing/payout-statements) to reconcile transfers and bank deposits.

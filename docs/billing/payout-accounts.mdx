@@ -1,0 +1,35 @@
+---
+title: "Set up payout accounts"
+description: "Connect a bank account through Stripe and choose which teams use it."
+---
+
+import FeatureBeta from '/snippets/feature-beta.mdx';
+
+<FeatureBeta />
+
+Your organization owns its Stripe connected account and authorizes Junction to manage it through Stripe Connect. This **payout account** holds your share of patient payments until the [daily payout](/billing/payouts#payout-schedule) moves available funds to your bank.
+
+An organization admin can create a payout account in the [Junction Dashboard](https://app.junction.com/). Start with an **orgwide** account if all teams receive funds in the same bank account.
+
+## Add an account
+
+1. Open **Payout Accounts** and choose the environment you want to configure.
+2. Select **Add payout account** and enter a description that helps your team identify the account.
+3. If your organization has teams, choose **Orgwide** for the default account or select specific **Teams**. Select **Add**.
+4. Open the account's menu and select **Complete onboarding**. Follow Stripe's prompts to enter your business and bank details.
+5. Verify that the status is **Active**. If it still shows **Onboarding**, select **Check status** from the account's menu.
+
+## Route payouts by team
+
+| Account scope | Which teams use it | Limit |
+| --- | --- | --- |
+| Orgwide | Teams without a team-specific account. | One active account per organization. |
+| Team-specific | Assigned teams. This account takes precedence over the orgwide account. | One active assignment per team. |
+
+Junction selects the payout account when you create a checkout session. Reassigning a team affects future sessions only.
+
+<Warning>
+Assigning a team to an account that's still onboarding blocks checkout for that team, even if the orgwide account is active. Have your business and bank details ready so you can complete onboarding as soon as you add the account.
+</Warning>
+
+Use **Edit** to change the description or team assignments. To update business or bank details, select **Manage payouts**.

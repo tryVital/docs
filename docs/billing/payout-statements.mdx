@@ -1,0 +1,49 @@
+---
+title: "Payout statements"
+description: "Reconcile lab orders, transfers, and bank payouts using daily CSV statements."
+---
+
+import FeatureBeta from '/snippets/feature-beta.mdx';
+
+<FeatureBeta />
+
+A payout account records your share of each payment. To reconcile a [two-way payment](/billing/overview#how-one-payment-covers-two-parties), match your service fee to the transfer and the payout to the bank deposit. A single deposit can include fees from several orders.
+
+| Organization | Where to find payout records |
+| --- | --- |
+| Customer | Review the balance and [payout history](/billing/payouts#track-a-payout) in the Junction Dashboard. |
+| Lab partner | Retrieve a daily CSV for each lab payout account. Each statement covers activity since the previous statement. |
+
+The following instructions apply to lab partners.
+
+<Note>
+Statements can contain patient names, dates of birth, and addresses. Limit access to the files and their download links to authorized staff.
+</Note>
+
+## Retrieve a statement
+
+Lab organization admins can use the Management API to list statements for a payout account by date range and request a download URL for a statement ID.
+
+| Field | How to use it |
+| --- | --- |
+| `after_statement_id` | For recurring downloads, pass the last statement ID you processed when listing statements. |
+| `previous_statement_id` | Check that the first result references the last statement you processed. |
+| `file_url` | Download the statement CSV from this signed link. |
+| `expires_at` | Request a new link after this timestamp. |
+
+## Reconcile the CSV
+
+Use `entry_type` to separate money transferred into the account from payouts to your bank.
+
+| Entry | How to reconcile it |
+| --- | --- |
+| `transfer` | Match the amount to a lab order using `order_id` or `control_numbers`. |
+| `payout` | Group events by `payout_id`, even when they appear on different statements. Use `arrival_date` and `trace_id` when available to locate the bank deposit. |
+
+Count each payout amount only once. Use its events to track changes to the account balance.
+
+| Payout event | Effect on the balance |
+| --- | --- |
+| `created` | Deduct the payout amount. |
+| `failed` or `canceled` | Return the amount to the balance. |
+| `paid` or `trace_id` | No change. The amount is blank because the event updates an existing payout. |

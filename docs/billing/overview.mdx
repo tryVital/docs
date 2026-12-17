@@ -1,0 +1,94 @@
+---
+title: "Overview"
+description: "Collect payment from patients before Junction places their lab orders."
+---
+
+import FeatureBeta from '/snippets/feature-beta.mdx';
+
+<FeatureBeta />
+
+Junction Billing lets patients pay for lab testing, collection, and your services in one checkout. Junction collects payment as the [merchant of record](/billing/legal-relationships) and places the lab order after the patient authorizes payment.
+
+## Supported modalities
+
+<CardGroup cols={3}>
+  <Card title="Walk-in testing (PSC)" icon="hospital">
+    Supported
+  </Card>
+  <Card title="At-home phlebotomy" icon="house-medical">
+    Coming soon
+  </Card>
+  <Card title="Test kits" icon="vial">
+    Coming soon
+  </Card>
+</CardGroup>
+
+## Eligibility
+
+The following combinations are available with **Junction lab pricing**. Payment routing can differ in New York and New Jersey.
+
+| Lab | Eligible states |
+| --- | --- |
+| Labcorp and Quest | 47 states, excluding New York, New Jersey, and Rhode Island |
+| BioReference | New York and New Jersey |
+
+<Card horizontal icon="comment">
+  For other lab and state combinations or to bring your own lab account, get in touch with your customer success manager.
+</Card>
+
+## Accepted payment methods
+
+<CardGroup cols={3}>
+  <Card title="Credit cards" icon="credit-card">
+    Visa, Mastercard, American Express (Amex), and Discover.
+
+    <div className="flex flex-wrap items-center gap-2">
+      <Icon icon="cc-visa" iconType="brands" size={24} />
+      <Icon icon="cc-mastercard" iconType="brands" size={24} />
+      <Icon icon="cc-amex" iconType="brands" size={24} />
+      <Icon icon="cc-discover" iconType="brands" size={24} />
+    </div>
+  </Card>
+  <Card title="Debit cards" icon="building-columns">
+    Debit cards on networks such as Visa, Mastercard, and Discover.
+
+    <div className="flex flex-wrap items-center gap-2">
+      <Icon icon="cc-visa" iconType="brands" size={24} />
+      <Icon icon="cc-mastercard" iconType="brands" size={24} />
+      <Icon icon="cc-discover" iconType="brands" size={24} />
+    </div>
+  </Card>
+  <Card title="HSA/FSA debit cards" icon="heart-pulse">
+    Visa and Mastercard debit cards linked to a health savings account or flexible spending account.
+
+    <div className="flex flex-wrap items-center gap-2">
+      <Icon icon="cc-visa" iconType="brands" size={24} />
+      <Icon icon="cc-mastercard" iconType="brands" size={24} />
+    </div>
+  </Card>
+</CardGroup>
+
+## How one payment covers two parties
+
+With a Junction lab account, the standard **two-way split** sends your service fee to your [payout account](/billing/payout-accounts). Junction pays the lab and collection providers separately and remits applicable sales tax.
+
+![Junction collects the patient payment, transfers your service fee to your Stripe payout account, pays providers separately, and remits sales tax.](/img/billing/two-way-payment.svg)
+
+See [How pricing works](/billing/how-pricing-works) for an example of how each line on a patient's receipt breaks down, or review the [daily payout schedule](/billing/payouts#payout-schedule) to see when your share goes to your bank.
+
+## From quote to order
+
+<Steps>
+  <Step title="Get a quote">
+    [Create a quote](/billing/managing-quotes) for the tests, collection method, and state, or use a static quote prepared by Junction staff. Include an approved [addendum](/billing/addendums) to charge for your own services.
+  </Step>
+  <Step title="Start checkout">
+    [Create a checkout session](/billing/checkout) with the quote ID and patient details. If the patient picks a time before paying, [hold the appointment](/billing/holding-appointments) at a participating Patient Service Center (PSC) during checkout.
+  </Step>
+  <Step title="Collect payment">
+    Send the patient to [Junction's hosted checkout](/billing/checkout#hosted-checkout) or [collect payment in your app](/billing/checkout#collect-payment-in-your-app). Junction calculates applicable sales tax on the pre-tax quote using the patient's residential address. The patient reviews the total and authorizes payment.
+  </Step>
+  <Step title="Track the order">
+    Junction places the order after payment authorization and attaches any held appointment. Use the session's `order_id` to track fulfillment. Once Junction captures payment, you can retrieve the patient's [receipt](/billing/receipts).
+  </Step>
+</Steps>

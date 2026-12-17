@@ -1,0 +1,36 @@
+---
+title: "Managing addendums"
+description: "Include approved fees for your services in the patient's payment."
+---
+
+import FeatureBeta from '/snippets/feature-beta.mdx';
+
+<FeatureBeta />
+
+An addendum is a reusable set of fees your organization charges for physician services or data processing. Junction includes the fees in the quote's `order` line and routes your share to your [payout account](/billing/payout-accounts).
+
+## Define your fees
+
+Work with your customer success manager to prepare a draft for Junction's approval. Give each fee a description and choose how to calculate it.
+
+| Fee type | How it works |
+| --- | --- |
+| Fixed | Charge the same dollar amount on every quote that uses the addendum. |
+| Percentage | Charge a percentage of the underlying lab, collection, and order administration charges. The calculation excludes other addendum fees, payment fees, and tax. |
+
+For example, suppose your addendum includes a \$10 physician fee and a 5% data processing fee. On \$80 of underlying services, the percentage fee is \$4. Your share is **\$14**. Junction accounts for processing and payout costs separately in the [quote price](/billing/how-pricing-works).
+
+## Apply an approved addendum
+
+| Goal | What to do |
+| --- | --- |
+| Include your fees | When you [create a quote](/api-reference/billing/quotes/create-quote), set `checkout_addendum_id` to the ID of an addendum approved for your organization and environment. |
+| Quote without your fees | Omit `checkout_addendum_id` when creating the quote. |
+| Keep the same fee rules | [Refine the quote](/billing/managing-quotes#handle-changes-before-checkout). Junction reapplies the approved rules to the updated subtotal. |
+| Switch or remove the addendum | Create a new quote with the replacement ID or omit the field. |
+
+Save the addendum ID alongside the quote ID if you need to track which fees you applied.
+
+## Change or retire fees
+
+You can edit a draft before submitting it for review. To change approved fees, submit a replacement for approval. Once the replacement is approved, switch new quotes to its ID and archive the old addendum. Archiving prevents new quotes and refinements from using it. Existing quotes keep their original prices until they expire.

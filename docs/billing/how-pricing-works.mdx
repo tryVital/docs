@@ -1,0 +1,62 @@
+---
+title: "How pricing works"
+description: "See how the order price on a patient's receipt breaks down by service, fee, and payee."
+---
+
+import FeatureBeta from '/snippets/feature-beta.mdx';
+
+<FeatureBeta />
+
+<Note>
+  **All service prices and Junction fees on this page are for illustration only.** The [Quote API](/api-reference/billing/quotes/create-quote) is the authoritative source for the pre-tax price of an order.
+</Note>
+
+## What the patient sees
+
+In a standard [two-way checkout](/billing/overview#how-one-payment-covers-two-parties), the order price covers the panel, collection, payment costs, and your services. When a physician fee applies, show it on a **separate line** at checkout and on the [receipt](/billing/receipts).
+
+**All quoted prices are pre-tax.** Junction calculates sales tax at checkout based on the patient's residential address.
+
+## Example walk-in panel
+
+A patient orders a walk-in testosterone replacement therapy (TRT) panel. The order uses [Junction's physician network](/lab/overview/physicians). Your organization includes a fixed \$10.00 data processing fee through an approved [addendum](/billing/addendums). The patient pays **\$155.19** in one transaction.
+
+![The patient sees a \$146.19 order price, a separate \$7.00 physician fee, and \$2.00 in sales tax. Junction tracks the costs and payees behind each line.](/img/billing/receipt-breakdown.svg)
+
+### Order price · \$146.19
+
+Junction groups the following charges under the order price.
+
+| Purpose | Pricing basis | Amount | Payee |
+| --- | --- | ---: | --- |
+| Lab service fee | Total price for the complete TRT panel | \$124.40 | Junction |
+| Phlebotomy draw fee | One blood draw at the selected collection network's rate | \$6.82 | Junction |
+| Card processing for Junction | Fixed fee per payment plus a percentage of Junction's charges | \$4.16 | Stripe |
+| Card processing for your services | Percentage based on your service fee and payout cost | \$0.63 | Stripe |
+| Payout processing | Percentage of your service fee set by your payout tier | \$0.18 | Stripe |
+| Data processing | Fixed fee in your addendum | \$10.00 | Your organization |
+
+Of the \$146.19 order price, **\$136.19 goes to Junction** for the lab, draw, and Stripe fees. Your [payout account](/billing/payouts) receives the full **\$10.00** data processing fee.
+
+### Physician fee · \$7.00
+
+In this example, Junction receives a fixed \$7.00 per order for its physician network. This line brings Junction's share to \$143.19 and the patient's pre-tax subtotal to \$153.19.
+
+### Sales tax · \$2.00
+
+Junction remits the full \$2.00 to the tax authority and covers the cost of processing the tax portion of the card payment.
+
+### Total paid · \$155.19
+
+The patient pays the \$146.19 order price, the \$7.00 physician fee, and \$2.00 in sales tax together.
+
+## How Junction builds a quote
+
+The quote combines all applicable pre-tax charges, including any physician fee. Two additional factors can affect the price.
+
+| Factor | How it affects the quote |
+| --- | --- |
+| Junction admin fee | Junction applies the administration fee in your pricing agreement. |
+| Complex panels with reflex testing | A lab runs a reflex test only when an initial result meets certain criteria. Junction accounts for the panel's reflex rules in the upfront price. Use the quoted panel total even when the catalog shows a range of possible costs. |
+
+Sum `amount_minor` across the [Quote API](/api-reference/billing/quotes/create-quote) response's `line_items` to get the pre-tax subtotal in US cents. In this example, the subtotal is `15319` cents. The physician fee is already included. Don't add it again when you [start checkout](/billing/checkout).
