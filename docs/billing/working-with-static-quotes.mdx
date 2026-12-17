@@ -18,91 +18,89 @@ Use a [static quote](/billing/managing-quotes#reuse-a-static-quote) when Junctio
 
 This walkthrough uses a California walk-in panel. If your patients select their own markers, follow [Working with dynamic quotes](/billing/working-with-dynamic-quotes).
 
-## 1. Set up Sandbox
+<Steps>
+  <Step title="Set up Sandbox">
+    <BillingSandbox />
 
-<BillingSandbox />
+    Ask your customer success manager for the **Sandbox quote ID** for the panel and state you want to test. Store the ID alongside the panel in your catalog, scoped to the team, environment, and state.
+  </Step>
+  <Step title="Retrieve the preconfigured quote">
+    When the patient selects a panel, your app looks up its quote ID in your catalog. The example passes that ID to [Get Quote](/api-reference/billing/quotes/get-quote) to retrieve the agreed price and order details.
 
-Ask your customer success manager for the **Sandbox quote ID** for the panel and state you want to test. Store the ID alongside the panel in your catalog, scoped to the team, environment, and state.
+    Enter the ID when prompted in Bash. For the SDK examples, set `JUNCTION_STATIC_QUOTE_ID` in your environment.
 
-## 2. Retrieve the preconfigured quote
+    <CodeGroup>
 
-When the patient selects a panel, your app looks up its quote ID in your catalog. The example passes that ID to [Get Quote](/api-reference/billing/quotes/get-quote) to retrieve the agreed price and order details.
+    ```bash cURL
+    read -r -p 'Sandbox static quote ID: ' static_quote_id
+    quote=$(api "/checkout/v1/quote/$static_quote_id")
+    jq '{
+      id, expires_at, order_set, modality, us_state, priority,
+      walk_in_collection_networks,
+      subtotal_cents: ([.line_items[].amount_minor] | add)
+    }' <<< "$quote"
+    ```
 
-Enter the ID when prompted in Bash. For the SDK examples, set `JUNCTION_STATIC_QUOTE_ID` in your environment.
+    ```python Python
+    quote = client.checkout.get_quote(os.environ["JUNCTION_STATIC_QUOTE_ID"])
+    subtotal_cents = sum(item.amount_minor for item in quote.line_items)
+    print(quote.id, quote.expires_at, quote.order_set, subtotal_cents)
+    print(quote.modality, quote.us_state, quote.priority, quote.walk_in_collection_networks)
+    ```
 
-<CodeGroup>
+    ```typescript TypeScript
+    const quote = await client.checkout.getQuote({
+      quoteId: process.env.JUNCTION_STATIC_QUOTE_ID!,
+    });
+    const subtotalCents = quote.lineItems.reduce((sum, item) => sum + item.amountMinor, 0);
+    console.log(quote.id, quote.expiresAt, quote.orderSet, subtotalCents);
+    console.log(quote.modality, quote.usState, quote.priority, quote.walkInCollectionNetworks);
+    ```
 
-```bash cURL
-read -r -p 'Sandbox static quote ID: ' static_quote_id
-quote=$(api "/checkout/v1/quote/$static_quote_id")
-jq '{
-  id, expires_at, order_set, modality, us_state, priority,
-  walk_in_collection_networks,
-  subtotal_cents: ([.line_items[].amount_minor] | add)
-}' <<< "$quote"
-```
+    ```go Go
+    quote, err := api.Checkout.GetQuote(ctx, &junction.GetQuoteCheckoutRequest{
+        QuoteId: os.Getenv("JUNCTION_STATIC_QUOTE_ID"),
+    })
+    if err != nil { panic(err) }
+    subtotalCents := 0
+    for _, item := range quote.LineItems { subtotalCents += item.AmountMinor }
+    fmt.Println(quote.Id, quote.ExpiresAt, quote.OrderSet, subtotalCents)
+    fmt.Println(quote.Modality, quote.UsState, quote.Priority, quote.WalkInCollectionNetworks)
+    ```
 
-```python Python
-quote = client.checkout.get_quote(os.environ["JUNCTION_STATIC_QUOTE_ID"])
-subtotal_cents = sum(item.amount_minor for item in quote.line_items)
-print(quote.id, quote.expires_at, quote.order_set, subtotal_cents)
-print(quote.modality, quote.us_state, quote.priority, quote.walk_in_collection_networks)
-```
+    ```java Java
+    var quote = client.checkout().getQuote(System.getenv("JUNCTION_STATIC_QUOTE_ID"));
+    int subtotalCents = quote.getLineItems().stream()
+        .mapToInt(CheckoutQuoteLineItem::getAmountMinor).sum();
+    System.out.println(quote.getId() + " " + quote.getExpiresAt());
+    System.out.println(quote.getOrderSet() + " " + subtotalCents);
+    System.out.println(quote.getModality() + " " + quote.getUsState() + " "
+        + quote.getPriority() + " " + quote.getWalkInCollectionNetworks());
+    ```
 
-```typescript TypeScript
-const quote = await client.checkout.getQuote({
-  quoteId: process.env.JUNCTION_STATIC_QUOTE_ID!,
-});
-const subtotalCents = quote.lineItems.reduce((sum, item) => sum + item.amountMinor, 0);
-console.log(quote.id, quote.expiresAt, quote.orderSet, subtotalCents);
-console.log(quote.modality, quote.usState, quote.priority, quote.walkInCollectionNetworks);
-```
+    </CodeGroup>
+  </Step>
+  <Step title="Match the quote to the patient">
+    Check these fields before showing the [pre-tax subtotal](/billing/how-pricing-works). Junction calculates any sales tax at checkout using the patient's residential address.
 
-```go Go
-quote, err := api.Checkout.GetQuote(ctx, &junction.GetQuoteCheckoutRequest{
-    QuoteId: os.Getenv("JUNCTION_STATIC_QUOTE_ID"),
-})
-if err != nil { panic(err) }
-subtotalCents := 0
-for _, item := range quote.LineItems { subtotalCents += item.AmountMinor }
-fmt.Println(quote.Id, quote.ExpiresAt, quote.OrderSet, subtotalCents)
-fmt.Println(quote.Modality, quote.UsState, quote.Priority, quote.WalkInCollectionNetworks)
-```
+    | Field | What to check |
+    | --- | --- |
+    | `order_set` and `priority` | The tests and priority match the offer the patient selected. |
+    | `modality` and `us_state` | The example uses `walk_in_test` and `CA`. If your quote covers another state, use a matching Sandbox patient and address. |
+    | `walk_in_collection_networks` | If the quote specifies a network, the patient's selected location belongs to it. |
+    | `expires_at` | The quote is still valid. If it has expired, request a replacement from your customer success manager. |
 
-```java Java
-var quote = client.checkout().getQuote(System.getenv("JUNCTION_STATIC_QUOTE_ID"));
-int subtotalCents = quote.getLineItems().stream()
-    .mapToInt(CheckoutQuoteLineItem::getAmountMinor).sum();
-System.out.println(quote.getId() + " " + quote.getExpiresAt());
-System.out.println(quote.getOrderSet() + " " + subtotalCents);
-System.out.println(quote.getModality() + " " + quote.getUsState() + " "
-    + quote.getPriority() + " " + quote.getWalkInCollectionNetworks());
-```
+    Static quotes [cannot be refined](/billing/managing-quotes#reuse-a-static-quote). If the selection doesn't match, use another configured quote or request a replacement before continuing.
+  </Step>
+  <Step title="Start hosted checkout">
+    <BillingCheckout />
+  </Step>
+  <Step title="Verify the order">
+    <BillingVerifyOrder />
+  </Step>
+</Steps>
 
-</CodeGroup>
-
-## 3. Match the quote to the patient
-
-Check these fields before showing the [pre-tax subtotal](/billing/how-pricing-works). Junction calculates any sales tax at checkout using the patient's residential address.
-
-| Field | What to check |
-| --- | --- |
-| `order_set` and `priority` | The tests and priority match the offer the patient selected. |
-| `modality` and `us_state` | The example uses `walk_in_test` and `CA`. If your quote covers another state, use a matching Sandbox patient and address. |
-| `walk_in_collection_networks` | If the quote specifies a network, the patient's selected location belongs to it. |
-| `expires_at` | The quote is still valid. If it has expired, request a replacement from your customer success manager. |
-
-Static quotes [cannot be refined](/billing/managing-quotes#reuse-a-static-quote). If the selection doesn't match, use another configured quote or request a replacement before continuing.
-
-## 4. Start hosted checkout
-
-<BillingCheckout />
-
-## 5. Verify the order
-
-<BillingVerifyOrder />
-
-## 6. Reuse the quote for another checkout (optional)
+## Voila!
 
 You've completed the full flow with a static quote, from retrieving the price to verifying the order. You can reuse the same `quote_id` across as many checkout sessions and patients as you need, as long as the quote remains valid and matches each order.
 
