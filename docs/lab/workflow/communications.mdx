@@ -60,6 +60,19 @@ The following communications correspond to events in the [test kit order lifecyc
 | Order moves to `completed` | The lab has finished processing your test kit, and your results should be ready soon. | Sends a results-ready email when patient email is enabled and the order includes a patient email address |
 | Order moves to `cancelled` | Hey, your order for the `{team_name}` test kit has been cancelled. If this is by accident please contact support. | None |
 
+### Test kit fulfillments
+
+For registrable test kits ordered through a [test kit fulfillment](/lab/testkits/fulfillments), Junction sends one SMS per fulfillment status change to the fulfillment's `shipping_details.phone_number`, instead of one per kit. The child orders do not send the `ordered`, `transit_customer`, `out_for_delivery` or `cancelled` messages above. Their other messages, and all their webhooks, are unchanged.
+
+| Fulfillment status | Default SMS template |
+| --- | --- |
+| `ordered` | Your order for `{team_name}` test kits has been placed! We'll update you with where it is in the process via messages. |
+| `transit_customer` | Your `{team_name}` test kits have started shipping. If they come in more than one package, each may arrive separately. |
+| `out_for_delivery` | A package with your `{team_name}` test kits is out for delivery. |
+| `cancelled` | Your order for `{team_name}` test kits has been cancelled. If this is by accident please contact support. |
+
+When parcel tracking links are available, the message includes all of them.
+
 ### Collection reminders
 
 <Note>
