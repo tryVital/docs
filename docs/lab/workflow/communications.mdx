@@ -16,21 +16,97 @@ Patient communications are separate from [webhook events](/webhooks/introduction
 
 ## Configure patient communications
 
-You can enable or disable patient email and SMS yourself in the [Junction Dashboard](https://app.junction.com/). Patient SMS is under **Team settings → General → SMS settings**. The settings apply to all orders placed by the Team.
+Choose how Junction contacts patients for each category of message. Set this in the [Junction Dashboard](https://app.junction.com/) under **Team settings → General → Patient communications**. The setting applies to all orders placed by the Team, unless an order [overrides it](#override-communications-for-one-order).
 
-| Email setting | SMS setting | Patient communications |
+| Category | API key | Messages |
 | --- | --- | --- |
-| Enabled | Enabled | Junction can send email and SMS when the event supports both channels |
-| Enabled | Disabled | Junction sends supported email communications only |
-| Disabled | Enabled | Junction sends supported SMS communications only |
-| Disabled | Disabled | Junction sends no patient communications |
+| Order updates | `order_updates` | Confirmations, booking links, appointment changes, shipping and cancellations |
+| Reminders | `reminders` | Test kit collection, booking and appointment reminders |
+| Results | `results` | The message telling the patient their results are ready |
+
+Each category takes one channel:
+
+| Dashboard | API value | Patient communications |
+| --- | --- | --- |
+| SMS and email | `both` | Junction sends SMS and email where the message supports them |
+| SMS only | `sms` | Junction sends supported SMS only |
+| Email only | `email` | Junction sends supported email only |
+| Off | `none` | Junction sends nothing for this category |
+
+Select **See which messages patients get** to list each message, its category and what it sends with the settings you've chosen.
+
+Not every message has both an SMS and an email yet. Choosing a channel never makes Junction switch to the other one: if a message has no email and the category is set to **Email only**, nothing is sent.
 
 The order must also contain the patient's contact information:
 
 - SMS messages require a valid phone number.
 - Emails require a valid email address.
 
-Provide these values in `patient_details` when [creating an order](/api-reference/lab-testing/create-order#body-patient-details).
+If the contact detail for a channel is missing, Junction skips that channel. Provide these values in `patient_details` when [creating an order](/api-reference/lab-testing/create-order#body-patient-details).
+
+<Note>
+  Per-category settings are rolling out. Until your Team has them, the Dashboard shows the **Patient emails**, **Patient SMS texts** and **SMS reminders** toggles, and API requests that set `patient_communication` or `patient_communication_override` return `403`.
+</Note>
+
+### Set communications with the API
+
+Use the Org Management API to set `patient_communication` on a Team:
+
+- [Create Team](/api-reference/org-management/team/create-team): pass `patient_communication` in the request body. It replaces your organization's defaults for the new Team.
+- [Update Team](/api-reference/org-management/team/update-team): pass `patient_communication` in the `sandbox` or `production` object. Each environment has its own value.
+- [Get Team](/api-reference/org-management/team/get-team): returns `patient_communication` for each environment you request with `include_environment`.
+
+```json
+{
+  "production": {
+    "patient_communication": {
+      "order_updates": "both",
+      "reminders": "sms",
+      "results": "email"
+    }
+  }
+}
+```
+
+### Organization defaults
+
+New Teams copy your organization's `patient_communication_defaults` when they're created, in sandbox and production. Changing the defaults doesn't change existing Teams. Read and set them with [Get Org](/api-reference/org-management/org/get-org) and [Update Org](/api-reference/org-management/org/update-org).
+
+If your organization has no defaults, new Teams use `both` for `order_updates` and `results`, and `none` for `reminders`.
+
+### Override communications for one order
+
+Pass `patient_communication_override` when you create an order with [Create Order](/api-reference/lab-testing/create-order) (`POST /v3/order`), `POST /v3/order/testkit` or [Import Order](/api-reference/lab-testing/import-order) (`POST /v3/order/import`). Categories you leave out use the Team setting.
+
+```json
+{
+  "patient_communication_override": {
+    "reminders": "none"
+  }
+}
+```
+
+- The override is stored on the order and applies to every later message for it.
+- It can't be changed after the order is created.
+- [Get Order](/api-reference/lab-testing/get-order) and [Get Orders](/api-reference/lab-testing/get-orders) return it, or `null` when the order has none.
+- Redraw orders copy the override from the original order.
+
+### Legacy fields
+
+`patient_communication` replaces these Team fields, which are deprecated:
+
+- `lab_tests_patient_sms_communication_enabled`
+- `lab_tests_patient_email_communication_enabled`
+- `order_sms_reminders_enabled`
+
+They still work while you move to `patient_communication`:
+
+- The SMS or email field reads `true` when that channel is in `order_updates`. The reminder field reads `true` when `reminders` isn't `none`.
+- Setting the SMS or email field adds or removes that channel in `order_updates` and `results`, and in `reminders` unless it is `none`. Writing back the value you read changes nothing.
+- Setting the reminder field to `true` sets `reminders` to the `order_updates` channel. Setting it to `false` sets `reminders` to `none`.
+- A request can't set the legacy fields and `patient_communication` together.
+
+Existing Teams were moved to the new settings from their previous toggles. A Team with SMS and email on now has `both` for `order_updates` and `results`. Reminders match those channels if SMS reminders were on, and are `none` otherwise.
 
 <Note>
   Email and SMS availability varies by modality and event. The tables below show when Junction supports each communication channel.
@@ -47,7 +123,7 @@ Provide these values in `patient_details` when [creating an order](/api-referenc
 
 ## At-home test kits
 
-At-home test kit lifecycle updates use SMS. Junction also sends a results-ready email when the order moves to `completed`, if patient email is enabled and the order includes a patient email address.
+At-home test kit lifecycle updates use SMS. Junction also sends a results-ready email when the order moves to `completed`, if **Results** includes email and the order includes a patient email address.
 
 The following communications correspond to events in the [test kit order lifecycle](/lab/testkits/order-lifecycle):
 
@@ -57,7 +133,7 @@ The following communications correspond to events in the [test kit order lifecyc
 | Kit moves to `transit_customer` | Your order for the `{team_name}` test kit is in transit, and should be arriving by `{eta}`. | None |
 | Kit moves to `out_for_delivery` | Your order for the `{team_name}` test kit is out for delivery, and should be arriving by today | None |
 | Sample moves to `delivered_to_lab` | Your test kit has arrived at our labs. We're processing your sample now! | None |
-| Order moves to `completed` | The lab has finished processing your test kit, and your results should be ready soon. | Sends a results-ready email when patient email is enabled and the order includes a patient email address |
+| Order moves to `completed` | The lab has finished processing your test kit, and your results should be ready soon. | Sends a results-ready email when **Results** includes email and the order includes a patient email address |
 | Order moves to `cancelled` | Hey, your order for the `{team_name}` test kit has been cancelled. If this is by accident please contact support. | None |
 
 ### Test kit fulfillments
@@ -76,10 +152,10 @@ When parcel tracking links are available, the message includes all of them.
 ### Collection reminders
 
 <Note>
-  Turn reminders on or off yourself under **Team settings → General → SMS settings → SMS reminders**. Reminders are sent only when Patient SMS texts is also enabled. Teams with Patient Experience enabled have reminders on by default.
+  Choose the channel for reminders under **Team settings → General → Patient communications → Reminders**. Reminders are sent only when it isn't **Off**.
 </Note>
 
-When order SMS reminders and the Junction User Portal are enabled for your Team, Junction may remind the patient to return a kit that remains in `with_customer` status:
+When reminders include SMS and the Junction User Portal is enabled for your Team, Junction may remind the patient to return a kit that remains in `with_customer` status:
 
 | Timing | Default SMS template |
 | --- | --- |
@@ -100,10 +176,10 @@ The following communications correspond to events in the [mobile phlebotomy orde
 | Appointment is confirmed | Your appointment with the phlebotomist has been booked at `{date}`! You can reschedule or cancel using the following link `{booking_link}`. | Provides the appointment time and management link when email is enabled |
 | Appointment is cancelled | Hey, your at-home-phlebotomy appointment at `{date}` for the `{team_name}` has been cancelled. You can rebook using the following link `{booking_link}`. | Confirms the cancellation and provides a rebooking link when email is enabled |
 | Draw is completed | Your at-home phlebotomy draw is complete! We're delivering your sample to the lab for processing. | None |
-| Order moves to `completed` | The lab has finished processing your blood sample, and your results should be ready soon. | Sends a results-ready email when patient email is enabled and the order includes a patient email address |
+| Order moves to `completed` | The lab has finished processing your blood sample, and your results should be ready soon. | Sends a results-ready email when **Results** includes email and the order includes a patient email address |
 | Order moves to `cancelled` | Hey, your order for the `{team_name}` at-home-phlebotomy appointment has been cancelled. If this is by accident please contact support. | None |
 
-When email and SMS are both enabled, requisition creation produces both communications. Appointment status updates are delivered by email; SMS is the fallback when email is disabled and SMS is enabled.
+When **Order updates** includes both SMS and email, requisition creation produces both communications. Appointment status updates are delivered by email; they use SMS when **Order updates** includes SMS but not email.
 
 If [scheduling before requisition creation](/lab/at-home-phlebotomy/order-appointment-lifecycle#scheduling-appointments-before-a-requisition-has-been-created) is enabled, appointment messages are triggered by the appointment status. Non-appointment messages remain tied to the order status.
 
@@ -118,7 +194,7 @@ Junction sends communications for selected events—not every status in the [wal
 | Junction appointment is confirmed | Your appointment with the lab has been booked at `{date}` over at `{address}`! Here's your appointment key: `{appointment_key}`. | None |
 | Junction appointment is cancelled | Hey, your lab appointment at `{date}` for `{team_name}` has been cancelled. | None |
 | Order moves to `redraw_available` | Hi `{patient_first_name}`, your `{team_name}` results have come back with at least one missing biomarker. We recommend a redraw to complete your lab testing. We will send you an email shortly with more information.<br /><br />When patient emails are disabled, the last sentence is left out. | Sends a redraw notification and, when available, a new requisition PDF |
-| Order moves to `completed` | Your results have finished processing, and your results should be ready soon. | Sends a results-ready email when patient email is enabled and the order includes a patient email address |
+| Order moves to `completed` | Your results have finished processing, and your results should be ready soon. | Sends a results-ready email when **Results** includes email and the order includes a patient email address |
 | Order moves to `cancelled` | Hey, your order for the `{team_name}` walk-in-test has been cancelled. If this is by accident please contact support. | None |
 
 Statuses not listed in this table do not produce a default patient communication. For example, Junction does not send a default patient message for `partial_results`, `sample_error`, or `requisition_bypassed`.
@@ -166,10 +242,10 @@ These cancellations arrive through the existing `labtest.appointment.updated` we
 ### Appointment reminders
 
 <Note>
-  Turn reminders on or off yourself under **Team settings → General → SMS settings → SMS reminders**. Reminders are sent only when Patient SMS texts is also enabled. Teams with Patient Experience enabled have reminders on by default.
+  Choose the channel for reminders under **Team settings → General → Patient communications → Reminders**. Reminders are sent only when it isn't **Off**.
 </Note>
 
-When order SMS reminders are enabled for your Team, Junction may send SMS reminders containing a User Portal link. No reminder emails are sent.
+When reminders include SMS, Junction may send SMS reminders containing a User Portal link.
 
 Before an appointment is booked, Junction schedules the following reminders after requisition creation:
 
@@ -219,7 +295,7 @@ The following communications correspond to events in the [on-site collection ord
 | Order created with `ordered` status | Hi `{patient_first_name}`, your lab test with `{team_name}` has been ordered. Updates will be sent here. If you need help, please ask your on-site provider as this is a no-reply phone number. | None |
 | Order moves to `requisition_created` | Your lab order form is ready! Please check your email for the PDF and follow your provider's instructions for sample collection. You will receive follow-up communications when results are ready.<br /><br />When patient emails are disabled: Your lab order form is ready! Please follow your provider's instructions for sample collection. You will receive follow-up communications when results are ready. | Provides the requisition PDF and collection instructions |
 | Draw is completed | Your on-site collection is complete! We're delivering your sample to the lab for processing. | None |
-| Order moves to `completed` | Your results have finished processing and should be ready soon. | Sends a results-ready email when patient email is enabled and the order includes a patient email address |
+| Order moves to `completed` | Your results have finished processing and should be ready soon. | Sends a results-ready email when **Results** includes email and the order includes a patient email address |
 | Order moves to `cancelled` | Hey, your order for the `{team_name}` on-site collection has been cancelled. If this is by accident, please contact support. | None |
 
 ## Customize or replace Junction communications
@@ -228,7 +304,46 @@ You can edit SMS templates yourself under **Team settings → Communication**. C
 
 Email templates can be branded and sent from your own domain. Go to **Team settings → Branding** to get set up.
 
-To prevent Junction from contacting patients, disable both patient email and SMS. You can then subscribe to the modality's webhook events and send communications from your own system:
+### Edit email templates
+
+Edit Junction's patient emails under **Team settings → Communication → Emails**. Emails are grouped by patient journey, the same way as SMS messages. For each email, choose a message:
+
+- **Junction's default**: patients get Junction's wording. Choosing it on a custom email resets every language.
+- **Custom**: opens the editor, with the editable sections, such as the subject and heading, next to a live preview. Sections you don't edit keep Junction's wording.
+- **Don't send**: stops that email without changing your [category settings](#configure-patient-communications). The SMS for the same event isn't affected.
+
+When you write custom wording:
+
+- Keep the placeholders from the default wording, such as `{team_name}`. The `allowed_parameters` for each email list the placeholders you can add. Links come from the email itself, so web addresses aren't allowed in the text.
+- If your Team offers Spanish, Junction translates your English changes for you. You can edit the Spanish yourself, or ask Junction to translate it again.
+- Send a test email to yourself to check how it looks. Test emails go to the address you sign in with, and you can send 100 an hour.
+
+<Note>
+  Email editing is rolling out. Until your Team has it, the **Emails** option isn't shown and patients get Junction's wording, even if you save changes with the API. **Don't send** needs [per-category settings](#configure-patient-communications).
+</Note>
+
+Use the Org Management API to do the same in each environment:
+
+| Endpoint | Use |
+| --- | --- |
+| `GET /v1/org/{org_id}/team/{team_id}/{environment}/email_template` | List the editable emails, their sections, allowed placeholders, your changes and whether each one sends |
+| `PUT /v1/org/{org_id}/team/{team_id}/{environment}/email_template/{template}/language/{language}` | Save your wording for `en-US` or `es-US`. Pass `sections` as a map of section key to text |
+| `POST /v1/org/{org_id}/team/{team_id}/{environment}/email_template/{template}/reset` | Go back to Junction's wording in every language |
+| `PUT /v1/org/{org_id}/team/{team_id}/{environment}/email_template/{template}/sending` | Turn an email on or off with `{"sending": false}` |
+| `POST /v1/org/{org_id}/team/{team_id}/{environment}/email_template/{template}/preview` | Render an email with your wording |
+
+```json
+{
+  "sections": {
+    "subject": "Your {team_name} lab results are ready",
+    "heading": "Hi {patient_name}, your results are in"
+  }
+}
+```
+
+A save that fails a check returns `422` with the section and reason for each problem.
+
+To prevent Junction from contacting patients, set every category to **Off**. You can then subscribe to the modality's webhook events and send communications from your own system:
 
 - [Walk-in webhooks](/lab/walk-in/webhooks)
 - [Mobile phlebotomy webhooks](/lab/at-home-phlebotomy/webhooks)
