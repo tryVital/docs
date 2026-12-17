@@ -11,20 +11,32 @@ An addendum is a reusable set of fees your organization charges for physician se
 
 ## Define your fees
 
-Work with your customer success manager to prepare a draft for Junction's approval. Give each fee a description and choose how to calculate it.
-
-<Note>
-  You must assign the appropriate [tax classification](/billing/sales-tax#tax-classification-for-addendums) to each line item in your addendum.
-</Note>
+When you [create a draft](/api-reference/billing/addendums/create-addendum), give each line item a description and choose how to calculate the fee.
 
 | Fee type | How it works |
 | --- | --- |
-| Fixed | Charge the same dollar amount on every quote that uses the addendum. |
-| Percentage | Charge a percentage of the underlying lab, collection, and order administration charges. The calculation excludes other addendum fees, payment fees, and tax. |
+| Fixed (`fixed`) | Set `amount_minor` in US cents. A value of `600` adds \$6 to each quote. |
+| Percentage (`percentage`) | Set `percentage_basis` to `base_quote_subtotal` and `percentage_bps` in basis points. A value of `500` adds 5% of the lab, collection, and order administration charges. The calculation excludes other addendum fees, payment fees, and tax. |
+
+## Tax classifications
+
+You must assign a `tax_category` to **each addendum line item**. Junction uses that classification to calculate [sales tax at checkout](/billing/sales-tax), even when several items appear together on the patient's receipt.
+
+| Tax category | Service |
+| --- | --- |
+| `lab` | Laboratory testing |
+| `phlebotomy` | Blood draws and sample collection |
+| `physician` (preview) | Physician services, such as a consultation |
+| `processing` | Data processing or software services |
+| `payment` | Payment processing |
+
+Junction must approve your addendum before you can use it to generate quotes. If you're unsure which category applies, get in touch with your customer success manager.
 
 ## How multiple fees appear in a quote
 
 The [Quote API](/api-reference/billing/quotes/create-quote) shows the same fees the patient sees at checkout and on the [receipt](/billing/receipts). **Physician services roll into the physician fee. All other addendum items roll into the order fee.**
+
+Each item's `public_line_item_code` determines where it appears. Use `order` for non-physician services. The `physician` line and its corresponding tax category are in preview.
 
 <Note>
   All amounts are illustrative. The [Quote API](/api-reference/billing/quotes/create-quote) is the authoritative source for the pre-tax price.
@@ -44,6 +56,15 @@ Now suppose your addendum also includes \$10 for a consultation with your organi
 
 The patient's pre-tax subtotal is **\$104**. Your organization receives **\$20** across the three addendum items.
 
+## Manage an addendum
+
+| Status | What you can do |
+| --- | --- |
+| `draft` | [Edit the draft](/api-reference/billing/addendums/update-addendum) and [submit it for approval](/api-reference/billing/addendums/submit-addendum). |
+| `pending_approval` | [Check the status](/api-reference/billing/addendums/get-addendum) while Junction reviews your fees. |
+| `approved` | Use the addendum ID to create quotes or [archive the addendum](/api-reference/billing/addendums/archive-addendum) when you retire the fees. |
+| `archived` | [List your organization's addendums](/api-reference/billing/addendums/list-addendums) to look up past fees. Existing quotes keep their prices until they expire. |
+
 ## Apply an approved addendum
 
 The following options apply to dynamic quotes. For a [static quote](/billing/managing-quotes#reuse-a-static-quote), ask your customer success manager for a replacement if your fees change.
@@ -59,4 +80,4 @@ Save the addendum ID alongside the quote ID if you need to track which fees you 
 
 ## Change or retire fees
 
-You can edit a draft before submitting it for review. To change approved fees, submit a replacement for approval. Once the replacement is approved, switch new quotes to its ID and archive the old addendum. Archiving prevents new quotes and refinements from using it. Existing quotes keep their original prices until they expire.
+To change approved fees, submit a replacement for approval. Once Junction approves it, switch new quotes to its ID and archive the old addendum. Archiving prevents new quotes and refinements from using it.

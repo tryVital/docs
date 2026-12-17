@@ -34,6 +34,7 @@ Quotes show pre-tax prices. Junction calculates applicable sales tax at checkout
 | `id` | Save the quote ID. When the patient accepts the price, pass it as `quote_id` to [create a checkout session](/api-reference/billing/checkout-sessions/create-checkout-session). |
 | `expires_at` | Check that the quote is still valid. Dynamic quotes expire after seven days. Checkout has its own payment deadline, `pay_before`. |
 | `line_items` | Show the [pre-tax subtotal](/billing/how-pricing-works) to the patient. |
+| `payout_tier` | The [payout tier](/billing/payouts#how-the-tier-affects-a-quote) used to price your payout, such as `standard` or `instant`. This can be `null` if there's no payout fee. |
 
 <Tip>
   For catalog panels with dynamic pricing, [refresh quotes daily](/billing/caching-quotes). When patients [choose markers à la carte](/lab/workflow/ordering#choose-markers-à-la-carte), request a quote once they finish selecting markers.

@@ -6,7 +6,7 @@ Write for the customer building a lab ordering experience. Start with what the p
 
 - **Address the customer as “you.”** Use “your backend” for API work and “your organization” for account ownership. Name the patient, Junction, and Stripe whenever responsibility changes hands.
 - **Keep step headings in the customer's voice.** “Create or reuse a quote” makes the choice explicit. “Get a quote” can sound like a patient shopping for a price. Follow with “Start checkout,” “Collect payment,” and “Track the order.”
-- **Be direct and specific.** Use short sentences, active verbs, and sentence case. Say “physician fee.” Use “Junction billing” in the tab and sidebar. Preserve exact API field names in backticks.
+- **Be direct and specific.** Use short sentences, active verbs, and sentence case. Say “physician fee.” Use “Junction Billing” in the tab and “Junction billing” in the sidebar. Preserve exact API field names in backticks.
 - **Assume ordinary competence.** State the prerequisite and its consequence. “Checkout requires an active payout account” is useful. A reminder to stay on the same team throughout a walkthrough adds friction without explaining a likely failure.
 - **Describe the choices the API actually offers.** “The quoted price includes your addendum fees” explains what happens. Telling readers they can skip adding fees at checkout implies checkout accepts fee adjustments.
 - **Separate requirements from recommendations.** “Dynamic quotes expire after seven days” describes product behavior. “We recommend refreshing catalog quotes daily” describes an integration strategy.

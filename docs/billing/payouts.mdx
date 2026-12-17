@@ -10,11 +10,31 @@ import FeatureBeta from '/snippets/feature-beta.mdx';
 There are two steps between a patient payment and a deposit in your bank.
 
 1. **Transfer to your payout account.** After Junction captures the payment, it transfers your share of the order to your Stripe connected account. In the [walk-in panel example](/billing/how-pricing-works#example-walk-in-panel), that's your \$10.00 service fee. Junction pays the lab and collection providers separately.
-2. **Payout to your bank.** Funds from multiple orders accumulate in your account. Junction sends the available balance to your bank in a daily payout. Standard payouts use ACH.
+2. **Payout to your bank.** Funds from multiple orders accumulate in your account. Junction sends eligible funds to your bank in a daily payout.
+
+## Payout tiers
+
+Each [payout account](/billing/payout-accounts) has a payout tier. **Standard** is the default. Both tiers follow the same [daily payout schedule](#payout-schedule).
+
+| Payout tier | Standard payouts | Instant payouts |
+| --- | --- | --- |
+| Typical arrival after Junction sends the payout | A few working days via ACH | Within 30 minutes |
+| Fee on your proceeds | **0.50%** | **1.50%** |
+| Payout fee on \$10.00 in proceeds | \$0.05 | \$0.15 |
+| Your share of that order | \$10.00 | \$10.00 |
+| `payout_tier` in the Quote API | `standard` | `instant` |
+
+Junction includes the payout fee in the patient's [quoted order fee](/billing/how-pricing-works#example-walk-in-panel). Your payout account receives your full share.
+
+### How the tier affects a quote
+
+The [Quote API](/api-reference/billing/quotes/get-quote) returns the tier used to price your payout in `payout_tier`. This field can be `null` when the quote has no payout fee for your organization, such as an order with no proceeds for you.
+
+If your account changes tiers, existing quotes keep their original prices. New and [refined quotes](/billing/managing-quotes#handle-changes-before-checkout) use the current tier. For example, after a switch from standard to instant, your [daily catalog refresh](/billing/caching-quotes#refresh-known-panels-daily) picks up the instant rate.
 
 ## Payout schedule
 
-Junction starts payouts **every day at 8 AM Eastern time**. Funds still pending at that time carry over until they become available. Your bank may post the deposit later.
+Junction starts payouts **every day at 8 AM Eastern time**. Funds that aren't yet eligible carry over to a later payout.
 
 ![Two \$10 service fees available Monday go into Tuesday's \$20 payout. A third \$10 fee available after 8 AM ET Tuesday goes into Wednesday's payout.](/img/billing/daily-payouts.svg)
 
