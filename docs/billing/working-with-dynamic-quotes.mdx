@@ -7,6 +7,7 @@ import FeatureBeta from '/snippets/feature-beta.mdx';
 import BillingSandbox from '/snippets/billing-sandbox.mdx';
 import BillingCheckout from '/snippets/billing-checkout.mdx';
 import BillingVerifyOrder from '/snippets/billing-verify-order.mdx';
+import BillingTestReceipt from '/snippets/billing-test-receipt.mdx';
 
 <FeatureBeta />
 
@@ -84,7 +85,7 @@ If Junction has already provided a quote ID for a contracted panel, follow [Work
   </Step>
   <Step title="Create and review the quote">
     <Tip>
-      This à la carte example creates a quote just in time. For known panel IDs, [refresh cached quotes daily](/billing/caching-quotes) so prices are ready when patients browse. **You can reuse a valid quote across multiple checkout sessions and patients.**
+      Here, the patient builds a custom panel, so the example requests a quote after marker selection. For catalog panels with dynamic pricing, [refresh cached quotes daily](/billing/caching-quotes) so prices are ready when patients browse. **You can reuse a valid quote across multiple checkout sessions and patients.**
     </Tip>
 
     The [Create Quote](/api-reference/billing/quotes/create-quote) request prices the selected markers using Junction lab pricing and the Quest collection network. To include an approved [addendum](/billing/addendums), add `checkout_addendum_id` to the top level of the request.
@@ -167,8 +168,8 @@ If Junction has already provided a quote ID for a contracted panel, follow [Work
 
     | What changed? | What to do before checkout |
     | --- | --- |
-    | Priority or collection network | [Refine the quote](/api-reference/billing/quotes/refine-quote). Replace `quote` with the response, show the new price, and use the new ID. |
-    | Tests, markers, or state | [Create a new quote](/billing/managing-quotes#handle-changes-before-checkout) for the updated selection. |
+    | Change priority or select a different network | [Refine the quote](/api-reference/billing/quotes/refine-quote). Replace `quote` with the response, show the new price, and use the new ID. |
+    | Change tests, markers, or state, or remove a network | [Create a new quote](/billing/managing-quotes#handle-changes-before-checkout) for the updated selection. |
   </Step>
   <Step title="Start hosted checkout">
     Create a separate session for each patient, even when they use the same quote ID.
@@ -184,4 +185,6 @@ If Junction has already provided a quote ID for a contracted panel, follow [Work
 
 You've completed the full flow with a dynamic quote, from pricing the patient's selected markers to verifying the order after payment authorization.
 
-You can now quote à la carte orders as patients finish choosing markers. For panels in your catalog, [refresh quotes daily](/billing/caching-quotes) so prices are ready when patients browse. You can reuse a valid quote across patients with matching selections. Each checkout gets its own session.
+You can reuse a valid dynamic quote across patients with matching selections. Each checkout gets its own session.
+
+<BillingTestReceipt />

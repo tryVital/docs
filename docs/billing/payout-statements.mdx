@@ -12,9 +12,9 @@ A payout account records your share of each payment. To reconcile a [two-way pay
 | Organization | Where to find payout records |
 | --- | --- |
 | Customer | Review the balance and [payout history](/billing/payouts#track-a-payout) in the Junction Dashboard. |
-| Lab partner | Retrieve a daily CSV for each lab payout account. Each statement covers activity since the previous statement. |
+| Lab or affiliate partner | Retrieve a daily CSV for each payout account. Each statement covers activity since the previous statement. |
 
-The following instructions apply to lab partners.
+The following instructions apply to lab and affiliate partners with organization admin access.
 
 <Note>
 Statements can contain patient names, dates of birth, and addresses. Limit access to the files and their download links to authorized staff.
@@ -22,14 +22,16 @@ Statements can contain patient names, dates of birth, and addresses. Limit acces
 
 ## Retrieve a statement
 
-Lab organization admins can use the Management API to list statements for a payout account by date range and request a download URL for a statement ID.
+Use an organization-wide [Management Key](/api-details/junction-management-api#authentication) in the `X-Management-Key` header. These partner endpoints are available through the Management API and are omitted from its public OpenAPI schema.
 
-| Field | How to use it |
-| --- | --- |
-| `after_statement_id` | For recurring downloads, pass the last statement ID you processed when listing statements. |
-| `previous_statement_id` | Check that the first result references the last statement you processed. |
-| `file_url` | Download the statement CSV from this signed link. |
-| `expires_at` | Request a new link after this timestamp. |
+Append the paths below to `https://api.management.junction.com/v1/org/{org_id}/order_receivable_channel_account/{env}/{region}/{account_id}`. Use your organization and payout account IDs. For a US account, use `production/us` or `sandbox/us` for the environment and region.
+
+| Operation | Method and path | What to do |
+| --- | --- | --- |
+| List statements | `GET /statement` | Optionally filter by `start_date` and `end_date`. Find the desired `statement_date` in `data` and save its `id`. If the response includes `next_cursor`, pass it to retrieve the next page. |
+| Request a download link | `POST /statement/{statement_id}/create_statement_url` | Replace `{statement_id}` with the saved ID. Download the CSV from `file_url` before `expires_at`. |
+
+For recurring downloads, pass the last statement ID you processed as `after_statement_id`. Check that the first result's `previous_statement_id` matches it.
 
 ## Reconcile the CSV
 

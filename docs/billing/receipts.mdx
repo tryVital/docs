@@ -7,13 +7,9 @@ import FeatureBeta from '/snippets/feature-beta.mdx';
 
 <FeatureBeta />
 
-Junction generates a PDF receipt once it captures the patient's payment. The patient should see the physician fee on its own line whenever it applies. The split between Junction and your organization stays internal.
+Junction generates a PDF receipt once it captures the patient's payment. The receipt shows the patient's charges. The split between Junction and your organization stays private.
 
-In the [walk-in panel example](/billing/how-pricing-works#example-walk-in-panel), the patient pays \$146.19 for the order, \$7.00 for the physician fee, and \$2.00 in tax, for a total of \$155.19. Your \$10.00 data processing fee is part of the order price.
-
-<Note>
-  The current Quote API and Junction-generated PDF group the physician fee into the order price. The example shows the intended patient-facing breakdown. The physician fee is already part of the quoted subtotal.
-</Note>
+The [walk-in panel example](/billing/how-pricing-works#example-walk-in-panel) illustrates the \$146.19 order fee and \$7.00 physician fee separately. The current beta Quote API and PDF combine both fees in the \$153.19 order line. With \$2.00 in sales tax, the patient pays \$155.19.
 
 If the lab receives payment directly, the receipt identifies the lab on each line paid to it.
 

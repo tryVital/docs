@@ -7,6 +7,7 @@ import FeatureBeta from '/snippets/feature-beta.mdx';
 import BillingSandbox from '/snippets/billing-sandbox.mdx';
 import BillingCheckout from '/snippets/billing-checkout.mdx';
 import BillingVerifyOrder from '/snippets/billing-verify-order.mdx';
+import BillingTestReceipt from '/snippets/billing-test-receipt.mdx';
 
 <FeatureBeta />
 
@@ -107,3 +108,5 @@ This walkthrough uses a California walk-in panel. If your patients select their 
 You've completed the full flow with a static quote, from retrieving the price to verifying the order. You can reuse the same `quote_id` across as many checkout sessions and patients as you need, as long as the quote remains valid and matches each order.
 
 For each new checkout, repeat the checks in step 3 and create a separate session with the patient's `user_id`, details, address, and a fresh `X-Idempotency-Key`. Share the new checkout URL with that patient.
+
+<BillingTestReceipt />

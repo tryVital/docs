@@ -7,7 +7,13 @@ import FeatureBeta from '/snippets/feature-beta.mdx';
 
 <FeatureBeta />
 
-If patients browse a product catalog before checkout, we recommend **refreshing quotes daily for every known panel ID**. Store the quotes on your backend so your app can display prices as soon as the catalog loads. Reserve just-in-time quote creation for à la carte orders.
+For catalog panels with a known panel ID, we recommend refreshing **dynamic quotes** daily. Store the quotes on your backend so patients can see prices as soon as the catalog loads.
+
+In an **à la carte order**, the patient builds a custom panel by choosing individual markers. Create the quote when the patient finishes selecting markers, once you know the exact combination to price.
+
+<Note>
+  Exclude contracted panels with [static quotes](/billing/managing-quotes#reuse-a-static-quote) from the refresh job. Keep using the ID Junction provided while it remains valid. Your customer success manager can arrange a replacement.
+</Note>
 
 **You can reuse a valid quote across multiple patients and checkout sessions.** For example, if two California patients choose the same standard Quest walk-in panel with the same fees, use one quote ID to create a separate session for each patient.
 
@@ -50,12 +56,12 @@ Use the patient's state of residence to look up each panel. If you don't know th
 For each valid match, sum `amount_minor` across `line_items` to get the [panel's pre-tax subtotal](/billing/how-pricing-works#how-junction-builds-a-quote) in US cents. This includes any physician fee. Label the price as pre-tax. Junction calculates sales tax at checkout using each patient's residential address.
 
 <Tip>
-  If patients choose a location after browsing, include a [quote without a collection network](/billing/managing-quotes#choose-a-walk-in-collection-network) in the daily job when the lab account allows it. Junction uses the highest available draw fee. Once the patient picks a network, show the cached price for that network.
+  If Junction receives the lab fee, you can also cache a [quote without a collection network](/billing/managing-quotes#choose-a-walk-in-collection-network) for patients who haven't chosen a location. Junction uses the highest available draw fee. Once the patient picks a network, show the cached price for that network. If the lab or your organization receives the lab fee, each quote requires a network.
 </Tip>
 
 ## Quote à la carte orders just in time
 
-When patients build their own panels, leave those marker combinations out of the daily job. Once the patient finishes selecting markers, [create a dynamic quote](/billing/working-with-dynamic-quotes) with the selected IDs in `order_set.add_on.marker_ids`. Show the quoted subtotal for the complete selection. If the patient changes the markers, request a new quote for the updated selection.
+Leave custom marker combinations out of the daily job. Pass the patient's selected IDs in `order_set.add_on.marker_ids` when you [create a dynamic quote](/billing/working-with-dynamic-quotes). Show the quoted subtotal for the complete panel. If the patient adds or removes a marker, request a new quote for the updated selection.
 
 ## Use the displayed price at checkout
 

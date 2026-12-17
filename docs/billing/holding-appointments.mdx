@@ -11,17 +11,21 @@ import FeatureBeta from '/snippets/feature-beta.mdx';
 
 An appointment hold lets a patient choose a collection time before paying. Junction requests the slot when you create the checkout session and attaches it to the order after payment authorization. For walk-in testing, patients can also check out without an appointment.
 
+Labcorp and MOMS locations don't support appointment holds during checkout. For these networks, create the session without `appointment`.
+
 ## Request a hold
 
 <Steps>
   <Step title="Find a time">
-    Show available times in the collection location's time zone. For a walk-in visit, find a [participating PSC](/lab/overview/locations) and request [appointment availability](/api-reference/lab-testing/psc-scheduling/appointment-psc-availability). Save the selected slot's `booking_key`.
+    For a walk-in visit, find a [participating PSC](/lab/overview/locations) and request [appointment availability](/api-reference/lab-testing/psc-scheduling/appointment-psc-availability). Save the selected slot's `booking_key`.
+
+    In production, show times in the collection location's time zone. [Quest Sandbox appointments](/lab/overview/sandbox#quest-psc-appointments) use `America/New_York` for every location.
   </Step>
   <Step title="Check the slot against the quote">
     The appointment must start after the checkout payment deadline. If the quote lists a collection network, the slot must belong to that network. [Refine a dynamic quote](/api-reference/billing/quotes/refine-quote) if the patient switches networks and show them the updated price.
   </Step>
   <Step title="Include the slot at checkout">
-    The `appointment` field in the [create session request](/api-reference/billing/checkout-sessions/create-checkout-session) contains the key for the selected time and any appointment notes. The Bash example updates `session_body` from the [walkthrough](/billing/working-with-dynamic-quotes) before the request is sent. The SDK tabs preview this field. If your SDK lacks `appointment`, use the cURL example.
+    The `appointment` field in the [create session request](/api-reference/billing/checkout-sessions/create-checkout-session) contains the key for the selected time and any appointment notes. In the [Bash walkthrough](/billing/working-with-dynamic-quotes), set `booking_key` and insert this snippet at the optional settings comment, just before the script sends `session_body`. The SDK tabs preview this field. If your SDK lacks `appointment`, use cURL.
 
     <CodeGroup>
 
@@ -68,7 +72,7 @@ An appointment hold lets a patient choose a collection time before paying. Junct
 
 ## Track the hold
 
-[Retrieve the session](/api-reference/billing/checkout-sessions/get-checkout-session) or listen for `checkout.session.updated`. Use `appointment_hold_status` and `appointment_id` together to tell the patient what happened.
+[Retrieve the session](/api-reference/billing/checkout-sessions/get-checkout-session) or listen for [`checkout.session.updated`](/event-catalog/checkout.session.updated). Use `appointment_hold_status` and `appointment_id` together to tell the patient what happened.
 
 | Hold status | Appointment ID | What it means |
 | --- | --- | --- |

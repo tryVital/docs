@@ -23,6 +23,7 @@ session_body=$(jq -n \
     payment: {channel: "stripe", flow: "hosted_checkout"}
   }')
 
+# Optional: insert return URL or appointment settings here.
 session=$(api /checkout/v1/session \
   -H "X-Idempotency-Key: $attempt_key" --data "$session_body")
 session_id=$(jq -er '.checkout_session_id // empty' <<< "$session")

@@ -39,7 +39,7 @@ result.getAppointmentId().ifPresent(System.out::println);
 | Result | Next step |
 | --- | --- |
 | `unpaid` | Resume checkout before `pay_before`. Request the session with `?include_payment=true` to retrieve its payment URL. |
-| `authorized` with no `order_id` yet | Wait for `checkout.session.updated` and retrieve the session again. Junction is placing the order. |
+| `authorized` with no `order_id` yet | Junction is placing the order. Wait a few seconds, then rerun Get Checkout Session to check for the order ID. |
 | `authorized` with an `order_id` | Retrieve the order below. Junction has already created it. |
 | `expired` or `cancelled` | Check the quote is still valid and start a new checkout attempt with a new idempotency key. |
 
@@ -102,6 +102,4 @@ System.out.println(order.getId() + " " + order.getLastEvent().getStatus());
 
 </CodeGroup>
 
-The walkthrough is complete when the example prints the matching order ID and its status. In production, subscribe to [webhooks](/webhooks/introduction) to track updates without relying on the patient returning to your app.
-
-Authorization reserves funds. To test what happens after order placement, [advance the Sandbox order](/api-reference/lab-testing/simulate-order) through its [lifecycle](/lab/overview/sandbox#lifecycle). After payment capture, use the **checkout session ID** to [request a receipt download URL](/api-reference/billing/checkout-sessions/create-checkout-session-receipt-url).
+The walkthrough is complete when the example prints the matching order ID and its status. In production, [configure webhooks](/webhooks/introduction) to receive [`checkout.session.updated`](/event-catalog/checkout.session.updated) even if the patient closes the browser.

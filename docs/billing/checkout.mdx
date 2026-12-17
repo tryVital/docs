@@ -16,7 +16,7 @@ Choose where the patient enters their payment details.
 
 ## Create a session
 
-[Create a checkout session](/api-reference/billing/checkout-sessions/create-checkout-session) from your backend. Both flows use the same request fields.
+Your team needs an [active payout account](/billing/payout-accounts), even if you don't charge your own fees. Both payment flows use the same fields when you [create a checkout session](/api-reference/billing/checkout-sessions/create-checkout-session) from your backend.
 
 | Request field | What to send |
 | --- | --- |
@@ -35,11 +35,11 @@ Send a unique `X-Idempotency-Key` header for each checkout attempt. Reuse it whe
 | `pay_before` | Show the patient this deadline. The session expires at quote expiry or 24 hours after creation, whichever comes first. |
 | `payment` | Use the hosted checkout URL or Stripe payment details while the session is unpaid. |
 
-When a physician fee applies, show it separately from the order price before the patient authorizes payment. Keep the [quoted pre-tax subtotal](/billing/how-pricing-works#example-walk-in-panel) unchanged.
+Show the [quoted pre-tax subtotal](/billing/how-pricing-works#example-walk-in-panel) before the patient authorizes payment. The current beta groups any physician fee into the order line, so you don't need to add it separately.
 
 ## Hosted checkout
 
-These examples configure the `payment` field before sending the [create session request](/api-reference/billing/checkout-sessions/create-checkout-session). The Bash example updates `session_body` from the [walkthrough](/billing/working-with-dynamic-quotes). Replace the example URLs with your own. The SDK tabs preview the current API schema. If your SDK lacks `flow`, use the cURL example.
+These examples set the `payment` field in the [create session request](/api-reference/billing/checkout-sessions/create-checkout-session). Replace the example URLs with your own. In the [Bash walkthrough](/billing/working-with-dynamic-quotes), insert the snippet at the optional settings comment, just before the script sends `session_body`. The SDK tabs preview the current API schema. If your SDK lacks `flow`, use cURL.
 
 <CodeGroup>
 
@@ -167,7 +167,7 @@ After the patient completes payment, [confirm the session](/api-reference/billin
 
 ## Check order placement
 
-For either flow, listen for `checkout.session.updated` [webhooks](/webhooks/introduction) or [retrieve the session](/api-reference/billing/checkout-sessions/get-checkout-session). Only authenticated session endpoints return payment details, and only while the session is unpaid. Webhooks omit them.
+For either flow, [retrieve the session](/api-reference/billing/checkout-sessions/get-checkout-session) or [configure webhooks](/webhooks/introduction) to receive [`checkout.session.updated`](/event-catalog/checkout.session.updated). Only authenticated session endpoints return payment details, and only while the session is unpaid. Webhooks omit them.
 
 | Session status | What to do |
 | --- | --- |
