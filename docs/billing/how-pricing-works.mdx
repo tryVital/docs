@@ -21,7 +21,7 @@ In a standard [two-way checkout](/billing/overview#how-one-payment-covers-two-pa
 
 The [Quote API](/api-reference/billing/quotes/create-quote) shows you the same high-level breakdown the patient sees. The pre-tax subtotal is the **order fee** plus the **physician fee**, when applicable. Junction's internal costs and payment allocations stay private.
 
-If you create the quote with an [addendum](/billing/addendums), **the quoted order fee already includes the overheads specified in your addendum**. In the example below, the \$146.19 order fee includes your \$10.00 data processing fee. You don't need to add it again at checkout.
+If you create the quote with an [addendum](/billing/addendums), **the quoted order fee already includes the overheads specified in your addendum**. In the example below, the \$146.19 order fee includes your \$10.00 data processing fee.
 
 ## Example walk-in panel
 
@@ -70,4 +70,4 @@ The patient pays the \$153.19 pre-tax subtotal plus \$2.00 in sales tax.
 
 Junction spreads several costs across orders when setting the order fee. These include payment processing and operations, data processing on the Junction platform, and the cost of complex orders. For example, a panel with reflex codes may require additional tests depending on the initial results.
 
-To display the price in your app, sum `amount_minor` across the quote's `line_items` in US cents. In this example, the sum is `15319` cents. It already includes the physician fee, so you don't need to add it again when you [start checkout](/billing/checkout).
+To display the pre-tax subtotal in your app, sum `amount_minor` across the quote's `line_items`. In this example, the order fee and physician fee total `15319` US cents. When you [start checkout](/billing/checkout), Junction uses the price associated with the `quote_id` you provide.
