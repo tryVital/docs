@@ -39,18 +39,56 @@ When a physician fee applies, show it separately from the order price before the
 
 ## Hosted checkout
 
-Include this `payment` object in your [request](/api-reference/billing/checkout-sessions/create-checkout-session), replacing the example URLs with your own.
+These examples configure the `payment` field before sending the [create session request](/api-reference/billing/checkout-sessions/create-checkout-session). The Bash example updates `session_body` from the [walkthrough](/billing/working-with-dynamic-quotes). Replace the example URLs with your own. The SDK tabs preview the current API schema. If your SDK lacks `flow`, use the cURL example.
 
-```json
-{
-  "payment": {
-    "channel": "stripe",
-    "flow": "hosted_checkout",
-    "success_url": "https://example.com/checkout/success?session={JUNCTION_CHECKOUT_SESSION_ID}",
-    "cancel_url": "https://example.com/checkout/cancel?session={JUNCTION_CHECKOUT_SESSION_ID}"
-  }
+<CodeGroup>
+
+```bash cURL
+session_body=$(jq '.payment = {
+  channel: "stripe",
+  flow: "hosted_checkout",
+  success_url: "https://example.com/checkout/success?session={JUNCTION_CHECKOUT_SESSION_ID}",
+  cancel_url: "https://example.com/checkout/cancel?session={JUNCTION_CHECKOUT_SESSION_ID}"
+}' <<< "$session_body")
+```
+
+```python Python
+from junction import CheckoutSessionPayment, CheckoutSessionPaymentFlow
+
+payment = CheckoutSessionPayment(
+    channel="stripe",
+    flow=CheckoutSessionPaymentFlow.HOSTED_CHECKOUT,
+    success_url="https://example.com/checkout/success?session={JUNCTION_CHECKOUT_SESSION_ID}",
+    cancel_url="https://example.com/checkout/cancel?session={JUNCTION_CHECKOUT_SESSION_ID}",
+)
+```
+
+```typescript TypeScript
+const payment = {
+  channel: "stripe",
+  flow: "hosted_checkout",
+  successUrl: "https://example.com/checkout/success?session={JUNCTION_CHECKOUT_SESSION_ID}",
+  cancelUrl: "https://example.com/checkout/cancel?session={JUNCTION_CHECKOUT_SESSION_ID}",
+} as const;
+```
+
+```go Go
+payment := &junction.CheckoutSessionPayment{
+    Flow: junction.CheckoutSessionPaymentFlowHostedCheckout,
+    SuccessUrl: junction.String("https://example.com/checkout/success?session={JUNCTION_CHECKOUT_SESSION_ID}"),
+    CancelUrl: junction.String("https://example.com/checkout/cancel?session={JUNCTION_CHECKOUT_SESSION_ID}"),
 }
 ```
+
+```java Java
+var payment = CheckoutSessionPayment.builder()
+    .flow(CheckoutSessionPaymentFlow.HOSTED_CHECKOUT)
+    .successUrl("https://example.com/checkout/success?session={JUNCTION_CHECKOUT_SESSION_ID}")
+    .cancelUrl("https://example.com/checkout/cancel?session={JUNCTION_CHECKOUT_SESSION_ID}")
+    .build();
+```
+
+</CodeGroup>
 
 Both return URLs are optional. To include an ID in a return URL, use one of these placeholders with the braces intact.
 

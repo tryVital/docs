@@ -7,6 +7,7 @@ Write for the customer building a lab ordering experience. Start with what the p
 - **Address the customer as “you.”** Use “your backend” for API work and “your organization” for account ownership. Name the patient, Junction, and Stripe whenever responsibility changes hands.
 - **Keep step headings in the customer's voice.** “Create or reuse a quote” makes the choice explicit. “Get a quote” can sound like a patient shopping for a price. Follow with “Start checkout,” “Collect payment,” and “Track the order.”
 - **Be direct and specific.** Use short sentences, active verbs, and sentence case. Say “physician fee.” Use “Junction billing” in the tab and sidebar. Preserve exact API field names in backticks.
+- **Assume ordinary competence.** State the prerequisite and its consequence. “Checkout requires an active payout account” is useful. A reminder to stay on the same team throughout a walkthrough adds friction without explaining a likely failure.
 - **Separate requirements from recommendations.** “Dynamic quotes expire after seven days” describes product behavior. “We recommend refreshing catalog quotes daily” describes an integration strategy.
 
 ## Give each page a job
@@ -19,6 +20,14 @@ Write for the customer building a lab ordering experience. Start with what the p
 | Product guides | What should my integration do next? | Give each topic one home. Link to it from related pages with a short, actionable callout. |
 
 Use three-column cards for modalities and payment methods, with network names inside each payment card. Use tables for comparisons, fields, and outcomes. Use diagrams to trace money or show how web and mobile apps hand off to hosted checkout.
+
+## Explain what the example does
+
+Describe the code in the present tense. Give an instruction only when the reader needs to act. At a handoff, name who takes the next step and keep the explanation next to the example. Check what the code actually does before describing it.
+
+For example, “The script prints the checkout URL and payment deadline, then stops. In Sandbox, you can play the patient's role by opening the URL before the deadline and paying with a Stripe test card.” This makes it clear when the reader leaves the terminal and why.
+
+Use one Mintlify `CodeGroup` per API example with tabs in this order — cURL (Bash), Python, TypeScript, Go, and Java. Keep each language's variable names consistent across steps. Check method names against the SDKs and request fields against the OpenAPI schema. Label unreleased bindings as previews and provide a working cURL path.
 
 ## Keep the story consistent
 

@@ -21,16 +21,48 @@ An appointment hold lets a patient choose a collection time before paying. Junct
     The appointment must start after the checkout payment deadline. If the quote lists a collection network, the slot must belong to that network. [Refine a dynamic quote](/api-reference/billing/quotes/refine-quote) if the patient switches networks and show them the updated price.
   </Step>
   <Step title="Include the slot at checkout">
-    Add the following fields to your [create session request](/api-reference/billing/checkout-sessions/create-checkout-session). Replace the example key with the one returned for the selected time.
+    The `appointment` field in the [create session request](/api-reference/billing/checkout-sessions/create-checkout-session) contains the key for the selected time and any appointment notes. The Bash example updates `session_body` from the [walkthrough](/billing/working-with-dynamic-quotes) before the request is sent. The SDK tabs preview this field. If your SDK lacks `appointment`, use the cURL example.
 
-    ```json
-    {
-      "appointment": {
-        "booking_key": "selected-slot-key",
-        "appointment_notes": ""
-      }
+    <CodeGroup>
+
+    ```bash cURL
+    session_body=$(jq --arg key "$booking_key" '.appointment = {
+      booking_key: $key,
+      appointment_notes: ""
+    }' <<< "$session_body")
+    ```
+
+    ```python Python
+    from junction import CheckoutSessionAppointment
+
+    appointment = CheckoutSessionAppointment(
+        booking_key=booking_key,
+        appointment_notes="",
+    )
+    ```
+
+    ```typescript TypeScript
+    const appointment = {
+      bookingKey,
+      appointmentNotes: "",
+    };
+    ```
+
+    ```go Go
+    appointment := &junction.CheckoutSessionAppointment{
+        BookingKey: bookingKey,
+        AppointmentNotes: "",
     }
     ```
+
+    ```java Java
+    var appointment = CheckoutSessionAppointment.builder()
+        .bookingKey(bookingKey)
+        .appointmentNotes("")
+        .build();
+    ```
+
+    </CodeGroup>
   </Step>
 </Steps>
 

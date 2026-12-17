@@ -20,18 +20,66 @@ If Junction has already provided a quote ID for a contracted panel, follow [Work
 
 ## 2. Choose markers from one lab
 
-Call [Get Available Biomarkers](/api-reference/lab-testing/biomarkers) to list Quest markers available for individual ordering. Use the numeric Junction `id` from each selected marker.
+The example calls [Get Available Biomarkers](/api-reference/lab-testing/biomarkers) to list Quest markers available for individual ordering.
 
-```bash
+The Bash example prompts you for the selected IDs as a JSON array of numbers. The SDK examples select the first orderable marker on the page. In your app, use the numeric Junction `id` of each marker the patient selects.
+
+<CodeGroup>
+
+```bash cURL
 api '/v3/lab_tests/markers?lab_slug=quest&a_la_carte_enabled=true' \
   | jq '.markers[] | select(.is_orderable == true) | {id, name}'
-```
-
-Enter one or more IDs from the results as a JSON array of numbers. In your app, build this array from the patient's selections.
-
-```bash
 read -r -p 'Selected marker IDs as a JSON array: ' marker_ids
 ```
+
+```python Python
+page = client.lab_tests.get_markers(lab_slug="quest", a_la_carte_enabled=True)
+available = [m for m in page.markers if m.is_orderable]
+for marker in available:
+    print(marker.id, marker.name)
+if not available:
+    raise ValueError("No orderable markers on this page")
+marker_ids = [available[0].id]
+```
+
+```typescript TypeScript
+const page = await client.labTests.getMarkers({
+  labSlug: "quest", aLaCarteEnabled: true,
+});
+const available = page.markers.filter(m => m.isOrderable);
+for (const marker of available) console.log(marker.id, marker.name);
+if (!available.length) throw new Error("No orderable markers on this page");
+const markerIds = [available[0].id];
+```
+
+```go Go
+page, err := api.LabTests.GetMarkers(ctx, &junction.GetMarkersLabTestsRequest{
+    LabSlug: junction.String("quest"), ALaCarteEnabled: junction.Bool(true),
+})
+if err != nil { panic(err) }
+var available []int
+for _, m := range page.Markers {
+    if m.IsOrderable != nil && *m.IsOrderable {
+        fmt.Println(m.Id, m.Name)
+        available = append(available, m.Id)
+    }
+}
+if len(available) == 0 { panic("No orderable markers on this page") }
+markerIDs := available[:1]
+```
+
+```java Java
+var page = client.labTests().getMarkers(GetMarkersLabTestsRequest.builder()
+    .labSlug("quest").aLaCarteEnabled(true).build());
+var available = page.getMarkers().stream()
+    .filter(m -> m.getIsOrderable().orElse(false))
+    .toList();
+available.forEach(m -> System.out.println(m.getId() + " " + m.getName()));
+if (available.isEmpty()) throw new IllegalStateException("No orderable markers on this page");
+var markerIds = List.of(available.get(0).getId());
+```
+
+</CodeGroup>
 
 ## 3. Create and review the quote
 
@@ -39,9 +87,11 @@ read -r -p 'Selected marker IDs as a JSON array: ' marker_ids
   This à la carte example creates a quote just in time. For known panel IDs, [refresh cached quotes daily](/billing/caching-quotes) so prices are ready when patients browse. **You can reuse a valid quote across multiple checkout sessions and patients.**
 </Tip>
 
-Call [Create Quote](/api-reference/billing/quotes/create-quote). This example uses Junction lab pricing and a patient who has selected the Quest collection network. To include an approved [addendum](/billing/addendums), add `checkout_addendum_id` to the top level of the request.
+The [Create Quote](/api-reference/billing/quotes/create-quote) request prices the selected markers using Junction lab pricing and the Quest collection network. To include an approved [addendum](/billing/addendums), add `checkout_addendum_id` to the top level of the request.
 
-```bash
+<CodeGroup>
+
+```bash cURL
 quote_body=$(jq -n --argjson ids "$marker_ids" '{
   order_set: {add_on: {marker_ids: $ids}},
   modality: "walk_in_test",
@@ -52,6 +102,66 @@ quote_body=$(jq -n --argjson ids "$marker_ids" '{
 quote=$(api /checkout/v1/quote --data "$quote_body")
 jq '{id, expires_at, order_set, subtotal_cents: ([.line_items[].amount_minor] | add)}' <<< "$quote"
 ```
+
+```python Python
+from junction import AddOnOrder, LabTestCollectionMethod, OrderSetRequest, WalkInCollectionNetworkSlug
+
+quote = client.checkout.create_quote(
+    order_set=OrderSetRequest(add_on=AddOnOrder(marker_ids=marker_ids)),
+    modality=LabTestCollectionMethod.WALK_IN_TEST,
+    us_state="CA",
+    priority=False,
+    walk_in_collection_networks=[WalkInCollectionNetworkSlug.QUEST],
+)
+subtotal_cents = sum(item.amount_minor for item in quote.line_items)
+print(quote.id, quote.expires_at, quote.order_set, subtotal_cents)
+```
+
+```typescript TypeScript
+const quote = await client.checkout.createQuote({
+  orderSet: { addOn: { markerIds } },
+  modality: "walk_in_test",
+  usState: "CA",
+  priority: false,
+  walkInCollectionNetworks: ["quest"],
+});
+const subtotalCents = quote.lineItems.reduce((sum, item) => sum + item.amountMinor, 0);
+console.log(quote.id, quote.expiresAt, quote.orderSet, subtotalCents);
+```
+
+```go Go
+quote, err := api.Checkout.CreateQuote(ctx, &junction.CreateCheckoutQuoteBody{
+    OrderSet: &junction.OrderSetRequest{
+        AddOn: &junction.AddOnOrder{MarkerIds: markerIDs},
+    },
+    Modality: junction.LabTestCollectionMethodWalkInTest,
+    UsState: "CA", Priority: false,
+    WalkInCollectionNetworks: []junction.WalkInCollectionNetworkSlug{
+        junction.WalkInCollectionNetworkSlugQuest,
+    },
+})
+if err != nil { panic(err) }
+subtotalCents := 0
+for _, item := range quote.LineItems { subtotalCents += item.AmountMinor }
+fmt.Println(quote.Id, quote.ExpiresAt, quote.OrderSet, subtotalCents)
+```
+
+```java Java
+var quote = client.checkout().createQuote(CreateCheckoutQuoteBody.builder()
+    .orderSet(OrderSetRequest.builder()
+        .addOn(AddOnOrder.builder().markerIds(markerIds).build()).build())
+    .modality(LabTestCollectionMethod.WALK_IN_TEST)
+    .priority(false)
+    .usState("CA")
+    .walkInCollectionNetworks(List.of(WalkInCollectionNetworkSlug.QUEST))
+    .build());
+int subtotalCents = quote.getLineItems().stream()
+    .mapToInt(CheckoutQuoteLineItem::getAmountMinor).sum();
+System.out.println(quote.getId() + " " + quote.getExpiresAt());
+System.out.println(quote.getOrderSet() + " " + subtotalCents);
+```
+
+</CodeGroup>
 
 Show the [pre-tax subtotal](/billing/how-pricing-works) to the patient. Junction calculates applicable sales tax at checkout using the patient's residential address.
 

@@ -1,9 +1,40 @@
-After checkout, call [Get Checkout Session](/api-reference/billing/checkout-sessions/get-checkout-session) from your backend. Use the saved session ID even if the patient closes the browser.
+The next example uses the saved session ID to call [Get Checkout Session](/api-reference/billing/checkout-sessions/get-checkout-session) from your backend. It works even if the patient closes the browser.
 
-```bash
+<CodeGroup>
+
+```bash cURL
 result=$(api "/checkout/v1/session/${session_id:?Check the session response}")
 jq '{status, order_id, appointment_id}' <<< "$result"
 ```
+
+```python Python
+result = client.checkout.get_checkout_session(session_id)
+print(result.status, result.order_id, result.appointment_id)
+```
+
+```typescript TypeScript
+const result = await client.checkout.getCheckoutSession({ checkoutSessionId: sessionId });
+console.log(result.status, result.orderId, result.appointmentId);
+```
+
+```go Go
+result, err := api.Checkout.GetCheckoutSession(ctx, &junction.GetCheckoutSessionCheckoutRequest{
+    CheckoutSessionId: sessionID,
+})
+if err != nil { panic(err) }
+fmt.Println(result.Status)
+if result.OrderId != nil { fmt.Println("Order:", *result.OrderId) }
+if result.AppointmentId != nil { fmt.Println("Appointment:", *result.AppointmentId) }
+```
+
+```java Java
+var result = client.checkout().getCheckoutSession(sessionId);
+System.out.println(result.getStatus());
+result.getOrderId().ifPresent(System.out::println);
+result.getAppointmentId().ifPresent(System.out::println);
+```
+
+</CodeGroup>
 
 | Result | Next step |
 | --- | --- |
@@ -12,15 +43,65 @@ jq '{status, order_id, appointment_id}' <<< "$result"
 | `authorized` with an `order_id` | Retrieve the order below. Junction has already created it. |
 | `expired` or `cancelled` | Check the quote is still valid and start a new checkout attempt with a new idempotency key. |
 
-Call [Get Order](/api-reference/lab-testing/get-order) to verify the order belongs to the expected patient.
+Once the session is authorized and has an order ID, the final example calls [Get Order](/api-reference/lab-testing/get-order) and verifies that the order belongs to the expected patient.
 
-```bash
+<CodeGroup>
+
+```bash cURL
 order_id=$(jq -er 'select(.status == "authorized") | .order_id // empty' <<< "$result")
 api "/v3/order/${order_id:?Wait for order placement}" \
   | jq -e --arg user "$JUNCTION_USER_ID" --arg order "$order_id" '
       select(.user_id == $user and .id == $order) | {id, status: .last_event.status}'
 ```
 
-The walkthrough is complete when the command returns the matching order ID and its status. In production, subscribe to [webhooks](/webhooks/introduction) to track updates without relying on the patient returning to your app.
+```python Python
+if result.status != "authorized" or not result.order_id:
+    raise ValueError("Check the session before retrieving the order")
+order = client.lab_tests.get_order(result.order_id)
+if order.id != result.order_id or order.user_id != user_id:
+    raise ValueError("Unexpected order or patient")
+print(order.id, order.last_event.status)
+```
+
+```typescript TypeScript
+if (result.status !== "authorized" || !result.orderId) {
+  throw new Error("Check the session before retrieving the order");
+}
+const order = await client.labTests.getOrder({ orderId: result.orderId });
+if (order.id !== result.orderId || order.userId !== userId) {
+  throw new Error("Unexpected order or patient");
+}
+console.log(order.id, order.lastEvent.status);
+```
+
+```go Go
+if result.Status != "authorized" || result.OrderId == nil {
+    panic("Check the session before retrieving the order")
+}
+order, err := api.LabTests.GetOrder(ctx, &junction.GetOrderLabTestsRequest{
+    OrderId: *result.OrderId,
+})
+if err != nil { panic(err) }
+if order.Id != *result.OrderId || order.UserId != userID {
+    panic("Unexpected order or patient")
+}
+fmt.Println(order.Id, order.LastEvent.Status)
+```
+
+```java Java
+if (!CheckoutSessionStatus.AUTHORIZED.equals(result.getStatus()) || result.getOrderId().isEmpty()) {
+    throw new IllegalStateException("Check the session before retrieving the order");
+}
+var orderId = result.getOrderId().orElseThrow();
+var order = client.labTests().getOrder(orderId);
+if (!order.getId().equals(orderId) || !order.getUserId().equals(userId)) {
+    throw new IllegalStateException("Unexpected order or patient");
+}
+System.out.println(order.getId() + " " + order.getLastEvent().getStatus());
+```
+
+</CodeGroup>
+
+The walkthrough is complete when the example prints the matching order ID and its status. In production, subscribe to [webhooks](/webhooks/introduction) to track updates without relying on the patient returning to your app.
 
 Authorization reserves funds. To test what happens after order placement, [advance the Sandbox order](/api-reference/lab-testing/simulate-order) through its [lifecycle](/lab/overview/sandbox#lifecycle). After payment capture, use the **checkout session ID** to [request a receipt download URL](/api-reference/billing/checkout-sessions/create-checkout-session-receipt-url).

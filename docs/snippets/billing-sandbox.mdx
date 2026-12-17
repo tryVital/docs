@@ -1,15 +1,21 @@
-Use the same US Sandbox team for the entire walkthrough. Before you begin, enable Junction Billing with your customer success manager and [activate a payout account](/billing/payout-accounts) for the team. Checkout requires an active account even if you don't add your own fees.
+Your US Sandbox team needs Junction Billing enabled and an [active payout account](/billing/payout-accounts), even if you don't add your own fees. Your customer success manager can enable Junction Billing.
 
-Run the examples in order in one Bash terminal with `curl`, `jq`, and `uuidgen`. Set these environment variables first.
+Set these environment variables on your backend.
 
 | Variable | What to use |
 | --- | --- |
 | `JUNCTION_API_KEY` | Your team's [US Sandbox API key](/api-details/junction-api#authentication). Keep it on your backend. |
 | `JUNCTION_USER_ID` | The `user_id` of a Sandbox patient. If needed, [create a user](/api-reference/user/create-user) with a unique, non-identifying `client_user_id`. |
 
-Define a helper for authenticated requests. If a request fails, resolve the error before continuing.
+<Note>
+  The SDK examples preview the current [Billing API](/api-reference/billing/checkout-sessions/create-checkout-session). Some names and fields are inferred from the OpenAPI schema. If your SDK expects `payment.method` or a `paid` status, use cURL for this walkthrough.
+</Note>
 
-```bash
+The Bash examples use `curl`, `jq`, and `uuidgen`. Each [SDK](/home/libraries) example builds on the client below. Go also uses `github.com/google/uuid`. In Go and Java, place the imports at the top of the file and the remaining statements inside a function or method.
+
+<CodeGroup>
+
+```bash cURL
 set -o pipefail
 api() {
   local path="$1"
@@ -20,3 +26,64 @@ api() {
     -H "Content-Type: application/json" "$@"
 }
 ```
+
+```python Python
+import os
+from junction import Junction
+from junction.environment import JunctionEnvironment
+
+client = Junction(
+    api_key=os.environ["JUNCTION_API_KEY"],
+    environment=JunctionEnvironment.SANDBOX,
+)
+user_id = os.environ["JUNCTION_USER_ID"]
+```
+
+```typescript TypeScript
+import { JunctionClient, JunctionEnvironment } from "@junction-api/sdk";
+import { randomUUID } from "node:crypto";
+
+const client = new JunctionClient({
+  apiKey: process.env.JUNCTION_API_KEY!,
+  environment: JunctionEnvironment.Sandbox,
+});
+const userId = process.env.JUNCTION_USER_ID!;
+```
+
+```go Go
+import (
+    "context"
+    "fmt"
+    "os"
+
+    "github.com/google/uuid"
+    junction "github.com/junction-api/junction-go/v2"
+    "github.com/junction-api/junction-go/v2/client"
+    "github.com/junction-api/junction-go/v2/option"
+)
+
+ctx := context.Background()
+api := client.NewClient(
+    option.WithApiKey(os.Getenv("JUNCTION_API_KEY")),
+    option.WithBaseURL(junction.Environments.Sandbox),
+)
+userID := os.Getenv("JUNCTION_USER_ID")
+```
+
+```java Java
+import com.junction.api.Junction;
+import com.junction.api.core.Environment;
+import com.junction.api.resources.checkout.requests.*;
+import com.junction.api.resources.labtests.requests.GetMarkersLabTestsRequest;
+import com.junction.api.types.*;
+import java.util.List;
+import java.util.UUID;
+
+var client = Junction.builder()
+    .apiKey(System.getenv("JUNCTION_API_KEY"))
+    .environment(Environment.SANDBOX)
+    .build();
+var userId = System.getenv("JUNCTION_USER_ID");
+```
+
+</CodeGroup>

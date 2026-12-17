@@ -25,9 +25,50 @@ Junction automatically emails the receipt to the patient if your team has enable
 
 You can retrieve the receipt even when patient emails are disabled. Call [Create Checkout Session Receipt URL](/api-reference/billing/checkout-sessions/create-checkout-session-receipt-url) from your server with the original checkout session ID.
 
-```http
-POST /checkout/v1/session/{checkout_session_id}/create_receipt_url
+These examples use the [Sandbox client and session ID](/billing/working-with-dynamic-quotes) from the walkthrough. The SDK method names are previews based on the OpenAPI schema. Use cURL if your SDK doesn't include the receipt endpoint yet.
+
+<CodeGroup>
+
+```bash cURL
+receipt=$(curl --silent --show-error --fail-with-body --request POST \
+  "https://api.sandbox.us.junction.com/checkout/v1/session/${session_id:?Set the session ID}/create_receipt_url" \
+  -H "X-Vital-API-Key: ${JUNCTION_API_KEY:?Set JUNCTION_API_KEY}")
+file_url=$(jq -er '.file_url' <<< "$receipt")
+jq -r '.expires_at' <<< "$receipt"
 ```
+
+```python Python
+receipt = client.checkout.create_checkout_session_receipt_url(session_id)
+file_url = receipt.file_url
+print(receipt.expires_at)
+```
+
+```typescript TypeScript
+const receipt = await client.checkout.createCheckoutSessionReceiptUrl({
+  checkoutSessionId: sessionId,
+});
+const fileUrl = receipt.fileUrl;
+console.log(receipt.expiresAt);
+```
+
+```go Go
+receipt, err := api.Checkout.CreateCheckoutSessionReceiptUrl(ctx,
+    &junction.CreateCheckoutSessionReceiptUrlCheckoutRequest{
+        CheckoutSessionId: sessionID,
+    },
+)
+if err != nil { panic(err) }
+if receipt.FileUrl == "" { panic("Missing receipt URL") }
+fmt.Println(receipt.ExpiresAt)
+```
+
+```java Java
+var receipt = client.checkout().createCheckoutSessionReceiptUrl(sessionId);
+var fileUrl = receipt.getFileUrl();
+System.out.println(receipt.getExpiresAt());
+```
+
+</CodeGroup>
 
 | Response field | How to use it |
 | --- | --- |

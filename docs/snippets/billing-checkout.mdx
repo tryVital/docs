@@ -1,6 +1,10 @@
-Once the patient accepts the price, pass the quote's `id` as `quote_id` to [Create Checkout Session](/api-reference/billing/checkout-sessions/create-checkout-session). The example uses a fictional adult patient. Use a Sandbox address in the quote's state.
+Once the patient accepts the price, your backend passes the quote's `id` as `quote_id` to [Create Checkout Session](/api-reference/billing/checkout-sessions/create-checkout-session). This example uses a fictional adult patient in California. The Sandbox address must match the quote's state.
 
-```bash
+The example generates a new `X-Idempotency-Key` for each checkout attempt. If the request times out, retry with the **same key and request body**. The optional `appointment` field lets you [hold a time slot](/billing/holding-appointments) during checkout.
+
+<CodeGroup>
+
+```bash cURL
 quote_id=$(jq -er '.id // empty' <<< "$quote")
 attempt_key=$(uuidgen)
 session_body=$(jq -n \
@@ -18,17 +22,108 @@ session_body=$(jq -n \
     },
     payment: {channel: "stripe", flow: "hosted_checkout"}
   }')
-```
 
-This example skips scheduling. To [hold an appointment](/billing/holding-appointments) at a supported location, include `appointment` in the request before sending it.
-
-```bash
 session=$(api /checkout/v1/session \
   -H "X-Idempotency-Key: $attempt_key" --data "$session_body")
 session_id=$(jq -er '.checkout_session_id // empty' <<< "$session")
 jq -r '.pay_before, .payment.checkout_url' <<< "$session"
 ```
 
-Save `session_id` with the patient's checkout attempt. If the request times out, retry the second block with the **same** `attempt_key` and request body.
+```python Python
+from uuid import uuid4
+from junction import (
+    CheckoutSessionPayment, CheckoutSessionPaymentFlow, Gender,
+    PatientAddressWithValidation, PatientDetailsWithValidation,
+)
 
-Open the returned URL in a browser before `pay_before`. Complete the Sandbox payment with a [Stripe test card](https://docs.stripe.com/testing#cards). Junction confirms authorization and places the order. The patient stays on Junction's confirmation page because this example omits return URLs. See [Hosted checkout](/billing/checkout#hosted-checkout) to return patients to your web or mobile app.
+attempt_key = str(uuid4())
+session = client.checkout.create_checkout_session(
+    quote_id=quote.id,
+    user_id=user_id,
+    idempotency_key=attempt_key,
+    patient_details=PatientDetailsWithValidation(
+        first_name="Alex", last_name="Example", dob="1990-01-15",
+        gender=Gender.FEMALE, phone_number="+14155550123", email="alex@example.com",
+    ),
+    patient_address=PatientAddressWithValidation(
+        first_line="123 Main St", city="San Francisco",
+        state="CA", zip="94107", country="US",
+    ),
+    payment=CheckoutSessionPayment(
+        channel="stripe", flow=CheckoutSessionPaymentFlow.HOSTED_CHECKOUT,
+    ),
+)
+session_id = session.checkout_session_id
+if session.payment and session.payment.flow == "hosted_checkout":
+    print(session.pay_before, session.payment.checkout_url)
+```
+
+```typescript TypeScript
+const attemptKey = randomUUID();
+const session = await client.checkout.createCheckoutSession({
+  quoteId: quote.id,
+  userId,
+  idempotencyKey: attemptKey,
+  patientDetails: {
+    firstName: "Alex", lastName: "Example", dob: "1990-01-15",
+    gender: "female", phoneNumber: "+14155550123", email: "alex@example.com",
+  },
+  patientAddress: {
+    firstLine: "123 Main St", city: "San Francisco",
+    state: "CA", zip: "94107", country: "US",
+  },
+  payment: { channel: "stripe", flow: "hosted_checkout" },
+});
+const sessionId = session.checkoutSessionId;
+if (session.payment?.flow === "hosted_checkout") {
+  console.log(session.payBefore, session.payment.checkoutUrl);
+}
+```
+
+```go Go
+attemptKey := uuid.NewString()
+session, err := api.Checkout.CreateCheckoutSession(ctx, &junction.CreateCheckoutSessionBody{
+    QuoteId: quote.Id, UserId: userID, IdempotencyKey: &attemptKey,
+    PatientDetails: &junction.PatientDetailsWithValidation{
+        FirstName: "Alex", LastName: "Example", Dob: "1990-01-15",
+        Gender: junction.GenderFemale, PhoneNumber: "+14155550123", Email: "alex@example.com",
+    },
+    PatientAddress: &junction.PatientAddressWithValidation{
+        FirstLine: "123 Main St", City: "San Francisco",
+        State: "CA", Zip: "94107", Country: "US",
+    },
+    Payment: &junction.CheckoutSessionPayment{
+        Flow: junction.CheckoutSessionPaymentFlowHostedCheckout,
+    },
+})
+if err != nil { panic(err) }
+sessionID := session.CheckoutSessionId
+if session.Payment != nil && session.Payment.HostedCheckout != nil {
+    fmt.Println(session.PayBefore, session.Payment.HostedCheckout.CheckoutUrl)
+}
+```
+
+```java Java
+var attemptKey = UUID.randomUUID().toString();
+var session = client.checkout().createCheckoutSession(CreateCheckoutSessionBody.builder()
+    .quoteId(quote.getId())
+    .userId(userId)
+    .payment(CheckoutSessionPayment.builder()
+        .flow(CheckoutSessionPaymentFlow.HOSTED_CHECKOUT).build())
+    .patientDetails(PatientDetailsWithValidation.builder()
+        .firstName("Alex").lastName("Example").dob("1990-01-15")
+        .gender(Gender.FEMALE).phoneNumber("+14155550123")
+        .email("alex@example.com").build())
+    .patientAddress(PatientAddressWithValidation.builder()
+        .firstLine("123 Main St").city("San Francisco")
+        .state("CA").zip("94107").country("US").build())
+    .idempotencyKey(attemptKey)
+    .build());
+var sessionId = session.getCheckoutSessionId();
+session.getPayment().flatMap(p -> p.getHostedCheckout()).ifPresent(p ->
+    System.out.println(session.getPayBefore() + " " + p.getCheckoutUrl()));
+```
+
+</CodeGroup>
+
+The example saves the session ID, prints the payment deadline (`pay_before`) and checkout URL, then stops. In Sandbox, you can play the patient's role by opening the link in a browser before the deadline and paying with a [Stripe test card](https://docs.stripe.com/testing#cards). Junction places the order after authorization. This example omits [return URLs](/billing/checkout#hosted-checkout), so the patient stays on Junction's confirmation page.

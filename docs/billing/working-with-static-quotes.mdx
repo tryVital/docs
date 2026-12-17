@@ -26,9 +26,13 @@ Ask your customer success manager for the **Sandbox quote ID** for the panel and
 
 ## 2. Retrieve the preconfigured quote
 
-When the patient selects the panel, look up its quote ID in your catalog. Call [Get Quote](/api-reference/billing/quotes/get-quote) to retrieve the agreed price and order details.
+When the patient selects a panel, your app looks up its quote ID in your catalog. The example passes that ID to [Get Quote](/api-reference/billing/quotes/get-quote) to retrieve the agreed price and order details.
 
-```bash
+Enter the ID when prompted in Bash. For the SDK examples, set `JUNCTION_STATIC_QUOTE_ID` in your environment.
+
+<CodeGroup>
+
+```bash cURL
 read -r -p 'Sandbox static quote ID: ' static_quote_id
 quote=$(api "/checkout/v1/quote/$static_quote_id")
 jq '{
@@ -37,6 +41,45 @@ jq '{
   subtotal_cents: ([.line_items[].amount_minor] | add)
 }' <<< "$quote"
 ```
+
+```python Python
+quote = client.checkout.get_quote(os.environ["JUNCTION_STATIC_QUOTE_ID"])
+subtotal_cents = sum(item.amount_minor for item in quote.line_items)
+print(quote.id, quote.expires_at, quote.order_set, subtotal_cents)
+print(quote.modality, quote.us_state, quote.priority, quote.walk_in_collection_networks)
+```
+
+```typescript TypeScript
+const quote = await client.checkout.getQuote({
+  quoteId: process.env.JUNCTION_STATIC_QUOTE_ID!,
+});
+const subtotalCents = quote.lineItems.reduce((sum, item) => sum + item.amountMinor, 0);
+console.log(quote.id, quote.expiresAt, quote.orderSet, subtotalCents);
+console.log(quote.modality, quote.usState, quote.priority, quote.walkInCollectionNetworks);
+```
+
+```go Go
+quote, err := api.Checkout.GetQuote(ctx, &junction.GetQuoteCheckoutRequest{
+    QuoteId: os.Getenv("JUNCTION_STATIC_QUOTE_ID"),
+})
+if err != nil { panic(err) }
+subtotalCents := 0
+for _, item := range quote.LineItems { subtotalCents += item.AmountMinor }
+fmt.Println(quote.Id, quote.ExpiresAt, quote.OrderSet, subtotalCents)
+fmt.Println(quote.Modality, quote.UsState, quote.Priority, quote.WalkInCollectionNetworks)
+```
+
+```java Java
+var quote = client.checkout().getQuote(System.getenv("JUNCTION_STATIC_QUOTE_ID"));
+int subtotalCents = quote.getLineItems().stream()
+    .mapToInt(CheckoutQuoteLineItem::getAmountMinor).sum();
+System.out.println(quote.getId() + " " + quote.getExpiresAt());
+System.out.println(quote.getOrderSet() + " " + subtotalCents);
+System.out.println(quote.getModality() + " " + quote.getUsState() + " "
+    + quote.getPriority() + " " + quote.getWalkInCollectionNetworks());
+```
+
+</CodeGroup>
 
 ## 3. Match the quote to the patient
 
