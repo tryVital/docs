@@ -8,7 +8,7 @@ Write for the customer building a lab ordering experience. Start with what the p
 - **Keep step headings in the customer's voice.** “Create or reuse a quote” makes the choice explicit. “Get a quote” can sound like a patient shopping for a price. Follow with “Start checkout,” “Collect payment,” and “Track the order.”
 - **Be direct and specific.** Use short sentences, active verbs, and sentence case. Say “physician fee.” Use “Junction billing” in the tab and sidebar. Preserve exact API field names in backticks.
 - **Assume ordinary competence.** State the prerequisite and its consequence. “Checkout requires an active payout account” is useful. A reminder to stay on the same team throughout a walkthrough adds friction without explaining a likely failure.
-- **Describe the choices the API actually offers.** “The quoted order fee includes your addendum fees” explains what happens. Telling readers they can skip adding fees at checkout implies checkout accepts fee adjustments.
+- **Describe the choices the API actually offers.** “The quoted price includes your addendum fees” explains what happens. Telling readers they can skip adding fees at checkout implies checkout accepts fee adjustments.
 - **Separate requirements from recommendations.** “Dynamic quotes expire after seven days” describes product behavior. “We recommend refreshing catalog quotes daily” describes an integration strategy.
 
 ## Give each page a job
@@ -55,7 +55,9 @@ A valid quote can serve multiple patients and checkout sessions. Each patient ge
 
 Show the panel total without individual marker prices. **All quoted prices are pre-tax.** Junction calculates tax at checkout using the patient's residential address. Label service prices and Junction fees as illustrative. The Quote API is authoritative for the total sales price. For a two-way checkout, explain the order fee and the applicable physician fee. Junction keeps the internal allocation private. Explain how Junction spreads payment processing, operating, and platform data processing costs across orders, including the costs of complex panels with reflex codes.
 
-In the illustrative breakdown, show a $146.19 order fee, a separate $7.00 physician fee, and $2.00 tax, totaling $155.19. Internally, distinguish lab service, phlebotomy draw, processing costs, and the customer's $10.00 [addendum](../docs/billing/addendums.mdx). Show the order fee and physician fee on separate lines in the [receipt example](../docs/billing/receipts.mdx). The quoted order fee already includes the overheads in the addendum. The two fees together make up the $153.19 pre-tax subtotal. Avoid suggesting that integrators can derive a fee from the illustration.
+In the illustrative breakdown, show a $146.19 order fee, a separate $7.00 physician fee, and $2.00 tax, totaling $155.19. Internally, distinguish lab service, phlebotomy draw, processing costs, and the customer's $10.00 [addendum](../docs/billing/addendums.mdx). Show the order fee and physician fee on separate lines in the [receipt example](../docs/billing/receipts.mdx). In this example, the order fee includes the $10.00 data processing fee. The two fees together make up the $153.19 pre-tax subtotal. Avoid suggesting that integrators can derive a fee from the illustration.
+
+When explaining addendums, distinguish the two public lines. Physician services roll into the physician fee. All other addendum items roll into the order fee. The [addendum diagram](billing/addendum-line-items.svg) shows how three items contribute to two public fees and distinguishes the customer’s share from the patient’s pre-tax subtotal.
 
 ### Follow the patient through payment
 

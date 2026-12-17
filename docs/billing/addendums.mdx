@@ -7,7 +7,7 @@ import FeatureBeta from '/snippets/feature-beta.mdx';
 
 <FeatureBeta />
 
-An addendum is a reusable set of fees your organization charges for physician services or data processing. Junction includes the fees in the quote's `order` line and routes your share to your [payout account](/billing/payout-accounts).
+An addendum is a reusable set of fees your organization charges for physician services or data processing. Junction includes these fees in the quote and routes your share to your [payout account](/billing/payout-accounts).
 
 ## Define your fees
 
@@ -22,7 +22,23 @@ Work with your customer success manager to prepare a draft for Junction's approv
 | Fixed | Charge the same dollar amount on every quote that uses the addendum. |
 | Percentage | Charge a percentage of the underlying lab, collection, and order administration charges. The calculation excludes other addendum fees, payment fees, and tax. |
 
-For example, suppose your addendum includes a \$10 physician fee and a 5% data processing fee. On \$80 of underlying services, the percentage fee is \$4. Your share is **\$14**. Junction accounts for processing and payout costs separately in the [quote price](/billing/how-pricing-works).
+## How multiple fees appear in a quote
+
+The [Quote API](/api-reference/billing/quotes/create-quote) shows the same fees the patient sees at checkout and on the [receipt](/billing/receipts). **Physician services roll into the physician fee. All other addendum items roll into the order fee.**
+
+Suppose you charge \$6 to prepare a results report and 5% for data processing. On \$80 of underlying services, the data processing fee is \$4. In this example, the Quote API returns a **\$94 order fee**, which includes your \$10 in fees and Junction's [processing costs](/billing/how-pricing-works#how-junction-builds-a-quote).
+
+### Example with a physician fee
+
+Your addendum also includes \$10 for a consultation with your organization's physician. The patient sees that \$10 on the **physician fee** line. The order fee stays at \$94.
+
+![The \$6 results report and \$4 data processing charge roll into the \$94 order fee. The \$10 consultation rolls into the physician fee. Your share is \$20 and the patient's pre-tax subtotal is \$104.](/img/billing/addendum-line-items.svg)
+
+The patient's pre-tax subtotal is **\$104**. Your organization receives **\$20** across the three addendum items.
+
+<Note>
+  All amounts are illustrative. The [Quote API](/api-reference/billing/quotes/create-quote) is the authoritative source for the pre-tax price.
+</Note>
 
 ## Apply an approved addendum
 

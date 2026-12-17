@@ -13,7 +13,7 @@ import FeatureBeta from '/snippets/feature-beta.mdx';
 
 ## What the patient sees
 
-In a standard [two-way checkout](/billing/overview#how-one-payment-covers-two-parties), the patient pays once. The **order fee** covers the panel, sample collection, and any services you include. The **physician fee** covers the ordering physician's services when applicable.
+In a standard [two-way checkout](/billing/overview#how-one-payment-covers-two-parties), the patient pays once. The **order fee** covers the panel, sample collection, and services such as data processing. The **physician fee** covers physician services when applicable.
 
 **All quoted prices are pre-tax.** Junction calculates [sales tax](/billing/sales-tax) at checkout based on the patient's residential address.
 
@@ -23,7 +23,7 @@ In a standard [two-way checkout](/billing/overview#how-one-payment-covers-two-pa
 
 The [Quote API](/api-reference/billing/quotes/create-quote) shows you the same high-level breakdown the patient sees. The pre-tax subtotal is the **order fee** plus the **physician fee**, when applicable. Junction's internal costs and payment allocations stay private.
 
-If you create the quote with an [addendum](/billing/addendums), **the quoted order fee already includes the overheads specified in your addendum**. In the example below, the \$146.19 order fee includes your \$10.00 data processing fee.
+If you create a quote with an [addendum](/billing/addendums#how-multiple-fees-appear-in-a-quote), the quoted price already includes your fees. **Physician services roll into the physician fee. All other items roll into the order fee.** In the example below, the \$146.19 order fee includes your \$10.00 data processing fee.
 
 ![The same quote and checkout totals, with the \$10.00 data processing fee from your addendum included in the \$146.19 order fee.](/img/billing/customer-pricing.svg)
 
