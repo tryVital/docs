@@ -102,8 +102,8 @@ Static quotes [cannot be refined](/billing/managing-quotes#reuse-a-static-quote)
 
 <BillingVerifyOrder />
 
-## 6. Reuse the quote for another checkout
+## 6. Reuse the quote for another checkout (optional)
 
-If a patient starts over after a cancelled checkout or another patient selects the same panel, repeat the checks in step 3. As long as the quote is still valid and matches the order, keep the same `quote_id`.
+You've completed the full flow with a static quote, from retrieving the price to verifying the order. You can reuse the same `quote_id` across as many checkout sessions and patients as you need, as long as the quote remains valid and matches each order.
 
-Create a new session with the patient's `user_id`, details, and address. Use a fresh `X-Idempotency-Key` and give the patient only the checkout URL returned for that session.
+For each new checkout, repeat the checks in step 3 and create a separate session with the patient's `user_id`, details, address, and a fresh `X-Idempotency-Key`. Share the new checkout URL with that patient.
