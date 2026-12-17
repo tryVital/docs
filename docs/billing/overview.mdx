@@ -9,6 +9,19 @@ import FeatureBeta from '/snippets/feature-beta.mdx';
 
 Junction Billing lets patients pay for lab testing, collection, and your services in one checkout. Junction collects payment as the [merchant of record](/billing/legal-relationships) and places the lab order after the patient authorizes payment.
 
+## How does this compare to regular client billing?
+
+With regular client billing, Junction invoices your organization monthly for lab orders. You decide whether and how to charge patients. With Junction Billing, the patient pays Junction directly at checkout.
+
+| How it works | Regular client billing | Junction Billing |
+| --- | --- | --- |
+| Patient price | You set the price. The [Pricing APIs](/lab/overview/order-pricing#pricing-apis) estimate your costs. | Junction [quotes the pre-tax price](/billing/how-pricing-works#what-you-see), including any fees you set in an approved [addendum](/billing/addendums). |
+| Order placement | You call [Create Order](/api-reference/lab-testing/create-order) with `billing_type` set to `client_bill`. | You [create a checkout session](/billing/checkout#create-a-session). Junction places the order after the patient authorizes payment. |
+| Merchant of record | Your organization appears on the patient's card statement. | [Junction](/billing/legal-relationships) appears on the patient's card statement. |
+| Sales tax | You handle applicable sales tax on patient payments. | Junction [calculates, collects, reports, and remits sales tax](/billing/sales-tax). |
+| Refunds and chargebacks | You manage refunds and disputes with your payment processor. | Junction manages refunds and disputes. Your agreement determines how they [affect your payout balance](/billing/payouts#refunds-and-chargebacks). |
+| Your proceeds | You receive patient payments through your payment processor. | Junction transfers your share to your [payout account](/billing/payout-accounts) for [daily payouts](/billing/payouts#payout-schedule) to your bank. |
+
 ## Supported modalities
 
 <CardGroup cols={3}>
