@@ -29,7 +29,7 @@ Examples in this guide use **Acme Fit** (`acme_fit`) as a fictional provider for
 
 <Step title="Configure your redirect URI in Junction">
 
-In your Junction dashboard (or via the Management API), set the redirect URL override for the provider to your domain's callback URL. You can find this under [custom credentials](/wearables/connecting-providers/bring-your-own-oauth/overview#through-the-dashboard).
+On the **Provider Credentials** page of your Junction dashboard (or via the Management API), set the redirect URL override of your provider app to your domain's callback URL. See [setting up your OAuth credentials](/wearables/connecting-providers/bring-your-own-oauth/overview#setting-up-your-oauth-credentials). The override belongs to the app, so it applies to every team that uses the app.
 
 ```
 https://yourdomain.com/oauth_callback/{provider}
@@ -114,7 +114,7 @@ Ensure your callback endpoint forwards to the correct environment. Do not forwar
 
 ## How it works
 
-The OAuth provider validates the `redirect_uri` in two places: when the authorization request is initiated, and when Junction exchanges the authorization code for an access token. Junction uses the redirect URI stored in your team credentials (set in Step 1) for the code exchange — so both values must match exactly.
+The OAuth provider validates the `redirect_uri` in two places: when the authorization request is initiated, and when Junction exchanges the authorization code for an access token. Junction uses the redirect URI stored on your provider app (set in Step 1) for the code exchange — so both values must match exactly.
 
 By registering your own domain as the redirect URI:
 

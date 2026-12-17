@@ -10,14 +10,17 @@ import BYOO from '/snippets/byoo.mdx';
 ## Connecting Strava to Junction
 
 Strava is a [BYOO](/wearables/connecting-providers/bring-your-own-oauth/overview) only provider in Junction.
-Your team must configure custom Strava OAuth credentials before users can create new Strava connections or reconnect existing Strava connections.
+Each team must use one of your organization's Strava [provider apps](/wearables/connecting-providers/bring-your-own-oauth/overview#how-provider-apps-work) before its users can create new Strava connections or reconnect existing Strava connections. One Strava app can serve any number of your teams.
 
 To connect Strava:
 
 1. Create a Strava API application in your Strava developer account.
-2. Use the [Prepare Team Custom Credentials](/api-reference/org-management/team-custom-credentials/prepare-team-custom-credentials) endpoint to get the OAuth setup values for your Junction team.
-3. Set the Strava client ID and client secret with [Set Team Custom Credentials](/api-reference/org-management/team-custom-credentials/upsert-team-custom-credentials), or configure them from **Config > Custom Credentials** in the Junction Dashboard.
-4. Connect users through Junction Link after the credentials are active.
+2. Create a Strava credential on the **Provider Credentials** page of the Junction Dashboard, or with [Create Provider Credential](/api-reference/org-management/provider-credentials/create-provider-credential), and copy its setup steps.
+3. Enter the Strava client ID and client secret on the same page, or with [Update Provider Credential](/api-reference/org-management/provider-credentials/update-provider-credential).
+4. Choose the app for your teams, on the **Provider Credentials** page or with [Set Provider Credential Team Bindings](/api-reference/org-management/provider-credentials/set-provider-credential-team-bindings).
+5. Connect users through Junction Link after the credentials are active.
+
+Removing a team's Strava app leaves the team with no Strava app; new Strava connections in that team fail until it uses an app again.
 
 <Warning>
 Junction's default Strava OAuth application is unavailable for new Strava connections and reconnects. Existing non-BYOO Strava connections may continue syncing while their existing tokens and the default app remain valid.
