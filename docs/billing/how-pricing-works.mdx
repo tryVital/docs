@@ -17,6 +17,12 @@ In a standard [two-way checkout](/billing/overview#how-one-payment-covers-two-pa
 
 **All quoted prices are pre-tax.** Junction calculates sales tax at checkout based on the patient's residential address.
 
+## What you see
+
+The [Quote API](/api-reference/billing/quotes/create-quote) shows you the same high-level breakdown of pre-tax charges the patient sees. In the current beta, the `order` line combines the order fee and any applicable physician fee. Junction's internal costs and payment allocations stay private.
+
+If you create the quote with an [addendum](/billing/addendums), **the quoted price already includes the overheads specified in your addendum**. In the example below, the \$153.19 pre-tax quote includes your \$10.00 data processing fee. You don't need to add it again at checkout.
+
 ## Example walk-in panel
 
 A patient orders a walk-in testosterone replacement therapy (TRT) panel. The order uses [Junction's physician network](/lab/overview/physicians). Your organization includes a fixed \$10.00 data processing fee through an approved [addendum](/billing/addendums). The patient pays **\$155.19** in one transaction.
@@ -61,8 +67,6 @@ The patient pays the \$153.19 pre-tax subtotal plus \$2.00 in sales tax.
 <Note>
   **The example above is illustrative.** Junction keeps the underlying costs and payment allocations private. Use the [Quote API](/api-reference/billing/quotes/create-quote) to price each order.
 </Note>
-
-The quote gives you the **total pre-tax sales price**. For a two-way checkout, that price consists of the order fee and any applicable physician fee.
 
 Junction spreads several costs across orders when setting the order fee. These include payment processing and operations, data processing on the Junction platform, and the cost of complex orders. For example, a panel with reflex codes may require additional tests depending on the initial results.
 
