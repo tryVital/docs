@@ -1,0 +1,86 @@
+---
+title: "Holding appointments"
+description: "Let patients reserve a collection time while they complete checkout."
+---
+
+import FeatureBeta from '/snippets/feature-beta.mdx';
+
+<FeatureBeta />
+
+<Info>At-home phlebotomy support is coming soon.</Info>
+
+An appointment hold lets a patient choose a collection time before paying. Junction requests the slot when you create the checkout session and attaches it to the order after payment authorization. For walk-in testing, patients can also check out without an appointment.
+
+Labcorp and MOMS locations don't support appointment holds during checkout. For these networks, create the session without `appointment`.
+
+## Request a hold
+
+<Steps>
+  <Step title="Find a time">
+    For a walk-in visit, find a [participating PSC](/lab/overview/locations) and request [appointment availability](/api-reference/lab-testing/psc-scheduling/appointment-psc-availability). Save the selected slot's `booking_key`.
+
+    In production, show times in the collection location's time zone. [Quest Sandbox appointments](/lab/overview/sandbox#quest-psc-appointments) use `America/New_York` for every location.
+  </Step>
+  <Step title="Check the slot against the quote">
+    The appointment must start after the checkout payment deadline. If the quote lists a collection network, the slot must belong to that network. [Refine a dynamic quote](/api-reference/billing/quotes/refine-quote) if the patient switches networks and show them the updated price.
+  </Step>
+  <Step title="Include the slot at checkout">
+    The `appointment` field in the [create session request](/api-reference/billing/checkout-sessions/create-checkout-session) contains the key for the selected time and any appointment notes. In the [Bash walkthrough](/billing/working-with-dynamic-quotes), set `booking_key` and insert this snippet at the optional settings comment, just before the script sends `session_body`. The SDK tabs preview this field. If your SDK lacks `appointment`, use cURL.
+
+    <CodeGroup>
+
+    ```bash cURL
+    session_body=$(jq --arg key "$booking_key" '.appointment = {
+      booking_key: $key,
+      appointment_notes: ""
+    }' <<< "$session_body")
+    ```
+
+    ```python Python
+    from junction import CheckoutSessionAppointment
+
+    appointment = CheckoutSessionAppointment(
+        booking_key=booking_key,
+        appointment_notes="",
+    )
+    ```
+
+    ```typescript TypeScript
+    const appointment = {
+      bookingKey,
+      appointmentNotes: "",
+    };
+    ```
+
+    ```go Go
+    appointment := &junction.CheckoutSessionAppointment{
+        BookingKey: bookingKey,
+        AppointmentNotes: "",
+    }
+    ```
+
+    ```java Java
+    var appointment = CheckoutSessionAppointment.builder()
+        .bookingKey(bookingKey)
+        .appointmentNotes("")
+        .build();
+    ```
+
+    </CodeGroup>
+  </Step>
+</Steps>
+
+## Track the hold
+
+[Retrieve the session](/api-reference/billing/checkout-sessions/get-checkout-session) or listen for [`checkout.session.updated`](/event-catalog/checkout.session.updated). Use `appointment_hold_status` and `appointment_id` together to tell the patient what happened.
+
+| Hold status | Appointment ID | What it means |
+| --- | --- | --- |
+| `pending` | Empty | Junction is requesting the slot. Wait for confirmation. |
+| `held` | Empty | The slot is reserved during checkout. |
+| `held` | Present | The appointment is attached to the order. Save the ID to manage the visit. |
+| `failed` | Empty | The slot was unavailable or the hold was released. Check the session status before offering a new time. |
+
+If checkout expires or is cancelled, Junction releases the hold. For a new attempt, refresh availability before asking the patient to choose again.
+
+Once the appointment is attached, use the [appointment management endpoints](/lab/walk-in/psc-appointment-scheduling#appointment-endpoints) to retrieve, reschedule, or cancel a PSC visit.

@@ -1,0 +1,190 @@
+---
+title: "Working with dynamic quotes"
+description: "Price a patient's selection of markers, collect payment in hosted checkout, and verify the resulting walk-in order."
+---
+
+import FeatureBeta from '/snippets/feature-beta.mdx';
+import BillingSandbox from '/snippets/billing-sandbox.mdx';
+import BillingCheckout from '/snippets/billing-checkout.mdx';
+import BillingVerifyOrder from '/snippets/billing-verify-order.mdx';
+import BillingTestReceipt from '/snippets/billing-test-receipt.mdx';
+
+<FeatureBeta />
+
+Use a [dynamic quote](/billing/managing-quotes#create-a-dynamic-quote) when patients choose which tests to order. In this walkthrough, a California patient selects markers for a Quest walk-in visit. You'll create a quote for that selection, open hosted checkout, and retrieve the order after payment authorization.
+
+If Junction has already provided a quote ID for a contracted panel, follow [Working with static quotes](/billing/working-with-static-quotes).
+
+## Place a Sandbox order
+
+<Steps titleSize="h3">
+  <Step title="Set up Sandbox">
+    <BillingSandbox />
+  </Step>
+  <Step title="Choose markers from one lab">
+    The example calls [Get Available Biomarkers](/api-reference/lab-testing/biomarkers) to list Quest markers available for [à la carte ordering](/lab/workflow/ordering#choose-markers-à-la-carte).
+
+    The Bash example prompts you for the selected IDs as a JSON array of numbers. The SDK examples select the first orderable marker on the page. In your app, use the numeric Junction `id` of each marker the patient selects.
+
+    <CodeGroup>
+
+    ```bash cURL
+    api '/v3/lab_tests/markers?lab_slug=quest&a_la_carte_enabled=true' \
+      | jq '.markers[] | select(.is_orderable == true) | {id, name}'
+    read -r -p 'Selected marker IDs as a JSON array: ' marker_ids
+    ```
+
+    ```python Python
+    page = client.lab_tests.get_markers(lab_slug="quest", a_la_carte_enabled=True)
+    available = [m for m in page.markers if m.is_orderable]
+    for marker in available:
+        print(marker.id, marker.name)
+    if not available:
+        raise ValueError("No orderable markers on this page")
+    marker_ids = [available[0].id]
+    ```
+
+    ```typescript TypeScript
+    const page = await client.labTests.getMarkers({
+      labSlug: "quest", aLaCarteEnabled: true,
+    });
+    const available = page.markers.filter(m => m.isOrderable);
+    for (const marker of available) console.log(marker.id, marker.name);
+    if (!available.length) throw new Error("No orderable markers on this page");
+    const markerIds = [available[0].id];
+    ```
+
+    ```go Go
+    page, err := api.LabTests.GetMarkers(ctx, &junction.GetMarkersLabTestsRequest{
+        LabSlug: junction.String("quest"), ALaCarteEnabled: junction.Bool(true),
+    })
+    if err != nil { panic(err) }
+    var available []int
+    for _, m := range page.Markers {
+        if m.IsOrderable != nil && *m.IsOrderable {
+            fmt.Println(m.Id, m.Name)
+            available = append(available, m.Id)
+        }
+    }
+    if len(available) == 0 { panic("No orderable markers on this page") }
+    markerIDs := available[:1]
+    ```
+
+    ```java Java
+    var page = client.labTests().getMarkers(GetMarkersLabTestsRequest.builder()
+        .labSlug("quest").aLaCarteEnabled(true).build());
+    var available = page.getMarkers().stream()
+        .filter(m -> m.getIsOrderable().orElse(false))
+        .toList();
+    available.forEach(m -> System.out.println(m.getId() + " " + m.getName()));
+    if (available.isEmpty()) throw new IllegalStateException("No orderable markers on this page");
+    var markerIds = List.of(available.get(0).getId());
+    ```
+
+    </CodeGroup>
+  </Step>
+  <Step title="Create and review the quote">
+    <Tip>
+      Here, the patient builds a custom panel, so the example requests a quote after marker selection. For catalog panels with dynamic pricing, [refresh cached quotes daily](/billing/caching-quotes) so prices are ready when patients browse. **You can reuse a valid quote across multiple checkout sessions and patients.**
+    </Tip>
+
+    The [Create Quote](/api-reference/billing/quotes/create-quote) request prices the selected markers using Junction lab pricing and the Quest collection network. To include an approved [addendum](/billing/addendums), add `checkout_addendum_id` to the top level of the request.
+
+    <CodeGroup>
+
+    ```bash cURL
+    quote_body=$(jq -n --argjson ids "$marker_ids" '{
+      order_set: {add_on: {marker_ids: $ids}},
+      modality: "walk_in_test",
+      us_state: "CA",
+      priority: false,
+      walk_in_collection_networks: ["quest"]
+    }')
+    quote=$(api /checkout/v1/quote --data "$quote_body")
+    jq '{id, expires_at, order_set, subtotal_cents: ([.line_items[].amount_minor] | add)}' <<< "$quote"
+    ```
+
+    ```python Python
+    from junction import AddOnOrder, LabTestCollectionMethod, OrderSetRequest, WalkInCollectionNetworkSlug
+
+    quote = client.checkout.create_quote(
+        order_set=OrderSetRequest(add_on=AddOnOrder(marker_ids=marker_ids)),
+        modality=LabTestCollectionMethod.WALK_IN_TEST,
+        us_state="CA",
+        priority=False,
+        walk_in_collection_networks=[WalkInCollectionNetworkSlug.QUEST],
+    )
+    subtotal_cents = sum(item.amount_minor for item in quote.line_items)
+    print(quote.id, quote.expires_at, quote.order_set, subtotal_cents)
+    ```
+
+    ```typescript TypeScript
+    const quote = await client.checkout.createQuote({
+      orderSet: { addOn: { markerIds } },
+      modality: "walk_in_test",
+      usState: "CA",
+      priority: false,
+      walkInCollectionNetworks: ["quest"],
+    });
+    const subtotalCents = quote.lineItems.reduce((sum, item) => sum + item.amountMinor, 0);
+    console.log(quote.id, quote.expiresAt, quote.orderSet, subtotalCents);
+    ```
+
+    ```go Go
+    quote, err := api.Checkout.CreateQuote(ctx, &junction.CreateCheckoutQuoteBody{
+        OrderSet: &junction.OrderSetRequest{
+            AddOn: &junction.AddOnOrder{MarkerIds: markerIDs},
+        },
+        Modality: junction.LabTestCollectionMethodWalkInTest,
+        UsState: "CA", Priority: false,
+        WalkInCollectionNetworks: []junction.WalkInCollectionNetworkSlug{
+            junction.WalkInCollectionNetworkSlugQuest,
+        },
+    })
+    if err != nil { panic(err) }
+    subtotalCents := 0
+    for _, item := range quote.LineItems { subtotalCents += item.AmountMinor }
+    fmt.Println(quote.Id, quote.ExpiresAt, quote.OrderSet, subtotalCents)
+    ```
+
+    ```java Java
+    var quote = client.checkout().createQuote(CreateCheckoutQuoteBody.builder()
+        .orderSet(OrderSetRequest.builder()
+            .addOn(AddOnOrder.builder().markerIds(markerIds).build()).build())
+        .modality(LabTestCollectionMethod.WALK_IN_TEST)
+        .priority(false)
+        .usState("CA")
+        .walkInCollectionNetworks(List.of(WalkInCollectionNetworkSlug.QUEST))
+        .build());
+    int subtotalCents = quote.getLineItems().stream()
+        .mapToInt(CheckoutQuoteLineItem::getAmountMinor).sum();
+    System.out.println(quote.getId() + " " + quote.getExpiresAt());
+    System.out.println(quote.getOrderSet() + " " + subtotalCents);
+    ```
+
+    </CodeGroup>
+
+    Show the [pre-tax subtotal](/billing/how-pricing-works) to the patient. Junction calculates applicable sales tax at checkout using the patient's residential address.
+
+    | What changed? | What to do before checkout |
+    | --- | --- |
+    | Change priority or select a different network | [Refine the quote](/api-reference/billing/quotes/refine-quote). Replace `quote` with the response, show the new price, and use the new ID. |
+    | Change tests, markers, or state, or remove a network | [Create a new quote](/billing/managing-quotes#handle-changes-before-checkout) for the updated selection. |
+  </Step>
+  <Step title="Start hosted checkout">
+    Create a separate session for each patient, even when they use the same quote ID.
+
+    <BillingCheckout />
+  </Step>
+  <Step title="Verify the order">
+    <BillingVerifyOrder />
+  </Step>
+</Steps>
+
+## Voila!
+
+You've completed the full flow with a dynamic quote, from pricing the patient's selected markers to verifying the order after payment authorization.
+
+You can reuse a valid dynamic quote across patients with matching selections. Each checkout gets its own session.
+
+<BillingTestReceipt />

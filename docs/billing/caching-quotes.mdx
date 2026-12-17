@@ -1,0 +1,74 @@
+---
+title: "Caching quotes"
+description: "Keep pre-tax panel prices ready for patients browsing your product catalog."
+---
+
+import FeatureBeta from '/snippets/feature-beta.mdx';
+
+<FeatureBeta />
+
+For catalog panels with a known panel ID, we recommend refreshing **dynamic quotes** daily. Store the quotes on your backend so patients can see prices as soon as the catalog loads.
+
+In an [à la carte order](/lab/workflow/ordering#choose-markers-à-la-carte), the patient builds a custom panel by choosing individual markers. Create the quote when the patient finishes selecting markers, once you know the exact combination to price.
+
+<Note>
+  Exclude contracted panels with [static quotes](/billing/managing-quotes#reuse-a-static-quote) from the refresh job. Keep using the ID Junction provided while it remains valid. Your customer success manager can arrange a replacement.
+</Note>
+
+**You can reuse a valid quote across multiple patients and checkout sessions.** For example, if two California patients choose the same standard Quest walk-in panel with the same fees, use one quote ID to create a separate session for each patient.
+
+## Refresh known panels daily
+
+Suppose you offer 12 panels in three states, each with one collection network, standard priority, and the same addendum. Your daily job creates 36 quotes, one per panel per state. When a California patient opens your catalog, you can display all 12 California prices from your cache.
+
+Run the job once before publishing your catalog and then once a day.
+
+1. For each active panel ID, build a request with that ID in `order_set.lab_test_ids` for every state and configuration you offer.
+2. Call [Create Quote](/api-reference/billing/quotes/create-quote) for each request, even if yesterday's quote is still valid.
+3. After each successful response, replace the cached `id`, `line_items`, and `expires_at` together. This keeps the displayed price paired with the quote ID you'll use at checkout.
+
+### Match each price to its configuration
+
+Keep a separate cache for each team and environment. Within it, use the full [Create Quote request](/billing/managing-quotes#create-a-dynamic-quote) as the cache key. A single product can have several prices.
+
+| Catalog choice | Fields to match |
+| --- | --- |
+| Panel and lab account | The full `order_set`, including the tests, markers, and any lab account you specify |
+| Patient's state of residence | `us_state` |
+| Collection method and network | `modality` and `walk_in_collection_networks`, including whether a network was selected |
+| Standard or priority service | `priority` |
+| Your service fees | `checkout_addendum_id`, if any |
+
+### Handle refresh failures and catalog changes
+
+Dynamic quotes expire after seven days. A daily refresh gives you time to retry failed requests before yesterday's quotes expire. Always check `expires_at` before using a cached quote.
+
+| When | What to do |
+| --- | --- |
+| A refresh fails | Retry the failed request in the background. Keep serving the previous quote while it remains valid and matches the configuration. |
+| A quote is missing, has expired, or Junction reports it as stale | Mark that price as unavailable and queue a background refresh. Restore the price when the new quote is ready. |
+| You add a panel or change its tests or fees | Run the job for the affected configurations before publishing the change. |
+
+## Show prices while patients browse
+
+Use the patient's state of residence to look up each panel. If you don't know their state yet, ask for it before showing a state-specific price.
+
+For each valid match, sum `amount_minor` across `line_items` to get the [panel's pre-tax subtotal](/billing/how-pricing-works#how-junction-builds-a-quote) in US cents. This includes any physician fee. Label the price as pre-tax. Junction calculates sales tax at checkout using each patient's residential address.
+
+<Tip>
+  If Junction receives the lab fee, you can also cache a [quote without a collection network](/billing/managing-quotes#choose-a-walk-in-collection-network) for patients who haven't chosen a location. Junction uses the highest available draw fee. Once the patient picks a network, show the cached price for that network. If the lab or your organization receives the lab fee, each quote requires a network.
+</Tip>
+
+## Quote à la carte orders just in time
+
+Leave custom marker combinations out of the daily job. When patients [choose markers à la carte](/lab/workflow/ordering#choose-markers-à-la-carte), pass their selected IDs in `order_set.add_on.marker_ids` to [create a dynamic quote](/billing/working-with-dynamic-quotes). Show the quoted subtotal for the complete panel. If the patient adds or removes a marker, request a new quote for the updated selection.
+
+## Use the displayed price at checkout
+
+Check that the quote the patient saw still matches their selections and has time left for payment. If you need to replace it and the price changes, show the new subtotal for the patient to accept before continuing.
+
+Pass the accepted quote's `id` as `quote_id` when you [create a checkout session](/billing/checkout#create-a-session). Keep each patient's session and payment link separate from the shared catalog.
+
+<Note>
+  A session expires after 24 hours or when its quote expires, whichever comes first. If a cached quote has only 30 minutes left, the patient has at most 30 minutes to pay. To offer a full 24 hours, refresh quotes before they enter their final day.
+</Note>

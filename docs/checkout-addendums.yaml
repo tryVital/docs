@@ -1,0 +1,243 @@
+# The backend excludes these six routes from the generated swagger.json.
+# Remove this supplement once checkout_addendum.py publishes them there.
+openapi: 3.1.0
+info:
+  title: Junction Billing Addendums
+  version: "1"
+servers:
+  - url: https://api.us.junction.com
+  - url: https://api.sandbox.us.junction.com
+security:
+  - apiKeyAuth: []
+paths:
+  /checkout/v1/addendum:
+    post:
+      summary: Create Addendum
+      operationId: create_addendum
+      tags: [checkout]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateCheckoutAddendumBody'
+      responses:
+        '200':
+          description: Draft addendum
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CheckoutAddendum'
+        '422':
+          description: Invalid addendum fields or fee calculation.
+    get:
+      summary: List Addendums
+      operationId: list_addendums
+      tags: [checkout]
+      responses:
+        '200':
+          description: Addendums, newest first
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/CheckoutAddendum'
+  /checkout/v1/addendum/{addendum_id}:
+    get:
+      summary: Get Addendum
+      operationId: get_addendum
+      tags: [checkout]
+      parameters:
+        - $ref: '#/components/parameters/AddendumId'
+      responses:
+        '200':
+          description: Requested addendum
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CheckoutAddendum'
+        '404':
+          description: No addendum with this ID belongs to your organization.
+        '422':
+          description: Invalid addendum ID.
+    patch:
+      summary: Update Addendum
+      operationId: update_addendum
+      tags: [checkout]
+      parameters:
+        - $ref: '#/components/parameters/AddendumId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateCheckoutAddendumBody'
+      responses:
+        '200':
+          description: Updated draft
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CheckoutAddendum'
+        '404':
+          description: No addendum with this ID belongs to your organization.
+        '422':
+          description: Invalid request fields or the addendum is no longer a draft.
+    delete:
+      summary: Archive Addendum
+      operationId: archive_addendum
+      tags: [checkout]
+      parameters:
+        - $ref: '#/components/parameters/AddendumId'
+      responses:
+        '200':
+          description: Archived addendum
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CheckoutAddendum'
+        '404':
+          description: No addendum with this ID belongs to your organization.
+        '422':
+          description: Invalid ID or the addendum is not approved.
+  /checkout/v1/addendum/{addendum_id}/submit:
+    post:
+      summary: Submit Addendum
+      operationId: submit_addendum
+      tags: [checkout]
+      parameters:
+        - $ref: '#/components/parameters/AddendumId'
+      responses:
+        '200':
+          description: Addendum pending approval
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CheckoutAddendum'
+        '404':
+          description: No addendum with this ID belongs to your organization.
+        '422':
+          description: Invalid ID or the addendum is no longer a draft.
+components:
+  securitySchemes:
+    apiKeyAuth:
+      type: apiKey
+      in: header
+      name: x-vital-api-key
+      description: Junction team API key
+  parameters:
+    AddendumId:
+      name: addendum_id
+      in: path
+      required: true
+      description: The ID returned when you created the addendum.
+      schema: { type: string, format: uuid }
+  schemas:
+    CreateCheckoutAddendumBody:
+      type: object
+      additionalProperties: false
+      required: [description, currency, line_items]
+      properties:
+        description: { type: string, example: "Reporting and data processing" }
+        currency: { type: string, enum: [USD] }
+        line_items:
+          $ref: '#/components/schemas/AddendumItems'
+    UpdateCheckoutAddendumBody:
+      type: object
+      additionalProperties: false
+      properties:
+        description: { type: string, example: "Updated reporting fees" }
+        currency: { type: string, enum: [USD] }
+        line_items:
+          $ref: '#/components/schemas/AddendumItems'
+    AddendumItems:
+      type: array
+      minItems: 1
+      items:
+        $ref: '#/components/schemas/CheckoutAddendumLineItem'
+      example:
+        - public_line_item_code: order
+          code: results_report
+          description: Results report
+          calculation_type: fixed
+          amount_minor: 600
+          tax_category: processing
+        - public_line_item_code: order
+          code: data_processing
+          description: Data processing
+          calculation_type: percentage
+          percentage_bps: 500
+          percentage_basis: base_quote_subtotal
+          tax_category: processing
+    CheckoutAddendumLineItem:
+      type: object
+      additionalProperties: false
+      required: [public_line_item_code, code, description, calculation_type, tax_category]
+      properties:
+        public_line_item_code:
+          type: string
+          enum: [order, physician]
+          description: The fee the patient sees. The physician line is in preview.
+        code:
+          type: string
+          description: Your identifier for this service.
+          example: results_report
+        description:
+          type: string
+          example: Results report
+        calculation_type:
+          type: string
+          enum: [fixed, percentage]
+          description: Fixed fees require amount_minor. Percentage fees require percentage_bps and percentage_basis.
+        amount_minor:
+          type: [integer, "null"]
+          minimum: 0
+          description: Fixed fees only. Amount in US cents.
+          example: 600
+        percentage_bps:
+          type: [integer, "null"]
+          minimum: 0
+          description: Percentage fees only. 500 basis points equals 5%.
+        percentage_basis:
+          type: [string, "null"]
+          enum: [base_quote_subtotal, null]
+          description: Percentage fees only. Includes lab, collection, and order administration charges.
+        tax_category:
+          type: string
+          enum: [lab, phlebotomy, processing, payment, physician]
+          description: Tax classification for this item. The physician category is in preview.
+          example: processing
+      oneOf:
+        - title: Fixed fee
+          required: [amount_minor]
+          properties:
+            calculation_type: { const: fixed }
+            amount_minor: { type: integer }
+            percentage_bps: { type: "null" }
+            percentage_basis: { type: "null" }
+        - title: Percentage fee
+          required: [percentage_bps, percentage_basis]
+          properties:
+            calculation_type: { const: percentage }
+            amount_minor: { type: "null" }
+            percentage_bps: { type: integer }
+            percentage_basis: { const: base_quote_subtotal }
+    CheckoutAddendum:
+      type: object
+      required: [id, description, currency, line_items, status, created_at, updated_at, approved_at]
+      properties:
+        id:
+          type: string
+          format: uuid
+          description: Use this value as checkout_addendum_id after approval.
+        description: { type: string, example: "Reporting and data processing" }
+        currency: { type: string, enum: [USD] }
+        line_items:
+          $ref: '#/components/schemas/AddendumItems'
+        status:
+          type: string
+          enum: [draft, pending_approval, approved, archived]
+        created_at: { type: string, format: date-time }
+        updated_at: { type: string, format: date-time }
+        approved_at: { type: [string, "null"], format: date-time }

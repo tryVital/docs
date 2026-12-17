@@ -1,0 +1,30 @@
+---
+title: "Sales tax"
+description: "Junction calculates sales tax at checkout using the patient's residential address."
+---
+
+import FeatureBeta from '/snippets/feature-beta.mdx';
+
+<FeatureBeta />
+
+Junction is the [merchant of record](/billing/legal-relationships) for orders paid through Junction Billing. Junction collects applicable sales tax from the patient, reports it on sales tax returns, and remits it to the relevant tax authorities.
+
+## Tax classification for addendums
+
+If you include an addendum, **you must assign the appropriate [tax classification](/billing/addendums#tax-classifications) to each line item**.
+
+Junction must approve your addendum before you can use it to generate quotes. Get in touch with your customer success manager for any enquiries.
+
+## From quote to checkout
+
+**All quoted prices are pre-tax.** When patients browse your catalog, show the quoted amount as the pre-tax subtotal.
+
+When you [create a checkout session](/api-reference/billing/checkout-sessions/create-checkout-session), send the patient's residential address in `patient_address`. The state must match the quote's `us_state`. If it differs, [select or create a matching quote](/billing/managing-quotes) before starting checkout.
+
+You can [reuse a valid quote](/billing/caching-quotes) across patients with matching selections in the same state. Junction calculates tax separately for each checkout, so patients with the same quote can have different totals.
+
+## What the patient pays
+
+In the [walk-in panel example](/billing/how-pricing-works#example-walk-in-panel), the pre-tax subtotal is \$153.19. Junction calculates \$2.00 in sales tax at checkout, bringing the total to **\$155.19**. These amounts are illustrative.
+
+After Junction captures payment, the patient's [receipt](/billing/receipts) shows the sales tax and total paid.
