@@ -35,6 +35,10 @@ read -r -p 'Selected marker IDs as a JSON array: ' marker_ids
 
 ## 3. Create and review the quote
 
+<Tip>
+  **You can reuse a dynamic quote across multiple checkout sessions and patients.** If you maintain a product catalog, [cache quotes in advance](/billing/caching-quotes) and skip this API call when you have a valid quote for the same selection and state.
+</Tip>
+
 Call [Create Quote](/api-reference/billing/quotes/create-quote). This example uses Junction lab pricing and a patient who has selected the Quest collection network. To include an approved [addendum](/billing/addendums), add `checkout_addendum_id` to the top level of the request.
 
 ```bash
@@ -58,7 +62,7 @@ Show the [pre-tax subtotal](/billing/how-pricing-works) to the patient. Junction
 
 ## 4. Start hosted checkout
 
-**You can reuse a dynamic quote across checkout sessions and patients.** If another patient has the same order details and state, use the same valid quote ID and create a new session with that patient's information.
+Create a separate session for each patient, even when they use the same quote ID.
 
 <BillingCheckout />
 

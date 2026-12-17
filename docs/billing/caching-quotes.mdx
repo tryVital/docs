@@ -1,0 +1,60 @@
+---
+title: "Caching quotes"
+description: "Keep pre-tax panel prices ready for patients browsing your product catalog."
+---
+
+import FeatureBeta from '/snippets/feature-beta.mdx';
+
+<FeatureBeta />
+
+If patients browse a catalog of panels before checkout, you can [create dynamic quotes](/api-reference/billing/quotes/create-quote) in advance and store them on your backend. Your app can then display prices as soon as the catalog loads, without calling the Quote API for every panel on every page view.
+
+**You can reuse a valid quote across multiple patients and checkout sessions.** For example, if two California patients choose the same standard Quest walk-in panel with the same fees, use one quote ID to create a separate session for each patient.
+
+## Price your catalog in advance
+
+Suppose you offer 12 panels in three states, each with one collection network, standard priority, and the same addendum. Create 36 quotes in advance, one per panel per state. When a California patient opens your catalog, you can display all 12 California prices from your cache.
+
+For larger catalogs, start with the most popular combinations. Request a quote for a less common combination or a custom panel the first time a patient selects it, then save it for future visits.
+
+Keep a separate cache for each team and environment. Within it, use the full [Create Quote request](/billing/managing-quotes#create-a-dynamic-quote) as the cache key. A single product can have several prices.
+
+| Catalog choice | Fields to match |
+| --- | --- |
+| Panel and lab account | The full `order_set`, including the tests, markers, and any lab account you specify |
+| Patient's state of residence | `us_state` |
+| Collection method and network | `modality` and `walk_in_collection_networks`, including whether a network was selected |
+| Standard or priority service | `priority` |
+| Your service fees | `checkout_addendum_id`, if any |
+
+Store the quote's `id`, `line_items`, and `expires_at` together with the request. This keeps the price you display paired with the quote ID you'll use at checkout.
+
+## Show prices while patients browse
+
+Use the patient's state of residence to look up each panel. If you don't know their state yet, ask for it before showing a state-specific price.
+
+For each valid match, sum `amount_minor` across `line_items` to get the [panel's pre-tax subtotal](/billing/how-pricing-works#how-junction-builds-a-quote) in US cents. This includes any physician fee. Label the price as pre-tax. Junction calculates sales tax at checkout using each patient's residential address.
+
+<Tip>
+  If patients choose a location after browsing, you can [omit the collection network](/billing/managing-quotes#choose-a-walk-in-collection-network) when the lab account allows it. Junction uses the highest available draw fee. Once the patient picks a network, look up its cached quote or [refine the original quote](/api-reference/billing/quotes/refine-quote). Save the new quote under the selected network and show the updated subtotal.
+</Tip>
+
+## Keep prices current
+
+Dynamic quotes expire after seven days. Use each quote's `expires_at` to schedule a background refresh for popular panels. Reusing a quote doesn't extend its lifetime.
+
+| When | What to do |
+| --- | --- |
+| A quote is close to expiry | Call [Create Quote](/api-reference/billing/quotes/create-quote) again with the saved request. Replace the ID, line items, and expiration together. |
+| You change a panel or its fees | Price the new configuration before publishing it. [Check which changes allow refinement](/billing/managing-quotes#handle-changes-before-checkout). |
+| A matching quote is missing, has expired, or Junction reports it as stale | Request a fresh quote before displaying the price or starting checkout. If the request fails, mark the price as unavailable until you can refresh it. |
+
+## Use the displayed price at checkout
+
+Check that the quote the patient saw still matches their selections and has time left for payment. If you need to replace it and the price changes, show the new subtotal for the patient to accept before continuing.
+
+Pass the accepted quote's `id` as `quote_id` when you [create a checkout session](/billing/checkout#create-a-session). Keep each patient's session and payment link separate from the shared catalog.
+
+<Note>
+  A session expires after 24 hours or when its quote expires, whichever comes first. If a cached quote has only 30 minutes left, the patient has at most 30 minutes to pay. To offer a full 24 hours, refresh quotes before they enter their final day.
+</Note>
