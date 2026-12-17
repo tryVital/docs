@@ -1,0 +1,22 @@
+Use the same US Sandbox team for the entire walkthrough. Before you begin, enable Junction Billing with your customer success manager and [activate a payout account](/billing/payout-accounts) for the team. Checkout requires an active account even if you don't add your own fees.
+
+Run the examples in order in one Bash terminal with `curl`, `jq`, and `uuidgen`. Set these environment variables first.
+
+| Variable | What to use |
+| --- | --- |
+| `JUNCTION_API_KEY` | Your team's [US Sandbox API key](/api-details/junction-api#authentication). Keep it on your backend. |
+| `JUNCTION_USER_ID` | The `user_id` of a Sandbox patient. If needed, [create a user](/api-reference/user/create-user) with a unique, non-identifying `client_user_id`. |
+
+Define a helper for authenticated requests. If a request fails, resolve the error before continuing.
+
+```bash
+set -o pipefail
+api() {
+  local path="$1"
+  shift
+  curl --silent --show-error --fail-with-body \
+    "https://api.sandbox.us.junction.com$path" \
+    -H "X-Vital-API-Key: ${JUNCTION_API_KEY:?Set JUNCTION_API_KEY}" \
+    -H "Content-Type: application/json" "$@"
+}
+```

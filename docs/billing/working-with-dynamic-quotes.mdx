@@ -1,0 +1,65 @@
+---
+title: "Working with dynamic quotes"
+description: "Price a patient's selection of markers, collect payment in hosted checkout, and verify the resulting walk-in order."
+---
+
+import FeatureBeta from '/snippets/feature-beta.mdx';
+import BillingSandbox from '/snippets/billing-sandbox.mdx';
+import BillingCheckout from '/snippets/billing-checkout.mdx';
+import BillingVerifyOrder from '/snippets/billing-verify-order.mdx';
+
+<FeatureBeta />
+
+Use a dynamic quote when patients choose which tests to order. In this walkthrough, a California patient selects markers for a Quest walk-in visit. You'll create a quote for that selection, open hosted checkout, and retrieve the order after payment authorization.
+
+If Junction has already provided a quote ID for a contracted panel, follow [Working with static quotes](/billing/working-with-static-quotes).
+
+## 1. Set up Sandbox
+
+<BillingSandbox />
+
+## 2. Choose markers from one lab
+
+Call [Get Available Biomarkers](/api-reference/lab-testing/biomarkers) to list Quest markers available for individual ordering. Use the numeric Junction `id` from each selected marker.
+
+```bash
+api '/v3/lab_tests/markers?lab_slug=quest&a_la_carte_enabled=true' \
+  | jq '.markers[] | select(.is_orderable == true) | {id, name}'
+```
+
+Enter one or more IDs from the results as a JSON array of numbers. In your app, build this array from the patient's selections.
+
+```bash
+read -r -p 'Selected marker IDs as a JSON array: ' marker_ids
+```
+
+## 3. Create and review the quote
+
+Call [Create Quote](/api-reference/billing/quotes/create-quote). This example uses Junction lab pricing and a patient who has selected the Quest collection network. To include an approved [addendum](/billing/addendums), add `checkout_addendum_id` to the top level of the request.
+
+```bash
+quote_body=$(jq -n --argjson ids "$marker_ids" '{
+  order_set: {add_on: {marker_ids: $ids}},
+  modality: "walk_in_test",
+  us_state: "CA",
+  priority: false,
+  walk_in_collection_networks: ["quest"]
+}')
+quote=$(api /checkout/v1/quote --data "$quote_body")
+jq '{id, expires_at, order_set, subtotal_cents: ([.line_items[].amount_minor] | add)}' <<< "$quote"
+```
+
+Show the [pre-tax subtotal](/billing/how-pricing-works) to the patient. Junction calculates applicable sales tax at checkout using the patient's residential address.
+
+| What changed? | What to do before checkout |
+| --- | --- |
+| Priority or collection network | [Refine the quote](/api-reference/billing/quotes/refine-quote). Replace `quote` with the response, show the new price, and use the new ID. |
+| Tests, markers, or state | [Create a new quote](/billing/managing-quotes#handle-changes-before-checkout) for the updated selection. |
+
+## 4. Start hosted checkout
+
+<BillingCheckout />
+
+## 5. Verify the order
+
+<BillingVerifyOrder />

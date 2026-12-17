@@ -1,0 +1,26 @@
+After checkout, call [Get Checkout Session](/api-reference/billing/checkout-sessions/get-checkout-session) from your backend. Use the saved session ID even if the patient closes the browser.
+
+```bash
+result=$(api "/checkout/v1/session/${session_id:?Check the session response}")
+jq '{status, order_id, appointment_id}' <<< "$result"
+```
+
+| Result | Next step |
+| --- | --- |
+| `unpaid` | Resume checkout before `pay_before`. Request the session with `?include_payment=true` to retrieve its payment URL. |
+| `authorized` with no `order_id` yet | Wait for `checkout.session.updated` and retrieve the session again. Junction is placing the order. |
+| `authorized` with an `order_id` | Retrieve the order below. Junction has already created it. |
+| `expired` or `cancelled` | Check the quote is still valid and start a new checkout attempt with a new idempotency key. |
+
+Call [Get Order](/api-reference/lab-testing/get-order) to verify the order belongs to the expected patient.
+
+```bash
+order_id=$(jq -er 'select(.status == "authorized") | .order_id // empty' <<< "$result")
+api "/v3/order/${order_id:?Wait for order placement}" \
+  | jq -e --arg user "$JUNCTION_USER_ID" --arg order "$order_id" '
+      select(.user_id == $user and .id == $order) | {id, status: .last_event.status}'
+```
+
+The walkthrough is complete when the command returns the matching order ID and its status. In production, subscribe to [webhooks](/webhooks/introduction) to track updates without relying on the patient returning to your app.
+
+Authorization reserves funds. To test what happens after order placement, [advance the Sandbox order](/api-reference/lab-testing/simulate-order) through its [lifecycle](/lab/overview/sandbox#lifecycle). After payment capture, use the **checkout session ID** to [request a receipt download URL](/api-reference/billing/checkout-sessions/create-checkout-session-receipt-url).

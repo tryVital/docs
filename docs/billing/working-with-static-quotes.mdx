@@ -1,0 +1,60 @@
+---
+title: "Working with static quotes"
+description: "Match a contracted panel to a preconfigured quote, collect payment, and verify an order for each patient."
+---
+
+import FeatureBeta from '/snippets/feature-beta.mdx';
+import BillingSandbox from '/snippets/billing-sandbox.mdx';
+import BillingCheckout from '/snippets/billing-checkout.mdx';
+import BillingVerifyOrder from '/snippets/billing-verify-order.mdx';
+
+<FeatureBeta />
+
+Use a static quote when Junction has preconfigured a price for a panel under your agreement. You can reuse the quote ID for multiple patients. Each patient gets a separate checkout session and order.
+
+This walkthrough uses a California walk-in panel. If your patients select their own markers, follow [Working with dynamic quotes](/billing/working-with-dynamic-quotes).
+
+## 1. Set up Sandbox
+
+<BillingSandbox />
+
+Ask your customer success manager for the **Sandbox quote ID** for the panel and state you want to test. Store the ID alongside the panel in your catalog, scoped to the team, environment, and state.
+
+## 2. Retrieve the preconfigured quote
+
+When the patient selects the panel, look up its quote ID in your catalog. Call [Get Quote](/api-reference/billing/quotes/get-quote) to retrieve the agreed price and order details.
+
+```bash
+read -r -p 'Sandbox static quote ID: ' static_quote_id
+quote=$(api "/checkout/v1/quote/$static_quote_id")
+jq '{
+  id, expires_at, order_set, modality, us_state, priority,
+  walk_in_collection_networks,
+  subtotal_cents: ([.line_items[].amount_minor] | add)
+}' <<< "$quote"
+```
+
+## 3. Match the quote to the patient
+
+Check these fields before showing the [pre-tax subtotal](/billing/how-pricing-works). Junction calculates any sales tax at checkout using the patient's residential address.
+
+| Field | What to check |
+| --- | --- |
+| `order_set` and `priority` | The tests and priority match the offer the patient selected. |
+| `modality` and `us_state` | The example uses `walk_in_test` and `CA`. If your quote covers another state, use a matching Sandbox patient and address. |
+| `walk_in_collection_networks` | If the quote specifies a network, the patient's selected location belongs to it. |
+| `expires_at` | The quote is still valid. If it has expired, request a replacement from your customer success manager. |
+
+Static quotes [cannot be refined](/billing/managing-quotes#reuse-a-static-quote). If the selection doesn't match, use another configured quote or request a replacement before continuing.
+
+## 4. Start hosted checkout
+
+<BillingCheckout />
+
+## 5. Verify the order
+
+<BillingVerifyOrder />
+
+## 6. Reuse the quote for another patient
+
+Repeat the checks for the next patient. Use the same static quote ID while it remains valid, but supply the new patient's `user_id`, details, and address. Generate a new idempotency key and save the new session and order IDs against that patient. Each checkout URL belongs to one session.
