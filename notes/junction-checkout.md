@@ -57,7 +57,7 @@ Show the panel total without individual marker prices. **All quoted prices are p
 
 In the illustrative breakdown, show a $146.19 order fee, a separate $7.00 physician fee, and $2.00 tax, totaling $155.19. Internally, distinguish lab service, phlebotomy draw, processing costs, and the customer's $10.00 [addendum](../docs/checkout/addendums.mdx). Show the order fee and physician fee on separate lines in the [receipt example](../docs/checkout/receipts.mdx). In this example, the order fee includes the $10.00 data processing fee. The two fees together make up the $153.19 pre-tax subtotal. Avoid suggesting that integrators can derive a fee from the illustration.
 
-When explaining addendums, distinguish the two public lines. Physician services roll into the physician fee. All other addendum items roll into the order fee. Show the [order fee alone](billing/addendum-order-fee.svg) first, then [add a physician consultation](billing/addendum-line-items.svg). Keep the order fee the same in both diagrams and distinguish the customer’s share from the patient’s pre-tax subtotal.
+When explaining addendums, distinguish the two public lines. Physician services roll into the physician fee. All other addendum items roll into the order fee. Both examples include a $94 order fee and Junction's $7 physician fee. With [non-physician items](billing/addendum-order-fee.svg), the patient sees a $101 pre-tax subtotal and your share is $10. Adding [your $10 consultation](billing/addendum-line-items.svg) brings the physician fee to $17, the subtotal to $111, and your share to $20.
 
 ### Follow the patient through payment
 
