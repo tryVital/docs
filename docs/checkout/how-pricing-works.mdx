@@ -51,7 +51,7 @@ A patient orders a walk-in testosterone replacement therapy (TRT) panel. The ord
 
 The [receipt](/checkout/receipts) shows the \$146.19 order fee and \$7.00 physician fee on separate lines. Together they make up the **\$153.19 pre-tax subtotal**.
 
-![Illustrative patient charges of \$146.19 for the order, \$7.00 for the physician, and \$2.00 in tax, alongside a private example of how Junction allocates the payment.](/img/checkout/receipt-breakdown.svg)
+![Of the \$146.19 order fee, Junction receives \$131.29, Stripe receives \$4.90, and your organization receives \$10.00. The \$7.00 physician fee and \$2.00 sales tax bring the patient total to \$155.19.](/img/checkout/receipt-breakdown.svg)
 
 ### Order fee · \$146.19
 
@@ -66,11 +66,13 @@ This table illustrates how Junction might allocate the order fee internally. The
 | Payout processing | [Instant payout](/checkout/payouts#payout-tiers) at 1.50% of your \$10.00 service fee | \$0.15 | Stripe |
 | Data processing | Fixed fee in your addendum | \$10.00 | Your organization |
 
-In this example, **\$136.19 goes to Junction** to cover the lab, draw, and Stripe fees. Your [payout account](/checkout/payouts) receives the full **\$10.00** data processing fee.
+Junction receives **\$131.29** for lab testing and the blood draw. Stripe receives **\$4.90** for card processing and the payout.
+
+Junction adds the \$0.15 payout fee **on top of your \$10.00 share** when it calculates the order fee. Your [payout account](/checkout/payouts#payout-tiers) receives the full **\$10.00**.
 
 ### Physician fee · \$7.00
 
-In this example, Junction receives a fixed \$7.00 per order for its physician network. This line brings Junction's share to \$143.19 and the patient's pre-tax subtotal to \$153.19.
+In this example, Junction receives a fixed \$7.00 per order for its physician network. This line brings Junction's share to \$138.29 and the patient's pre-tax subtotal to \$153.19.
 
 ### Sales tax · \$2.00
 
