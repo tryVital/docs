@@ -1,0 +1,13 @@
+---
+title: "List Payout Accounts"
+description: "Find payout accounts by organization, environment, region, and team assignment."
+openapi: "GET /v1/org/{org_id}/order_receivable_channel_account/{env}/{region}"
+---
+
+import PayoutManagementAPI from '/snippets/payout-management-api.mdx';
+
+<PayoutManagementAPI />
+
+Use `orgwide=true` to find the default account. Filtering by `team_id` returns only direct assignments. A team without a direct assignment uses the [orgwide account](/checkout/payout-accounts#route-payouts-by-team).
+
+Pass the returned `next_cursor` with the same filters to retrieve another page. A `null` cursor marks the last page.

@@ -1,0 +1,19 @@
+---
+title: "Create Stripe Account Session"
+description: "Start a Stripe Connect session for onboarding or managing a payout account."
+openapi: "POST /v1/org/{org_id}/order_receivable_channel_account/{env}/{region}/{account_id}/create_stripe_account_session"
+---
+
+import PayoutManagementAPI from '/snippets/payout-management-api.mdx';
+
+<PayoutManagementAPI />
+
+Call this endpoint from your backend. Follow the [platform integration guide](/api-reference/checkout/management-api/platform-integration#embed-onboarding-and-account-management) to use the response with Stripe Connect.js in your app.
+
+While the account is in `onboarding`, request only `account_onboarding`. After the admin completes the form, [refresh the payout account](/api-reference/checkout/management-api/payout-accounts/refresh-payout-account).
+
+For an active account, request the components your admin needs, such as `account_management` for bank details or `payouts` for payout history.
+
+<Note>
+  The `client_secret` is short-lived. Pass it only to the authorized admin's Stripe Connect component. Keep it out of logs and persistent storage.
+</Note>

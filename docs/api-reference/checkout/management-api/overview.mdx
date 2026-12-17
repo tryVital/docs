@@ -1,0 +1,32 @@
+---
+title: "Overview"
+description: "Learn when to use the Junction Dashboard and when to use the Management API for payout accounts and statements."
+icon: link
+---
+
+import OrgManagementAPI from '/snippets/org-management-api.mdx';
+
+<Tip>
+  **We recommend the Junction Dashboard for most customers.**
+
+  In the [Junction Dashboard](https://app.junction.com/), open **Payout Accounts** to complete Stripe onboarding, update bank details, and assign accounts to teams. See [Set up payout accounts](/checkout/payout-accounts) for step-by-step instructions.
+</Tip>
+
+## When to use the Management API
+
+The Management API is an advanced option for embedding payout account management in your platform or automating statement downloads.
+
+<CardGroup cols={2}>
+  <Card title="Embed payout account management" icon="code" href="/api-reference/checkout/management-api/platform-integration">
+    Let customers complete Stripe onboarding and manage payout accounts in your app with Stripe Connect.js.
+  </Card>
+  <Card title="Retrieve payout statements" icon="file-csv" href="/api-reference/checkout/management-api/payout-statements/list-payout-statements">
+    Download daily CSV statements programmatically to reconcile transfers and bank deposits. You can keep managing accounts in the Dashboard.
+  </Card>
+</CardGroup>
+
+## API access
+
+<OrgManagementAPI />
+
+Use a Management Key with the `org_admin` role. For US accounts, use `sandbox/us` or `production/us` in the request path. Customer organizations need Junction Checkout enabled and an Enterprise Lab Testing plan for production.

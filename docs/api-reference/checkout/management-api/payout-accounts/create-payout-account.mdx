@@ -1,0 +1,13 @@
+---
+title: "Create Payout Account"
+description: "Create a Stripe payout account for your organization or selected teams."
+openapi: "POST /v1/org/{org_id}/order_receivable_channel_account/{env}/{region}"
+---
+
+import PayoutManagementAPI from '/snippets/payout-management-api.mdx';
+
+<PayoutManagementAPI />
+
+Set `orgwide` to `true` for your organization's default account, or provide one or more `team_ids` for a team-specific account. See [Route payouts by team](/checkout/payout-accounts#route-payouts-by-team).
+
+New accounts start in `onboarding` on the `standard` tier. Save the returned `id` as `account_id` and [create a Stripe account session](/api-reference/checkout/management-api/payout-accounts/create-stripe-account-session) to collect business and bank details.

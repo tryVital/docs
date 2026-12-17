@@ -1,0 +1,15 @@
+---
+title: "Create Payout Statement URL"
+description: "Generate a temporary link to download a daily payout statement as a CSV."
+openapi: "POST /v1/org/{org_id}/order_receivable_channel_account/{env}/{region}/{account_id}/statement/{statement_id}/create_statement_url"
+---
+
+import PayoutManagementAPI from '/snippets/payout-management-api.mdx';
+
+<PayoutManagementAPI />
+
+Use the `id` from [List Payout Statements](/api-reference/checkout/management-api/payout-statements/list-payout-statements) as `statement_id`. Download the CSV from `file_url` before `expires_at`. If the link expires, request a new one.
+
+<Warning>
+  The [statement](/checkout/payout-statements#reconcile-the-csv) can include patient information. Only share the signed URL and CSV with authorized staff.
+</Warning>

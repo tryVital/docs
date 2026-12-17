@@ -1,0 +1,13 @@
+---
+title: "Archive Payout Account"
+description: "Permanently retire a payout account from new checkout sessions."
+openapi: "DELETE /v1/org/{org_id}/order_receivable_channel_account/{env}/{region}/{account_id}"
+---
+
+import PayoutManagementAPI from '/snippets/payout-management-api.mdx';
+
+<PayoutManagementAPI />
+
+Archiving is permanent. Before you archive an account, [check the assignments](/api-reference/checkout/management-api/payout-accounts/list-payout-accounts) for the affected teams. If a team has no other assignment, it needs an active orgwide account to continue checkout.
+
+Archived accounts remain available through [Get Payout Account](/api-reference/checkout/management-api/payout-accounts/get-payout-account).
