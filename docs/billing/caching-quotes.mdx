@@ -9,7 +9,7 @@ import FeatureBeta from '/snippets/feature-beta.mdx';
 
 For catalog panels with a known panel ID, we recommend refreshing **dynamic quotes** daily. Store the quotes on your backend so patients can see prices as soon as the catalog loads.
 
-In an **à la carte order**, the patient builds a custom panel by choosing individual markers. Create the quote when the patient finishes selecting markers, once you know the exact combination to price.
+In an [à la carte order](/lab/workflow/ordering#choose-markers-à-la-carte), the patient builds a custom panel by choosing individual markers. Create the quote when the patient finishes selecting markers, once you know the exact combination to price.
 
 <Note>
   Exclude contracted panels with [static quotes](/billing/managing-quotes#reuse-a-static-quote) from the refresh job. Keep using the ID Junction provided while it remains valid. Your customer success manager can arrange a replacement.
@@ -61,7 +61,7 @@ For each valid match, sum `amount_minor` across `line_items` to get the [panel's
 
 ## Quote à la carte orders just in time
 
-Leave custom marker combinations out of the daily job. Pass the patient's selected IDs in `order_set.add_on.marker_ids` when you [create a dynamic quote](/billing/working-with-dynamic-quotes). Show the quoted subtotal for the complete panel. If the patient adds or removes a marker, request a new quote for the updated selection.
+Leave custom marker combinations out of the daily job. When patients [choose markers à la carte](/lab/workflow/ordering#choose-markers-à-la-carte), pass their selected IDs in `order_set.add_on.marker_ids` to [create a dynamic quote](/billing/working-with-dynamic-quotes). Show the quoted subtotal for the complete panel. If the patient adds or removes a marker, request a new quote for the updated selection.
 
 ## Use the displayed price at checkout
 
