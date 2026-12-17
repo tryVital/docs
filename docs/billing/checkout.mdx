@@ -7,16 +7,13 @@ import FeatureBeta from '/snippets/feature-beta.mdx';
 
 <FeatureBeta />
 
-Choose where the patient enters their payment details.
-
 | Payment flow | Where the patient pays |
 | --- | --- |
 | [Hosted checkout](#hosted-checkout) | On a Junction payment page that your web or mobile app opens in a browser. |
-| [Stripe PaymentIntent](#collect-payment-in-your-app) | In a Stripe payment form inside your app. |
 
 ## Create a session
 
-Your team needs an [active payout account](/billing/payout-accounts), even if you don't charge your own fees. Both payment flows use the same fields when you [create a checkout session](/api-reference/billing/checkout-sessions/create-checkout-session) from your backend.
+Your team needs an [active payout account](/billing/payout-accounts) to [create a checkout session](/api-reference/billing/checkout-sessions/create-checkout-session), even if you don't charge your own fees.
 
 | Request field | What to send |
 | --- | --- |
@@ -24,7 +21,7 @@ Your team needs an [active payout account](/billing/payout-accounts), even if yo
 | `user_id` | The patient's Junction user ID. |
 | `patient_details` | The patient's personal and contact information. |
 | `patient_address` | The patient's residential address for [sales tax](/billing/sales-tax). If the state differs from the quote's `us_state`, [select or create a matching quote](/billing/managing-quotes). |
-| `payment` | Set `channel` to `stripe`. Set `flow` to `hosted_checkout` for [Junction's payment page](#hosted-checkout) or `stripe_payment_intent` to [collect payment in your app](#collect-payment-in-your-app). |
+| `payment` | Set `channel` to `stripe` and `flow` to `hosted_checkout`. |
 | `appointment` (optional) | The selected slot and notes if you want to [hold an appointment](/billing/holding-appointments). |
 
 Send a unique `X-Idempotency-Key` header for each checkout attempt. Reuse it when retrying after a timeout. Without it, each request starts a new session.
@@ -33,7 +30,7 @@ Send a unique `X-Idempotency-Key` header for each checkout attempt. Reuse it whe
 | --- | --- |
 | `checkout_session_id` | Save this ID on your backend to check payment and order status. |
 | `pay_before` | Show the patient this deadline. The session expires at quote expiry or 24 hours after creation, whichever comes first. |
-| `payment` | Use the hosted checkout URL or Stripe payment details while the session is unpaid. |
+| `payment` | Open `payment.checkout_url` in the patient's browser while the session is unpaid. |
 
 Before the patient authorizes payment, show the order fee and any applicable physician fee on separate lines. The [quoted pre-tax subtotal](/billing/how-pricing-works#example-walk-in-panel) already includes both fees.
 
@@ -146,28 +143,11 @@ sequenceDiagram
 
 If you set `payment.patient_experience` to `full`, omit `payment.success_url`.
 
-Junction handles payment confirmation during hosted checkout. On return, have your backend [retrieve the session](/api-reference/billing/checkout-sessions/get-checkout-session) using the ID saved for that patient. Check the session status and order ID before showing confirmation.
-
-## Collect payment in your app
-
-Use a Stripe PaymentIntent to display the payment form in your app.
-
-| Request field | Value |
-| --- | --- |
-| `payment.channel` | `stripe` |
-| `payment.flow` | `stripe_payment_intent` |
-| `payment.success_url` and `payment.cancel_url` | Omit both. Only hosted checkout accepts return URLs. |
-
-| Response field | How to use it in your app |
-| --- | --- |
-| `payment.publishable_key` | Initialize the Stripe SDK. |
-| `payment.client_secret` | Connect the payment form to this session's PaymentIntent. |
-
-After the patient completes payment, [confirm the session](/api-reference/billing/checkout-sessions/confirm-checkout-session) from your backend to verify payment with Stripe and retrieve the latest order progress.
-
 ## Check order placement
 
-For either flow, [retrieve the session](/api-reference/billing/checkout-sessions/get-checkout-session) or [configure webhooks](/webhooks/introduction) to receive [`checkout.session.updated`](/event-catalog/checkout.session.updated). Only authenticated session endpoints return payment details, and only while the session is unpaid. Webhooks omit them.
+Junction handles payment confirmation during hosted checkout. To check whether Junction placed the order, [retrieve the session](/api-reference/billing/checkout-sessions/get-checkout-session) using the ID you saved for the patient or [configure webhooks](/webhooks/introduction) to receive [`checkout.session.updated`](/event-catalog/checkout.session.updated).
+
+Only authenticated session endpoints return the checkout URL, and only while the session is unpaid. Webhooks omit it.
 
 | Session status | What to do |
 | --- | --- |

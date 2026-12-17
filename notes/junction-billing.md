@@ -61,7 +61,7 @@ When explaining addendums, distinguish the two public lines. Physician services 
 
 ### Follow the patient through payment
 
-Walk-in testing is supported. At-home phlebotomy and test kits are coming soon. A participating PSC can [hold a slot](../docs/billing/holding-appointments.mdx) before payment. Distinguish lab pricing eligibility from support for checkout holds. Cover [hosted checkout and in-app payment](../docs/billing/checkout.mdx). Leave the internal Dashboard ordering prototype out of customer instructions.
+Walk-in testing is supported. At-home phlebotomy and test kits are coming soon. A participating PSC can [hold a slot](../docs/billing/holding-appointments.mdx) before payment. Distinguish lab pricing eligibility from support for checkout holds. Keep the payment flow table so future flows can be added as rows. For now, show only how web and mobile apps open [hosted checkout](../docs/billing/checkout.mdx#hosted-checkout) in a browser. Junction handles payment confirmation. Leave the internal Dashboard ordering prototype out of customer instructions.
 
 Authorization lets Junction place the order. Verify the session's `order_id` before confirming it to the patient. Capture makes the receipt available through the API. Automatic email depends on the team's patient communication setting.
 
