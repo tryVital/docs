@@ -24,6 +24,65 @@ Typically when you don't use custom credentials your OAuth screen will look like
 
 With custom credentials you can use your own team name and set up your own logo for the provider.
 
+## How provider apps work
+
+A **provider app** (or provider credential) is one OAuth application you registered with a provider: its client ID,
+client secret and any provider-specific settings. Junction stores each app once for your organization, in one
+environment and region.
+
+- Each of your Junction Teams uses, for each provider, either one of your organization's apps or the
+  Junction default app. Teams that use no app of yours use the Junction default app. Some providers have no
+  Junction default app; see [Supported Providers](/wearables/providers/introduction#oauth-providers).
+- Any number of teams can use the same app. An organization can have several apps for one provider, for example
+  one app per brand or market.
+- A client ID belongs to one app per environment and region. To use an app in another team, choose it for that
+  team instead of entering its client ID again.
+- Each app has its own webhook URL and redirect URL, which you configure once in the provider's developer portal.
+
+Teams that use the same app share:
+
+- **End-user connections.** A user who connects the same provider account in two teams on one app has one
+  authorization with the provider, used by both teams. Disconnecting the user in one team does not revoke the
+  authorization while another team still uses it.
+- **Webhooks.** The provider sends one stream of webhooks per app, and Junction delivers each event to every team
+  connected to that user.
+- **Rate limits.** Providers rate-limit per app, so the teams on one app share its quota.
+- **Duplicate connection checks.** With the `reject_duplicate_connection` team setting on, a connection is rejected
+  if the provider account is already connected to a different user in any team on the same app.
+
+## What you can do
+
+| Action | Who | Dashboard | Org Management API |
+| ------ | --- | --------- | ------------------ |
+| Create and set up an app | Org admins | **Provider Credentials** page | [Create Provider Credential](/api-reference/org-management/provider-credentials/create-provider-credential), then [Update Provider Credential](/api-reference/org-management/provider-credentials/update-provider-credential) |
+| Choose the app a team uses | Org admins for any team, team admins for their own teams | Team **Custom Credentials** page, or **Provider Credentials** page | [Set Provider Credential Team Bindings](/api-reference/org-management/provider-credentials/set-provider-credential-team-bindings) |
+| Edit or rotate an app | Org admins | **Provider Credentials** page | [Update Provider Credential](/api-reference/org-management/provider-credentials/update-provider-credential) |
+| Delete an app | Org admins | **Provider Credentials** page | [Delete Provider Credential](/api-reference/org-management/provider-credentials/delete-provider-credential) |
+
+Team admins can also set up and edit an app for their own team through the
+[Team Custom Credentials endpoints](#team-custom-credentials-endpoints), as long as no other team uses it.
+
+Changes to an app apply to every team that uses it:
+
+- **Editing or rotating** the client ID or secret takes effect for every team and every existing connection at once.
+- **Deleting** an app removes every connection made with it, in every team. Teams that used it move to the
+  Junction default app.
+
+### Switching a team's app
+
+When a team moves to another app, or to or from the Junction default app, new connections use the new app
+immediately. You choose what happens to the team's existing connections for that provider:
+
+| Choice | Effect |
+| ------ | ------ |
+| Keep existing connections | Existing connections keep working on their current app. Each one moves to the new app when its user reconnects. |
+| Remove existing connections | Existing connections on any other app are removed, including connections kept by an earlier switch. Users must reconnect with the new app. |
+
+Only the switched team is affected; other teams on the old app keep their connections.
+
+For providers without a Junction default app, removing a team's app leaves the team with no app. New connections
+for that provider fail until the team uses an app again.
+
 ## OAuth Providers supporting BYOO
 
 <Warning>
@@ -38,6 +97,7 @@ See [Supported Providers](/wearables/providers/introduction#oauth-providers) for
 
 <Note>
 This section documents the _starting_ rate limit of a brand new OAuth application, should you choose to BYOO.
+The limit applies to the app, so all teams that use the same app share it.
 </Note>
 
 | Provider                                             | Starting Rate Limit                                                                 |
@@ -60,25 +120,53 @@ This section documents the _starting_ rate limit of a brand new OAuth applicatio
 If a provider requires redirect URIs to belong to a domain you own, see [Hosting OAuth Callbacks on Your Own Domain](/wearables/connecting-providers/bring-your-own-oauth/callback-endpoints).
 </Note>
 
+### Through the Dashboard
+
+Org admins set up apps on the **Provider Credentials** page of your organization:
+
+1. Create a developer account with the cloud-based OAuth provider.
+2. On the **Provider Credentials** page, choose the environment and region, then click **Create credential**. Choose the provider and give the app a name your admins will recognize.
+3. Copy the setup steps shown for the new credential, such as its redirect URI and webhook URL, into the app settings in the provider's developer portal.
+4. Generate the OAuth application credentials in the provider's developer portal.
+5. Enter the **OAuth Client ID**, **OAuth Client Secret** and any provider-specific settings, then activate the credential. If the provider rejects the registration, the error is shown and the credential stays a draft.
+6. Choose the teams that use the app.
+
+A draft credential can be resumed from the list at step 3. From the same page you can edit or rotate an app,
+choose its teams, move teams back to the Junction default app, and delete it. Deleting requires typing the
+credential name and names every team that uses it.
+
+To change the app a single team uses, open that team's **Custom Credentials** page under **Config** and choose
+**Switch app** for the provider. The page shows the app each provider uses, or the Junction default app.
+Team admins can choose any active app of your organization, but cannot create or edit apps there.
+
+<Note>
+Some OAuth providers are unavailable unless you can <b>Bring Your Own OAuth (BYOO)</b> — you will have to apply directly
+to the provider for an OAuth application, and provide Junction your assigned credentials once the application is accepted.
+</Note>
+
 ### Through the Org Management API
 
 <OrgManagementAPI />
 
 <Steps>
-<Step title="Set up your OAuth application">
-Use the [Prepare Team Custom Credentials](/api-reference/org-management/team-custom-credentials/prepare-team-custom-credentials)
-endpoint to obtain the instructions to set up your OAuth application.
+<Step title="Create the provider credential">
+Use the [Create Provider Credential](/api-reference/org-management/provider-credentials/create-provider-credential)
+endpoint with the provider and a name. It returns a draft credential.
 </Step>
 
-<Step title="Set your application credentials">
-Use the [Set Team Custom Credentials](/api-reference/org-management/team-custom-credentials/upsert-team-custom-credentials) endpoint
-to apply your OAuth application credentials to your Junction Team.
+<Step title="Set up your OAuth application">
+Use the [Get Provider Credential Preparation Steps](/api-reference/org-management/provider-credentials/get-provider-credential-preparation-steps)
+endpoint to obtain the redirect URI, webhook URL and other values to configure in your OAuth application.
+</Step>
 
+<Step title="Activate the credential">
+Use the [Update Provider Credential](/api-reference/org-management/provider-credentials/update-provider-credential)
+endpoint to set your client ID, client secret and any provider-specific `details`.
 
 <AccordionGroup>
 <Accordion title="Credentials that are activated immediately" icon="bolt" defaultOpen>
 
-BYOO credentials for the following providers are immediately active once set through the [Set Team Custom Credentials](/api-reference/org-management/team-custom-credentials/upsert-team-custom-credentials) endpoint:
+BYOO credentials for the following providers are immediately active once their client ID and secret are set:
 
 | Provider                                             | Slug              |
 | ---------------------------------------------------- | ----------------- |
@@ -101,21 +189,23 @@ BYOO credentials for the following providers are immediately active once set thr
 </Accordion>
 
 </AccordionGroup>
+</Step>
 
+<Step title="Choose the teams that use it">
+Use the [Set Provider Credential Team Bindings](/api-reference/org-management/provider-credentials/set-provider-credential-team-bindings)
+endpoint with the credential and the teams, and choose `keep` or `remove` for their existing connections.
 </Step>
 </Steps>
 
-### Through the Dashboard
+#### Team Custom Credentials endpoints
 
-To set up custom OAuth application credentials via the Dashboard, you need to do the following:
+The [Team Custom Credentials](/api-reference/org-management/team-custom-credentials/upsert-team-custom-credentials)
+endpoints set up an app for one team in a single call. They work on the same provider apps:
 
-1. Create a developer account with the cloud-based OAuth providers.
-2. Generate OAuth application credentials from your developer account. You can do this by going to the provider's developer account page and creating a new application.
-3. Navigate to **Custom Credentials** under **Config** on the left sidebar in the Junction Dashboard.
-4. Find the provider you want to configure and click the **Setup** button.
-5. In the input form that appears, enter your **OAuth Client ID** and **OAuth Client Secret**.
+- [Set Team Custom Credentials](/api-reference/org-management/team-custom-credentials/upsert-team-custom-credentials)
+  creates an app and chooses it for the team, or updates the app the team uses. If the client ID belongs to another
+  app of your organization, the team switches to that app instead.
+- [Delete Team Custom Credentials](/api-reference/org-management/team-custom-credentials/delete-team-custom-credentials)
+  moves the team back to the Junction default app and removes its connections. The app itself is kept.
 
-<Note>
-Some OAuth providers are unavailable unless you can <b>Bring Your Own OAuth (BYOO)</b> — you will have to apply directly
-to the provider for an OAuth application, and provide Junction your assigned credentials once the application is accepted.
-</Note>
+See each endpoint for the cases where it refuses a change to an app other teams use.
