@@ -122,22 +122,33 @@ If a provider requires redirect URIs to belong to a domain you own, see [Hosting
 
 ### Through the Dashboard
 
-Org admins set up apps on the **Provider Credentials** page of your organization:
+Org admins set up apps on the **Provider Credentials** page of your organization. Choose the environment and
+region at the top of the page. The page lists each app with its provider, name, client ID and the teams that use it.
 
 1. Create a developer account with the cloud-based OAuth provider.
-2. On the **Provider Credentials** page, choose the environment and region, then click **Create credential**. Choose the provider and give the app a name your admins will recognize.
-3. Copy the setup steps shown for the new credential, such as its redirect URI and webhook URL, into the app settings in the provider's developer portal.
+2. On the **Provider Credentials** page, click **Create credential** and choose the provider.
+3. The dialog shows the setup steps for the provider, such as the webhook URL and redirect URI. Copy them into the
+   app settings in the provider's developer portal. The webhook URL stays the same if you close the dialog and start
+   again later.
 4. Generate the OAuth application credentials in the provider's developer portal.
-5. Enter the **OAuth Client ID**, **OAuth Client Secret** and any provider-specific settings, then activate the credential. If the provider rejects the registration, the error is shown and the credential stays a draft.
-6. Choose the teams that use the app.
+5. In the same dialog, enter a credential name your admins will recognize, the **OAuth Client ID**, the
+   **OAuth Client Secret** and any provider-specific settings, and choose the teams that use the app.
+6. Click **Create credential**. Junction registers the app with the provider and switches the chosen teams to it. If
+   the provider rejects the registration, the error is shown and the dialog stays open so you can correct the values.
 
-A draft credential can be resumed from the list at step 3. From the same page you can edit or rotate an app,
-choose its teams, move teams back to the Junction default app, and delete it. Deleting requires typing the
-credential name and names every team that uses it.
+To change an app, choose **Edit** in its row menu. You can rename it, rotate its client ID or secret, and add or
+remove teams. Each team you add shows the app it uses now. When you add or remove teams, choose
+[Keep existing connections or Remove existing connections](#switching-a-teams-app). Removed teams go back to the
+Junction default app; for providers without one, new connections for those teams fail until they use an app again.
 
-To change the app a single team uses, open that team's **Custom Credentials** page under **Config** and choose
-**Switch app** for the provider. The page shows the app each provider uses, or the Junction default app.
-Team admins can choose any active app of your organization, but cannot create or edit apps there.
+To delete an app, choose **Delete** in its row menu. The confirmation names every team that uses the app, and you
+must type the credential name.
+
+To change the app a single team uses, open that team's **Custom Credentials** page under **Config**. For each provider
+the page shows **Active** with the app's name and client ID, **Default app** for the Junction default app, or
+**Inactive** for providers without a Junction default app when the team has no app. Choose **Switch app** to pick
+another active app of your organization or the default app. If your organization has no active app for the provider,
+the page says so. Team admins can switch apps for their teams, but cannot create or edit apps there.
 
 <Note>
 Some OAuth providers are unavailable unless you can <b>Bring Your Own OAuth (BYOO)</b> — you will have to apply directly
@@ -151,7 +162,7 @@ to the provider for an OAuth application, and provide Junction your assigned cre
 <Steps>
 <Step title="Create the provider credential">
 Use the [Create Provider Credential](/api-reference/org-management/provider-credentials/create-provider-credential)
-endpoint with the provider and a name. It returns a draft credential.
+endpoint with the provider and a name. It returns the credential's ID, which you use in the next steps.
 </Step>
 
 <Step title="Set up your OAuth application">
@@ -159,7 +170,7 @@ Use the [Get Provider Credential Preparation Steps](/api-reference/org-managemen
 endpoint to obtain the redirect URI, webhook URL and other values to configure in your OAuth application.
 </Step>
 
-<Step title="Activate the credential">
+<Step title="Set the client ID and secret">
 Use the [Update Provider Credential](/api-reference/org-management/provider-credentials/update-provider-credential)
 endpoint to set your client ID, client secret and any provider-specific `details`.
 
