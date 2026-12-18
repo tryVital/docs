@@ -19,12 +19,18 @@ curl --request PATCH \
   "name": "<string>",
   "integration_team_id": "<string>",
   "sandbox": {
-    "lab_tests_patient_sms_communication_enabled": true,
-    "lab_tests_patient_email_communication_enabled": true
+    "patient_communication": {
+      "order_updates": "both",
+      "reminders": "none",
+      "results": "both"
+    }
   },
   "production": {
-    "lab_tests_patient_sms_communication_enabled": true,
-    "lab_tests_patient_email_communication_enabled": true
+    "patient_communication": {
+      "order_updates": "both",
+      "reminders": "none",
+      "results": "both"
+    }
   }
 }'
 ```

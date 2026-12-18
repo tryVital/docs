@@ -3,6 +3,36 @@ title: "Deprecations"
 description: "Deprecated features in the Junction Lab Testing API, including the lab_test_id field replaced by order_set in order creation."
 ---
 
+### Team SMS, email and reminder fields in the Org Management API
+
+`lab_tests_patient_sms_communication_enabled`, `lab_tests_patient_email_communication_enabled` and `order_sms_reminders_enabled` are deprecated in favor of `patient_communication`. See [Configure patient communications](/lab/workflow/communications#legacy-fields) for how the old fields map to the new setting.
+
+<Steps>
+  <Step title="Remove the legacy fields" stepNumber="1" titleSize="p">
+    In [Create Team](/api-reference/org-management/team/create-team) and [Update Team](/api-reference/org-management/team/update-team) requests, remove the legacy fields. A request can't set them together with `patient_communication`.
+    ```json
+    {
+        "lab_tests_patient_sms_communication_enabled": true, # Remove this
+        "lab_tests_patient_email_communication_enabled": true, # Remove this
+        "order_sms_reminders_enabled": false # Remove this
+    }
+    ```
+  </Step>
+  <Step title="Use the patient_communication field" stepNumber="2" titleSize="p">
+    Set a channel for each category.
+    ```json
+    {
+        "patient_communication": {
+            "order_updates": "both",
+            "reminders": "none",
+            "results": "both"
+        }
+    }
+    ```
+  </Step>
+
+</Steps>
+
 ### `lab_test_id` in the [POST /v3/order](/api-reference/lab-testing/create-order) endpoint
 
 `lab_test_id` is deprecated in favor of the `order_set` field. See [Configuring Lab Orders](/lab/workflow/ordering) for supported test-selection options.

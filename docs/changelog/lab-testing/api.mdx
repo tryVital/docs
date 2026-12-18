@@ -4,6 +4,23 @@ sidebarTitle: "API"
 description: "Changelog of Junction Lab Testing API updates including custom requisition comments, report parsing, and order management enhancements."
 ---
 
+### Patient email templates (Dec 2026)
+
+You can now edit Junction's patient emails with the Org Management API. List a Team's editable emails with `GET /v1/org/{org_id}/team/{team_id}/{environment}/email_template`, save your wording per language, preview it, reset it, and turn single emails on or off with `PUT .../email_template/{template}/sending`.
+
+See [Edit email templates](/lab/workflow/communications#edit-email-templates).
+
+### Patient communication preferences (Dec 2026)
+
+You can now set the channel Junction uses for each category of patient message: `order_updates`, `reminders` and `results`. Each is `none`, `sms`, `email` or `both`.
+
+- Set `patient_communication` when you [create](/api-reference/org-management/team/create-team) or [update](/api-reference/org-management/team/update-team) a Team. [Get Team](/api-reference/org-management/team/get-team) returns it for each environment you request.
+- Set `patient_communication_defaults` with [Update Org](/api-reference/org-management/org/update-org). New Teams copy them when they're created.
+- Pass `patient_communication_override` on `POST /v3/order`, `POST /v3/order/testkit` or `POST /v3/order/import` to change the channels for one order. It can't be changed after creation, and [Get Order](/api-reference/lab-testing/get-order) returns it.
+- `lab_tests_patient_sms_communication_enabled`, `lab_tests_patient_email_communication_enabled` and `order_sms_reminders_enabled` are deprecated. They keep working as aliases. See [Deprecations](/changelog/lab-testing/deprecations).
+
+See [Configure patient communications](/lab/workflow/communications#configure-patient-communications).
+
 ### Test kit fulfillments (Dec 2026)
 
 <Note>
