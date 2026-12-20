@@ -4,6 +4,12 @@ sidebarTitle: "API"
 description: "Changelog of Junction Lab Testing API updates including custom requisition comments, report parsing, and order management enhancements."
 ---
 
+### Patient email templates (Dec 2026)
+
+You can now edit Junction's patient emails with the Org Management API. List a Team's editable emails with `GET /v1/org/{org_id}/team/{team_id}/{environment}/email_template`, save your wording per language, preview it, reset it, and turn single emails on or off with `PUT .../email_template/{template}/sending`.
+
+See [Edit email templates](/lab/workflow/communications#edit-email-templates).
+
 ### Patient communication preferences (Dec 2026)
 
 You can now set the channel Junction uses for each category of patient message: `order_updates`, `reminders` and `results`. Each is `none`, `sms`, `email` or `both`.
@@ -14,12 +20,6 @@ You can now set the channel Junction uses for each category of patient message: 
 - `lab_tests_patient_sms_communication_enabled`, `lab_tests_patient_email_communication_enabled` and `order_sms_reminders_enabled` are deprecated. They keep working as aliases. See [Deprecations](/changelog/lab-testing/deprecations).
 
 See [Configure patient communications](/lab/workflow/communications#configure-patient-communications).
-
-### Patient email templates (Dec 2026)
-
-You can now edit Junction's patient emails with the Org Management API. List a Team's editable emails with `GET /v1/org/{org_id}/team/{team_id}/{environment}/email_template`, save your wording per language, preview it, reset it, and turn single emails on or off with `PUT .../email_template/{template}/sending`.
-
-See [Edit email templates](/lab/workflow/communications#edit-email-templates).
 
 ### Test kit fulfillments (Dec 2026)
 
@@ -70,30 +70,6 @@ These cancellations arrive through the existing [`labtest.appointment.updated`](
 
 The response format is unchanged and returns up to 50 active codes. Codes are updated from the CDC's annual ICD-10-CM release.
 
-### Labcorp AccuDraw collection instructions (Oct 2026)
-
-When enabled for your team, Junction generates a specimen collection guide PDF using Labcorp AccuDraw for orders using `at_home_phlebotomy` or `on_site_collection` modalities. The guide helps phlebotomists or clinical staff collect and prepare specimens, with container quantities, collection sequence, special draw instructions, and transport and shipping details based on the order's test codes and selected [Lab Accounts](/lab/overview/lab-accounts) configuration.
-
-Junction attempts to generate the guide before requisition submission. A guide generation failure does not prevent the requisition from being submitted. Download the saved guide through [Get Collection Instructions PDF for Order](/api-reference/lab-testing/order-collection-instructions-pdf).
-
-See [Collection Instructions: Labcorp](/lab/workflow/collection-instructions#labcorp) for generation timing, availability, and partial-guide behavior, or [contact Junction support](/home/getting-support) to enable collection instructions and PDF access.
-
-### Set fasting requirements when creating an order (Oct 2026)
-
-You can now set `order_set.parameters.fasting` to `fasting_required` or `fasting_not_required` when creating an order, without changing your saved lab tests.
-
-If the parameter is omitted or `null`, orders using only `lab_test_ids` require fasting if any selected lab test requires it. Orders using `add_on` require fasting by default. Explicit fasting answers in `aoe_answers` continue to take precedence for the corresponding questions.
-
-See [Fasting requirement](/lab/workflow/ordering#fasting-requirement) for details and an example.
-
-### Copy production panels into sandbox and promote sandbox panels (Oct 2026)
-
-When enabled for your team, **Copy from production** on the sandbox **Your Panels** page lets you select up to 25 active production panels across pages, including shared and default panels. Each panel receives its own success or error result.
-
-**Promote to Production** supports active, customer-created sandbox panels, with production marker availability and approval rules applied. Both actions create independent panels with new IDs and destination pricing and settings. Already-linked panels cannot be copied or promoted again, and a sandbox copy of a production panel cannot be promoted back as a new production panel.
-
-The two actions are enabled separately. See [Copying and promoting panels](/lab/workflow/create-test#copying-and-promoting-panels-in-the-dashboard) for instructions and restrictions, or [contact Junction support](/home/getting-support) if an action is unavailable.
-
 ### Lab account `owner` and order `lab_account_id` (Oct 2026)
 
 Two additive fields make it easier to see which [Lab Account](/lab/overview/lab-accounts) applies:
@@ -120,6 +96,30 @@ You can now retrieve marker and panel pricing and estimate costs before creating
 - Pass `lab_account_id` to retrieve pricing for a specific lab account. By default, pricing uses Junction platform lab accounts.
 
 Prices are estimates, and final charges can vary based on service conditions and order details. Check out the [Order Pricing guide](/lab/overview/order-pricing) for more details on the pricing object schema, and how pricing works in sandbox.
+
+### Labcorp AccuDraw collection instructions (Oct 2026)
+
+When enabled for your team, Junction generates a specimen collection guide PDF using Labcorp AccuDraw for orders using `at_home_phlebotomy` or `on_site_collection` modalities. The guide helps phlebotomists or clinical staff collect and prepare specimens, with container quantities, collection sequence, special draw instructions, and transport and shipping details based on the order's test codes and selected [Lab Accounts](/lab/overview/lab-accounts) configuration.
+
+Junction attempts to generate the guide before requisition submission. A guide generation failure does not prevent the requisition from being submitted. Download the saved guide through [Get Collection Instructions PDF for Order](/api-reference/lab-testing/order-collection-instructions-pdf).
+
+See [Collection Instructions: Labcorp](/lab/workflow/collection-instructions#labcorp) for generation timing, availability, and partial-guide behavior, or [contact Junction support](/home/getting-support) to enable collection instructions and PDF access.
+
+### Set fasting requirements when creating an order (Oct 2026)
+
+You can now set `order_set.parameters.fasting` to `fasting_required` or `fasting_not_required` when creating an order, without changing your saved lab tests.
+
+If the parameter is omitted or `null`, orders using only `lab_test_ids` require fasting if any selected lab test requires it. Orders using `add_on` require fasting by default. Explicit fasting answers in `aoe_answers` continue to take precedence for the corresponding questions.
+
+See [Fasting requirement](/lab/workflow/ordering#fasting-requirement) for details and an example.
+
+### Copy production panels into sandbox and promote sandbox panels (Oct 2026)
+
+When enabled for your team, **Copy from production** on the sandbox **Your Panels** page lets you select up to 25 active production panels across pages, including shared and default panels. Each panel receives its own success or error result.
+
+**Promote to Production** supports active, customer-created sandbox panels, with production marker availability and approval rules applied. Both actions create independent panels with new IDs and destination pricing and settings. Already-linked panels cannot be copied or promoted again, and a sandbox copy of a production panel cannot be promoted back as a new production panel.
+
+The two actions are enabled separately. See [Copying and promoting panels](/lab/workflow/create-test#copying-and-promoting-panels-in-the-dashboard) for instructions and restrictions, or [contact Junction support](/home/getting-support) if an action is unavailable.
 
 ### New order status details for lab rejections (Sept 2026)
 
@@ -349,6 +349,7 @@ and a new `lab_account_id` parameter on the order creation endpoint lets you spe
   - When recreating an order with `update_reason=INCORRECT_LAB`, the backend now resolves a fresh lab account rather than carrying forward the incorrect one.
 </Accordion>
 
+
 ### Idempotency of Ordering (Sep 2025)
 
 We've added idempotency behavior on the order endpoint, to prevent duplicate orders.
@@ -483,14 +484,6 @@ It is now possible to verify lab PSC availability in regard to a zip code, radiu
   Check out the [Patient Service Center](/lab/overview/locations) documentation.
 </Accordion>
 
-### Ask on Order Entry (AOE) (Jun 2024)
-
-You can now order panels with AOE requirements via the API.
-
-<Accordion title="Details" defaultOpen icon="billboard" iconType="duotone">
-  Check out the [AOE](/lab/workflow/aoe) documentation.
-</Accordion>
-
 ### Create Lab Tests With Provider IDs (Jun 2024)
 
 It is now possible to create lab tests using the Laboratory's unique provider ID.
@@ -498,4 +491,12 @@ This allows payloads to be shared across sandbox and production.
 
 <Accordion title="Details" defaultOpen icon="billboard" iconType="duotone">
   Check out the [Create a Lab Test](/lab/workflow/create-test) documentation.
+</Accordion>
+
+### Ask on Order Entry (AOE) (Jun 2024)
+
+You can now order panels with AOE requirements via the API.
+
+<Accordion title="Details" defaultOpen icon="billboard" iconType="duotone">
+  Check out the [AOE](/lab/workflow/aoe) documentation.
 </Accordion>

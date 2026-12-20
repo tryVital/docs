@@ -89,15 +89,6 @@ As a recap, there are now two types of Management Keys:
   </Info>
 </Accordion>
 
-### Enhanced Historical Data Pull Status Tracking (May 2025)
-
-We've added a new "Retrying" state to the Historical Pull Status page and the historical introspection endpoint, helping you distinguish temporary issues from permanent failures.
-Additionally, failed historical pulls now include extra error information, making troubleshooting easier and more efficient.
-
-<Info>
-  This applies to connections established after May 9th.
-</Info>
-
 ### `X-Management-Key` header for Junction Management API (April 2025)
 
 [Junction Management API](/api-details/junction-management-api) now accepts Management Keys (previously _Org Keys_)
@@ -110,15 +101,13 @@ confusion, especially if you do plan to adopt Team Management Keys.
   [Junction Management API](/api-details/junction-management-api) is available for [the Scale plan](https://tryvital.io/pricing).
 </Info>
 
-### Azure Event Hub: Flexible routing (Aug 2024)
+### Enhanced Historical Data Pull Status Tracking (May 2025)
 
-You can now configure your [Azure Event Hub destination in ETL Pipelines](/webhooks/etl-pipelines/azure-event-hubs)
-to route Junction data events to different Event Hubs based on their event type prefix.
-
-Check out the [ETL Pipelines - Azure Event Hub](/webhooks/etl-pipelines/azure-event-hubs#multiple-event-hubs) documentation.
+We've added a new "Retrying" state to the Historical Pull Status page and the historical introspection endpoint, helping you distinguish temporary issues from permanent failures.
+Additionally, failed historical pulls now include extra error information, making troubleshooting easier and more efficient.
 
 <Info>
-  ETL Pipelines are available for [the Scale plan](https://tryvital.io/pricing).
+  This applies to connections established after May 9th.
 </Info>
 
 ### Prepare Team Custom Credentials endpoint (Aug 2024)
@@ -134,6 +123,17 @@ endpoint.
   Org Management API is available for [the Scale plan](https://tryvital.io/pricing).
 </Info>
 
+### Azure Event Hub: Flexible routing (Aug 2024)
+
+You can now configure your [Azure Event Hub destination in ETL Pipelines](/webhooks/etl-pipelines/azure-event-hubs)
+to route Junction data events to different Event Hubs based on their event type prefix.
+
+Check out the [ETL Pipelines - Azure Event Hub](/webhooks/etl-pipelines/azure-event-hubs#multiple-event-hubs) documentation.
+
+<Info>
+  ETL Pipelines are available for [the Scale plan](https://tryvital.io/pricing).
+</Info>
+
 ### Azure Event Hubs as ETL Pipeline destination (Jun 2024)
 
 You can now receive [events](/webhooks/introduction) from Junction directly with your Azure Event Hubs.
@@ -143,26 +143,6 @@ Check out the [ETL Pipelines](/webhooks/etl-pipelines/azure-event-hubs) document
 <Info>
   ETL Pipelines are available for [the Scale plan](https://tryvital.io/pricing).
 </Info>
-
-### Junction Orgs and Org Management API (Apr 2024)
-
-We have introduced Junction Org, a new level that groups all your Junction Teams. Your Junction Teams have been
-transparently grouped and migrated to the new structure.
-
-<Accordion title="Details" defaultOpen icon="building" iconType="duotone">
-  We introduced this to provide a unified billing and administrative experience for customers having these use cases:
-
-  1. multi-region presence; or
-  2. user organization with diverging team-level configurations.
-
-  We introduced the Org Management API because customers have asked for programmatic access to
-  dynamically create Junction Teams and manage different aspects of their Junction Teams.
-
-  <Info>
-    Org Management API is available for [the Scale plan](https://tryvital.io/pricing).
-  </Info>
-  Check out the [Org Management API](/api-reference/org-management) documentation.
-</Accordion>
 
 ### Manage Team Brand Information (Apr 2024)
 
@@ -182,19 +162,24 @@ You can now manage Brand Information of your Junction Teams through the Org Mana
   [Create Team](/api-reference/org-management/team/create-team) endpoint documentation.
 </Accordion>
 
-### Improved error response for User creation conflicts (Mar 2024)
+### Junction Orgs and Org Management API (Apr 2024)
 
-The [Create User](/api-reference/user/create-user) endpoint has improved handling of
-conflicts in Client User ID.
+We have introduced Junction Org, a new level that groups all your Junction Teams. Your Junction Teams have been
+transparently grouped and migrated to the new structure.
 
-<Accordion title="Details" defaultOpen icon="circle-exclamation" iconType="duotone">
-  We introduced this because the user creation endpoint being idempotent can help
-  simplify your application logic.
+<Accordion title="Details" defaultOpen icon="building" iconType="duotone">
+  We introduced this to provide a unified billing and administrative experience for customers having these use cases:
 
-  When the supplied `client_user_id` conflicts with an existing user, the 400 Bad Request response
-  now includes the Junction User ID (`user_id`) and the creation date (`created_on`) of the conflicting user.
+  1. multi-region presence; or
+  2. user organization with diverging team-level configurations.
 
-  Check out the [Create User](/api-reference/user/create-user) endpoint documentation.
+  We introduced the Org Management API because customers have asked for programmatic access to
+  dynamically create Junction Teams and manage different aspects of their Junction Teams.
+
+  <Info>
+    Org Management API is available for [the Scale plan](https://tryvital.io/pricing).
+  </Info>
+  Check out the [Org Management API](/api-reference/org-management) documentation.
 </Accordion>
 
 ### New webhook event top-level fields (Mar 2024)
@@ -230,6 +215,21 @@ All events now include Team ID, User ID and Client User ID as top-level fields.
     "team_id": "6b74423d-0504-4470-9afb-477252ccf67a"
   }
   ```
+</Accordion>
+
+### Improved error response for User creation conflicts (Mar 2024)
+
+The [Create User](/api-reference/user/create-user) endpoint has improved handling of
+conflicts in Client User ID.
+
+<Accordion title="Details" defaultOpen icon="circle-exclamation" iconType="duotone">
+  We introduced this because the user creation endpoint being idempotent can help
+  simplify your application logic.
+
+  When the supplied `client_user_id` conflicts with an existing user, the 400 Bad Request response
+  now includes the Junction User ID (`user_id`) and the creation date (`created_on`) of the conflicting user.
+
+  Check out the [Create User](/api-reference/user/create-user) endpoint documentation.
 </Accordion>
 
 ### User Undo Deletion (Feb 2024)
