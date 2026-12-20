@@ -5,7 +5,7 @@ mode: "wide"
 updatesPerPage: 20
 ---
 
-<Update label="Dec 18, 2026 · Patient communication preferences" tags={["Lab testing","API"]}>
+<Update label={"Dec 18, 2026 · Patient communication preferences"} tags={["Lab testing","API"]}>
 
 You can now set the channel Junction uses for each category of patient message: `order_updates`, `reminders` and `results`. Each is `none`, `sms`, `email` or `both`.
 
@@ -18,7 +18,7 @@ See [Configure patient communications](/lab/workflow/communications#configure-pa
 
 </Update>
 
-<Update label="Dec 18, 2026 · Patient communications setting" tags={["Core","Dashboard"]}>
+<Update label={"Dec 18, 2026 · Patient communications setting"} tags={["Core","Dashboard"]}>
 
 You can now choose how patients hear about each kind of order message, under **Team settings → General → Patient communications**. This replaces the **Patient emails**, **Patient SMS texts** and **SMS reminders** toggles.
 
@@ -34,7 +34,7 @@ See [Configure patient communications](/lab/workflow/communications#configure-pa
 
 </Update>
 
-<Update label="Dec 18, 2026 · Patient email editor" tags={["Core","Dashboard"]}>
+<Update label={"Dec 18, 2026 · Patient email editor"} tags={["Core","Dashboard"]}>
 
 You can now edit Junction's patient emails under **Team settings → Communication → Emails**. Emails are grouped by patient journey, like SMS messages. Choose **Custom** to change the wording next to a live preview, send yourself a test email, or go back to **Junction's default** at any time. If your Team offers Spanish, Junction translates your English changes. Choose **Don't send** to stop a single email.
 
@@ -42,7 +42,7 @@ See [Edit email templates](/lab/workflow/communications#edit-email-templates).
 
 </Update>
 
-<Update label="Dec 18, 2026 · Patient email templates" tags={["Lab testing","API"]}>
+<Update label={"Dec 18, 2026 · Patient email templates"} tags={["Lab testing","API"]}>
 
 You can now edit Junction's patient emails with the Org Management API. List a Team's editable emails with `GET /v1/org/{org_id}/team/{team_id}/{environment}/email_template`, save your wording per language, preview it, reset it, and turn single emails on or off with `PUT .../email_template/{template}/sending`.
 
@@ -50,7 +50,7 @@ See [Edit email templates](/lab/workflow/communications#edit-email-templates).
 
 </Update>
 
-<Update label="Dec 18, 2026 · Team SMS, email and reminder fields in the Org Management API" tags={["Lab testing","Deprecations"]}>
+<Update label={"Dec 18, 2026 · Team SMS, email and reminder fields in the Org Management API"} tags={["Lab testing","Deprecations"]}>
 
 `lab_tests_patient_sms_communication_enabled`, `lab_tests_patient_email_communication_enabled` and `order_sms_reminders_enabled` are deprecated in favor of `patient_communication`. See [Configure patient communications](/lab/workflow/communications#legacy-fields) for how the old fields map to the new setting.
 
@@ -82,7 +82,7 @@ See [Edit email templates](/lab/workflow/communications#edit-email-templates).
 
 </Update>
 
-<Update label="Dec 17, 2026 · Test kit fulfillments" tags={["Lab testing","API"]}>
+<Update label={"Dec 17, 2026 · Test kit fulfillments"} tags={["Lab testing","API"]}>
 
 <Note>
   Test kit fulfillments are in early access. Contact Junction to enable them for your team. Until they're enabled, `POST /v3/testkit_fulfillment` returns `400 Bad Request`.
@@ -98,7 +98,7 @@ See [Ordering Multiple Registrable Test Kits](/lab/testkits/fulfillments).
 
 </Update>
 
-<Update label="Dec 15, 2026 · Patient languages setting" tags={["Core","Dashboard"]}>
+<Update label={"Dec 15, 2026 · Patient languages setting"} tags={["Core","Dashboard"]}>
 
 You can now offer your patients Spanish as well as English, under **Team settings → General → Patient languages**. Patients who prefer Spanish get their order SMS, emails, login codes and the Junction User Portal in Spanish. Teams offer English only by default.
 
@@ -108,7 +108,7 @@ See [Patient languages](/lab/workflow/communications#patient-languages).
 
 </Update>
 
-<Update label="Dec 15, 2026 · Spanish for patients" tags={["Lab testing","API"]}>
+<Update label={"Dec 15, 2026 · Spanish for patients"} tags={["Lab testing","API"]}>
 
 You can now offer your patients Spanish (`es-US`) as well as English. Patients who prefer Spanish get their order SMS, emails, login codes and the Junction User Portal in Spanish. A native-speaking medical translator reviewed all of Junction's Spanish wording, including consent and HIPAA text.
 
@@ -120,7 +120,7 @@ See [Patient languages](/lab/workflow/communications#patient-languages).
 
 </Update>
 
-<Update label="Dec 14, 2026 · Per-resource background sync frequency" tags={["Wearables","API"]}>
+<Update label={"Dec 14, 2026 · Per-resource background sync frequency"} tags={["Wearables","API"]}>
 
 You can now make the Junction Health SDK sync specific resources less often in the background, for example
 once a day. Team Data Pull Preferences now also apply to Android Health Connect and Samsung Health.
@@ -142,7 +142,7 @@ and [Historical Data Pull Range](/wearables/providers/historical-data-pull-range
 
 </Update>
 
-<Update label="Dec 9, 2026 · Oura: VO2 max" tags={["Wearables","Providers"]}>
+<Update label={"Dec 9, 2026 · Oura: VO2 max"} tags={["Wearables","Providers"]}>
 
 Our Oura integration now supports VO2 max, shown as Cardio Capacity in the Oura app.
 
@@ -159,7 +159,7 @@ the [VO2 Max Created](/event-catalog/daily.data.vo2_max.created) event for more 
 
 </Update>
 
-<Update label="Dec 8, 2026 · Google Health data source restriction" tags={["Wearables","API"]}>
+<Update label={"Dec 8, 2026 · Google Health data source restriction"} tags={["Wearables","API"]}>
 
 You can now restrict the Google Health sources Junction ingests, for example to
 Google and Fitbit trackers only.
@@ -178,7 +178,7 @@ the available values and their behavior.
 
 </Update>
 
-<Update label="Nov 24, 2026 · PSC location names in appointment responses" tags={["Lab testing","API"]}>
+<Update label={"Nov 24, 2026 · PSC location names in appointment responses"} tags={["Lab testing","API"]}>
 
 PSC appointments booked or rescheduled through Junction are now linked to the selected patient service center. `location_name` is returned on later appointment reads, cancellation responses and [`labtest.appointment.updated`](/event-catalog/labtest.appointment.updated) webhooks, not only in the booking and rescheduling responses.
 
@@ -186,7 +186,7 @@ PSC appointments booked or rescheduled through Junction are now linked to the se
 
 </Update>
 
-<Update label="Nov 19, 2026 · Appointment cancellation reason" tags={["Lab testing","API"]}>
+<Update label={"Nov 19, 2026 · Appointment cancellation reason"} tags={["Lab testing","API"]}>
 
 Appointment events now include `cancellation_reason`, which says why Junction cancelled an appointment. It is only set on `cancelled` events that Junction initiated for a known reason, and is `null` otherwise. This enum is non-exhaustive.
 
@@ -196,7 +196,7 @@ These cancellations arrive through the existing [`labtest.appointment.updated`](
 
 </Update>
 
-<Update label="Nov 18, 2026 · Historical backfill progress" tags={["Wearables","API"]}>
+<Update label={"Nov 18, 2026 · Historical backfill progress"} tags={["Wearables","API"]}>
 
 New historical progress webhooks let you use completed historical data while older
 history is still loading, without waiting for the full backfill to finish.
@@ -219,7 +219,7 @@ documentation for provider and SDK limitations.
 
 </Update>
 
-<Update label="Nov 9, 2026 · Improved diagnosis code search" tags={["Lab testing","API"]}>
+<Update label={"Nov 9, 2026 · Improved diagnosis code search"} tags={["Lab testing","API"]}>
 
 [Get search diagnosis](/api-reference/lab-testing/insurance/search-diagnosis) (`GET /v3/insurance/search/diagnosis`) now finds ICD-10-CM codes using the terms clinicians actually search for, not only the official code descriptions:
 
@@ -232,7 +232,7 @@ The response format is unchanged and returns up to 50 active codes. Codes are up
 
 </Update>
 
-<Update label="Nov 6, 2026 · SMS reminders setting" tags={["Core","Dashboard"]}>
+<Update label={"Nov 6, 2026 · SMS reminders setting"} tags={["Core","Dashboard"]}>
 
 You can now turn patient SMS reminders on or off yourself, under **Team settings → General → SMS settings → SMS reminders**. Previously, Junction support had to enable them for you.
 
@@ -248,7 +248,7 @@ Teams with Patient Experience enabled have SMS reminders turned on by default. I
 
 </Update>
 
-<Update label="Oct 8, 2026 · Labcorp AccuDraw collection instructions" tags={["Lab testing","API"]}>
+<Update label={"Oct 8, 2026 · Labcorp AccuDraw collection instructions"} tags={["Lab testing","API"]}>
 
 When enabled for your team, Junction generates a specimen collection guide PDF using Labcorp AccuDraw for orders using `at_home_phlebotomy` or `on_site_collection` modalities. The guide helps phlebotomists or clinical staff collect and prepare specimens, with container quantities, collection sequence, special draw instructions, and transport and shipping details based on the order's test codes and selected [Lab Accounts](/lab/overview/lab-accounts) configuration.
 
@@ -258,7 +258,7 @@ See [Collection Instructions: Labcorp](/lab/workflow/collection-instructions#lab
 
 </Update>
 
-<Update label="Oct 8, 2026 · Set fasting requirements when creating an order" tags={["Lab testing","API"]}>
+<Update label={"Oct 8, 2026 · Set fasting requirements when creating an order"} tags={["Lab testing","API"]}>
 
 You can now set `order_set.parameters.fasting` to `fasting_required` or `fasting_not_required` when creating an order, without changing your saved lab tests.
 
@@ -268,7 +268,7 @@ See [Fasting requirement](/lab/workflow/ordering#fasting-requirement) for detail
 
 </Update>
 
-<Update label="Oct 6, 2026 · Copy production panels into sandbox and promote sandbox panels" tags={["Lab testing","API"]}>
+<Update label={"Oct 6, 2026 · Copy production panels into sandbox and promote sandbox panels"} tags={["Lab testing","API"]}>
 
 When enabled for your team, **Copy from production** on the sandbox **Your Panels** page lets you select up to 25 active production panels across pages, including shared and default panels. Each panel receives its own success or error result.
 
@@ -278,7 +278,7 @@ The two actions are enabled separately. See [Copying and promoting panels](/lab/
 
 </Update>
 
-<Update label="Oct 5, 2026 · Lab account owner and order lab_account_id" tags={["Lab testing","API"]}>
+<Update label={"Oct 5, 2026 · Lab account owner and order lab_account_id"} tags={["Lab testing","API"]}>
 
 Two additive fields make it easier to see which [Lab Account](/lab/overview/lab-accounts) applies:
 
@@ -287,7 +287,7 @@ Two additive fields make it easier to see which [Lab Account](/lab/overview/lab-
 
 </Update>
 
-<Update label="Oct 5, 2026 · Lab test version history" tags={["Lab testing","API"]}>
+<Update label={"Oct 5, 2026 · Lab test version history"} tags={["Lab testing","API"]}>
 
 Lab tests now keep an immutable version history of their marker set.
 
@@ -299,7 +299,7 @@ Existing lab tests start at version 1.
 
 </Update>
 
-<Update label="Oct 5, 2026 · Order Pricing API" tags={["Lab testing","API"]}>
+<Update label={"Oct 5, 2026 · Order Pricing API"} tags={["Lab testing","API"]}>
 
 You can now retrieve marker and panel pricing and estimate costs before creating lab orders.
 
@@ -311,7 +311,7 @@ Prices are estimates, and final charges can vary based on service conditions and
 
 </Update>
 
-<Update label="Oct 5, 2026 · Sleep summary: nullable sleep stage fields" tags={["Wearables","Providers"]}>
+<Update label={"Oct 5, 2026 · Sleep summary: nullable sleep stage fields"} tags={["Wearables","Providers"]}>
 
 The [Sleep summary](/api-reference/data/sleep/get-summary) now includes nullable stage duration fields, in seconds:
 
@@ -329,7 +329,7 @@ Some sleep sessions have a bedtime interval but no stage samples to calculate du
 
 </Update>
 
-<Update label="Sep 23, 2026 · Junction Sense: Device Reliability" tags={["Wearables","API"]}>
+<Update label={"Sep 23, 2026 · Junction Sense: Device Reliability"} tags={["Wearables","API"]}>
 
 Junction Sense now supports a Continuous Query-only `reliability` table that reports the latest 30 completed floating calendar days of data presence for each provider, source type, and resource. It includes coverage, gap, recency, reliability status, and current connection status, so you can tell whether gaps in a user's data reflect inconsistent device use or a source that has gone quiet before relying on that data downstream.
 
@@ -391,7 +391,7 @@ va.select(
 
 </Update>
 
-<Update label="Sep 7, 2026 · New order status details for lab rejections" tags={["Lab testing","API"]}>
+<Update label={"Sep 7, 2026 · New order status details for lab rejections"} tags={["Lab testing","API"]}>
 
 We added `status_detail` values that give the reason when a lab rejects a sample or an order:
 
@@ -411,7 +411,7 @@ These values are additive. Integrations that match `status_detail` exhaustively 
 
 </Update>
 
-<Update label="Sep 7, 2026 · Removed deprecated endpoints and fields" tags={["Wearables","API"]}>
+<Update label={"Sep 7, 2026 · Removed deprecated endpoints and fields"} tags={["Wearables","API"]}>
 
 On 22 September 2026, after their deprecation cycles ended on 14 September 2026, we removed:
 
@@ -424,7 +424,7 @@ See [Deprecations](/changelog/wearables/deprecations) for migration details.
 
 </Update>
 
-<Update label="Aug 18, 2026 · New Galleri cancer signal origin and subcategory values" tags={["Lab testing","API"]}>
+<Update label={"Aug 18, 2026 · New Galleri cancer signal origin and subcategory values"} tags={["Lab testing","API"]}>
 
 We added two Galleri predicted cancer signal origin values and their corresponding subcategory values:
 
@@ -439,7 +439,7 @@ See the [Galleri results guide](/lab/results/galleri-results) for the complete e
 
 </Update>
 
-<Update label="Jul 15, 2026 · Unmatched Results API" tags={["Lab testing","API"]}>
+<Update label={"Jul 15, 2026 · Unmatched Results API"} tags={["Lab testing","API"]}>
 
 We introduced the Unmatched Results API for reviewing lab results that could not be safely attached to an order automatically.
 
@@ -464,7 +464,7 @@ We introduced the Unmatched Results API for reviewing lab results that could not
 
 </Update>
 
-<Update label="Jul 9, 2026 · Strava is BYOO-only" tags={["Wearables","Providers"]}>
+<Update label={"Jul 9, 2026 · Strava is BYOO-only"} tags={["Wearables","Providers"]}>
 
 New Strava connections and reconnects now require [Bring Your Own OAuth](/wearables/connecting-providers/bring-your-own-oauth/overview) credentials.
 Junction's default Strava OAuth application is unavailable for new Strava connections.
@@ -473,7 +473,7 @@ Teams that need Strava should configure their own Strava OAuth application befor
 
 </Update>
 
-<Update label="Jul 6, 2026 · Non-grouped timeseries endpoints" tags={["Wearables","Deprecations"]}>
+<Update label={"Jul 6, 2026 · Non-grouped timeseries endpoints"} tags={["Wearables","Deprecations"]}>
 
 <Warning>The deprecation cycle ended on **14 September 2026**. The API endpoints were removed on 22 September 2026.</Warning>
 
@@ -502,7 +502,7 @@ For direct API calls, make sure your request URL paths include `/grouped`, your 
 
 </Update>
 
-<Update label="May 14, 2026 · Lab account delegation status enforced" tags={["Lab testing","API"]}>
+<Update label={"May 14, 2026 · Lab account delegation status enforced"} tags={["Lab testing","API"]}>
 
 We will soon be enforcing that at least one physician is supplied on order creation for Labcorp, Quest, and Sonora Quest labs _if your order is configured to use a delegated lab account_. Up until now, even if the order should be delegated, we would allow a fallback to using Junction physicians if a physician wasn't provided in the order. Going forward, non-delegated orders will use Junction physicians, but delegated orders must supply a physician.
 
@@ -557,7 +557,7 @@ There will be a grace period to give you time to ensure your integration is alwa
 
 </Update>
 
-<Update label="May 4, 2026 · Junction Sense: ALIGN clause" tags={["Wearables","API"]}>
+<Update label={"May 4, 2026 · Junction Sense: ALIGN clause"} tags={["Wearables","API"]}>
 
 Junction Sense queries now support a new `.align()` clause that fills empty time buckets in your aggregated output with values carried over from neighboring buckets. Use it when you want a contiguous time series from sparse input - for example a daily weight composite from a once-a-week weigh-in.
 
@@ -594,7 +594,7 @@ For the full reference including operator semantics, validation rules, and per-p
 
 </Update>
 
-<Update label="Apr 23, 2026 · PSC Appointment Scheduling API Improvements" tags={["Lab testing","API"]}>
+<Update label={"Apr 23, 2026 · PSC Appointment Scheduling API Improvements"} tags={["Lab testing","API"]}>
 
 We have introduced three opt-in features to the PSC Appointment Scheduling API to help improve the availability and reliability of the end patient experience.
 
@@ -610,7 +610,7 @@ We have introduced three opt-in features to the PSC Appointment Scheduling API t
 
 </Update>
 
-<Update label="Apr 22, 2026 · Junction Sense: list-column aggregation" tags={["Wearables","API"]}>
+<Update label={"Apr 22, 2026 · Junction Sense: list-column aggregation"} tags={["Wearables","API"]}>
 
 Junction Sense now supports aggregating the elements of list columns via a scalar-output subquery - for example, counting meaningful flow days per cycle or summing elements of a scalar-element list.
 
@@ -654,7 +654,7 @@ va.select(
 
 </Update>
 
-<Update label="Apr 22, 2026 · Junction Sense: Menstrual Cycle resource" tags={["Wearables","API"]}>
+<Update label={"Apr 22, 2026 · Junction Sense: Menstrual Cycle resource"} tags={["Wearables","API"]}>
 
 Junction Sense now supports the `menstrual_cycle` query table, covering cycle-level scalars and the nested daily logs.
 
@@ -715,7 +715,7 @@ va.select(
 
 </Update>
 
-<Update label="Apr 2, 2026 · Junction Sense awakenings macro" tags={["Wearables","API"]}>
+<Update label={"Apr 2, 2026 · Junction Sense awakenings macro"} tags={["Wearables","API"]}>
 
 Junction Sense now exposes a new Sleep Macro that counts the number of awakenings during a sleep session.
 Check out [Sleep Analysis](/sense/query-dsl/sleep-analysis) for more details.
@@ -749,7 +749,7 @@ va.select(
 
 </Update>
 
-<Update label="Apr 2, 2026 · Sleep summary extension: recovery_readiness_score" tags={["Wearables","Providers"]}>
+<Update label={"Apr 2, 2026 · Sleep summary extension: recovery_readiness_score"} tags={["Wearables","Providers"]}>
 
 The Sleep summary now includes `recovery_readiness_score`, a value between 0 and 100 representing the provider's recovery or readiness proxy.
 
@@ -762,7 +762,7 @@ The Sleep summary now includes `recovery_readiness_score`, a value between 0 and
 
 </Update>
 
-<Update label="Mar 30, 2026 · Status details for order events and top-level last_event field" tags={["Lab testing","API"]}>
+<Update label={"Mar 30, 2026 · Status details for order events and top-level last_event field"} tags={["Lab testing","API"]}>
 
 Each order event in API responses and webhook bodies now has a nullable `status_detail` field. If populated, it will contain more granular information about the status.
 
@@ -770,7 +770,7 @@ The latest event for an order is now available on the order body. It holds the s
 
 </Update>
 
-<Update label="Mar 27, 2026 · Access Notes & Appointment Notes for At-Home Phlebotomy" tags={["Lab testing","API"]}>
+<Update label={"Mar 27, 2026 · Access Notes & Appointment Notes for At-Home Phlebotomy"} tags={["Lab testing","API"]}>
 
 You can now provide instructions for phlebotomists through two new optional fields on at-home phlebotomy appointments.
 
@@ -792,7 +792,7 @@ You can now provide instructions for phlebotomists through two new optional fiel
 
 </Update>
 
-<Update label="Mar 25, 2026 · Samsung Health via Junction Health SDK" tags={["Wearables","Providers"]}>
+<Update label={"Mar 25, 2026 · Samsung Health via Junction Health SDK"} tags={["Wearables","Providers"]}>
 
 Junction Health SDK now supports Samsung Health as an SDK-based connection on Android phones.
 
@@ -812,7 +812,7 @@ This feature is available on Android SDK 5.0.0+ and React Native SDK 6.0.0+.
 
 </Update>
 
-<Update label="Mar 18, 2026 · Cross-Compendium Marker Search" tags={["Core","Dashboard"]}>
+<Update label={"Mar 18, 2026 · Cross-Compendium Marker Search"} tags={["Core","Dashboard"]}>
 
 The Dashboard now includes a cross-compendium search tool that lets you search for markers across multiple labs and convert lab tests from one provider to another.
 
@@ -833,7 +833,7 @@ The Dashboard now includes a cross-compendium search tool that lets you search f
 
 </Update>
 
-<Update label="Mar 18, 2026 · Custom Comments on Requisitions" tags={["Lab testing","API"]}>
+<Update label={"Mar 18, 2026 · Custom Comments on Requisitions"} tags={["Lab testing","API"]}>
 
 You can now add clinical comments during order creation that are forwarded to the lab requisition. Comments can also be configured as defaults on a per-lab-account basis.
 
@@ -854,7 +854,7 @@ You can now add clinical comments during order creation that are forwarded to th
 
 </Update>
 
-<Update label="Mar 18, 2026 · Junction Sense Readiness Scores" tags={["Wearables","API"]}>
+<Update label={"Mar 18, 2026 · Junction Sense Readiness Scores"} tags={["Wearables","API"]}>
 
 Junction Sense now supports Readiness Scores, a new query table that provides daily readiness insights derived from sleep.
 Use it to query sleep, recovery, stress and strain scores, their zones, and chronotype without building custom scoring logic.
@@ -901,7 +901,7 @@ va.select(
 
 </Update>
 
-<Update label="Feb 23, 2026 · Lab Report Parsing API" tags={["Lab testing","API"]}>
+<Update label={"Feb 23, 2026 · Lab Report Parsing API"} tags={["Lab testing","API"]}>
 
 Introducing the Lab Report Parsing API – extract structured biomarker data from lab report files and match results to standardized LOINC codes.
 
@@ -942,7 +942,7 @@ Introducing the Lab Report Parsing API – extract structured biomarker data fro
 
 </Update>
 
-<Update label="Feb 2, 2026 · Lab Account Selection in Order Flow" tags={["Core","Dashboard"]}>
+<Update label={"Feb 2, 2026 · Lab Account Selection in Order Flow"} tags={["Core","Dashboard"]}>
 
 The order creation flow now includes a lab account selection step. When your team has multiple lab accounts, a new screen lets you choose which account to use before selecting panels. 
 Each account card shows the lab name, provider account ID, geographic coverage, and supported billing types.
@@ -961,7 +961,7 @@ Each account card shows the lab name, provider account ID, geographic coverage, 
 
 </Update>
 
-<Update label="Feb 2, 2026 · Lab Account Selection in Ordering Flow" tags={["Lab testing","API"]}>
+<Update label={"Feb 2, 2026 · Lab Account Selection in Ordering Flow"} tags={["Lab testing","API"]}>
 
 You can now scope orders to a specific lab account during creation.
 A new team-level lab accounts endpoint lets you list available accounts,
@@ -986,13 +986,13 @@ and a new `lab_account_id` parameter on the order creation endpoint lets you spe
 
 </Update>
 
-<Update label="Nov 11, 2025 · Error for closed beta endpoint calls is now JSON" tags={["Core","API"]}>
+<Update label={"Nov 11, 2025 · Error for closed beta endpoint calls is now JSON"} tags={["Core","API"]}>
 
 Previously, if you tried to access an endpoint in closed beta and for which your team was not enabled, it would return a plain text error body. It now returns a JSON error body to align with the rest of our API.
 
 </Update>
 
-<Update label="Sep 26, 2025 · Idempotency of Ordering" tags={["Lab testing","API"]}>
+<Update label={"Sep 26, 2025 · Idempotency of Ordering"} tags={["Lab testing","API"]}>
 
 We've added idempotency behavior on the order endpoint, to prevent duplicate orders.
 
@@ -1002,7 +1002,7 @@ We've added idempotency behavior on the order endpoint, to prevent duplicate ord
 
 </Update>
 
-<Update label="Sep 15, 2025 · Health Connect sync progress logs in Junction Dashboard" tags={["Wearables","Providers"]}>
+<Update label={"Sep 15, 2025 · Health Connect sync progress logs in Junction Dashboard"} tags={["Wearables","Providers"]}>
 
 Health Connect integrations using Android SDK 4.2.0 or above now report client-side sync progress regularly to the Junction Dashboard.
 
@@ -1017,7 +1017,7 @@ This feature is available on Android SDK 4.2.0+, React Native SDK 5.4.0+ and Flu
 
 </Update>
 
-<Update label="Sep 15, 2025 · Health SDK: Explicit Connect mode" tags={["Wearables","Providers"]}>
+<Update label={"Sep 15, 2025 · Health SDK: Explicit Connect mode"} tags={["Wearables","Providers"]}>
 
 The Health SDK now supports an opt-in **[Explicit Connect mode](/wearables/sdks/health/connection-policies#explicit-connect-mode)**, which enables your application to
 explicitly control the moment of Health Connect connection creation and disconnection.
@@ -1038,7 +1038,7 @@ This feature is available on iOS SDK 1.8.0+, Android SDK 4.2.0+, React Native SD
 
 </Update>
 
-<Update label="Sep 1, 2025 · Junction Sense sleep macros" tags={["Wearables","API"]}>
+<Update label={"Sep 1, 2025 · Junction Sense sleep macros"} tags={["Wearables","API"]}>
 
 Junction Sense now exposes two new Sleep Macros to help you pinpoint when users fall asleep and wake up within a session.
 Check out [Sleep Analysis](/sense/query-dsl/sleep-analysis) for more details.
@@ -1076,7 +1076,7 @@ va.select(
 
 </Update>
 
-<Update label="Sep 1, 2025 · Junction Sense WHERE clause" tags={["Wearables","API"]}>
+<Update label={"Sep 1, 2025 · Junction Sense WHERE clause"} tags={["Wearables","API"]}>
 
 Junction Sense now accepts a `where` clause so you can filter input rows before aggregation.
 
@@ -1125,7 +1125,7 @@ va.select(
 
 </Update>
 
-<Update label="Aug 22, 2025 · Device metadata and source device tracking" tags={["Wearables","API"]}>
+<Update label={"Aug 22, 2025 · Device metadata and source device tracking"} tags={["Wearables","API"]}>
 
 We have added device tracking with new API endpoints and enhanced data attribution.
 Eligible data resources now include `source.device_id` when the originating device can be determined, enabling better tracking and device-specific analytics.
@@ -1142,7 +1142,7 @@ We've also added [Provider Device Created](/event-catalog/provider.device.create
 
 </Update>
 
-<Update label="Jul 11, 2025 · Detecting password expiration in password-based connections" tags={["Wearables","API"]}>
+<Update label={"Jul 11, 2025 · Detecting password expiration in password-based connections"} tags={["Wearables","API"]}>
 
 The [Link Password Provider endpoint](/api-reference/link/link-password-provider), the [Get User Connections endpoint](/api-reference/user/get-users-connected-providers)
 and the [Provider Connection Error events](/event-catalog/provider.connection.error) now report password expiration using the `provider_password_expired` error type.
@@ -1151,7 +1151,7 @@ This mainly affects [Abbott LibreView patient-based connections](/wearables/guid
 
 </Update>
 
-<Update label="Jun 24, 2025 · Managing Brand Information" tags={["Core","Dashboard"]}>
+<Update label={"Jun 24, 2025 · Managing Brand Information"} tags={["Core","Dashboard"]}>
 
 We have updated the **Branding and Communications** tab (previously _White-Labelling_) in the Team Config page. You can now
 review and update your Team's brand information through this page.
@@ -1170,7 +1170,7 @@ review and update your Team's brand information through this page.
 
 </Update>
 
-<Update label="Jun 24, 2025 · Managing Org and Team Management Keys" tags={["Core","Dashboard"]}>
+<Update label={"Jun 24, 2025 · Managing Org and Team Management Keys"} tags={["Core","Dashboard"]}>
 
 You can now provision and manage Management Keys through the Junction Dashboard:
 
@@ -1195,7 +1195,7 @@ You can now provision and manage Management Keys through the Junction Dashboard:
 
 </Update>
 
-<Update label="Jun 12, 2025 · Introducing Timeseries Data Support to Continuous Query" tags={["Wearables","API"]}>
+<Update label={"Jun 12, 2025 · Introducing Timeseries Data Support to Continuous Query"} tags={["Wearables","API"]}>
 
 <Note>
   Junction Sense is available as an add-on to customers on our **Enterprise** plan.
@@ -1315,7 +1315,7 @@ select(
 
 </Update>
 
-<Update label="Jun 3, 2025 · Enhanced Lab Order Management with Result Interpretation Filtering" tags={["Lab testing","API"]}>
+<Update label={"Jun 3, 2025 · Enhanced Lab Order Management with Result Interpretation Filtering"} tags={["Lab testing","API"]}>
 
 We've enhanced the Orders page with new filtering and visualization capabilities for lab test result interpretations, making it easier to identify and prioritize critical patient results.
 
@@ -1355,7 +1355,7 @@ We've enhanced the Orders page with new filtering and visualization capabilities
 
 </Update>
 
-<Update label="Jun 3, 2025 · Lab Test Result Interpretation Filtering" tags={["Core","API"]}>
+<Update label={"Jun 3, 2025 · Lab Test Result Interpretation Filtering"} tags={["Core","API"]}>
 
 You can now filter lab test orders by result interpretation using the new `interpretation` query parameter in the [GET /orders](/api-reference/lab-testing/get-orders) endpoint.
 
@@ -1385,7 +1385,7 @@ Check out the [GET /orders](/api-reference/lab-testing/get-orders) endpoint docu
 
 </Update>
 
-<Update label="Jun 2, 2025 · Introducing Universal Group By Support to Junction Sense" tags={["Wearables","API"]}>
+<Update label={"Jun 2, 2025 · Introducing Universal Group By Support to Junction Sense"} tags={["Wearables","API"]}>
 
 <Note>
   Junction Sense is available as an add-on to customers on our **Enterprise** plan.
@@ -1517,7 +1517,7 @@ va.select(...).group_by(
 
 </Update>
 
-<Update label="May 27, 2025 · Introducing Panel Renaming & Archiving" tags={["Lab testing","API"]}>
+<Update label={"May 27, 2025 · Introducing Panel Renaming & Archiving"} tags={["Lab testing","API"]}>
 
 We've added more control to how you manage test panels.
 
@@ -1535,7 +1535,7 @@ We've added more control to how you manage test panels.
 
 </Update>
 
-<Update label="May 23, 2025 · Webhook Management Endpoints" tags={["Core","API"]}>
+<Update label={"May 23, 2025 · Webhook Management Endpoints"} tags={["Core","API"]}>
 
 You can now programmatically manage your webhooks via the [Webhooks API](/api-reference/org-management/team-webhook/list). The new endpoints allow you to:
 
@@ -1549,7 +1549,7 @@ You can now programmatically manage your webhooks via the [Webhooks API](/api-re
 
 </Update>
 
-<Update label="May 22, 2025 · Introducing Team Admin Roles" tags={["Core","Dashboard"]}>
+<Update label={"May 22, 2025 · Introducing Team Admin Roles"} tags={["Core","Dashboard"]}>
 
 Introducing **Team Admin** roles for the Junction Dashboard users. Choose between organization-wide and team-specific admin privileges when adding members.
 
@@ -1577,7 +1577,7 @@ Introducing **Team Admin** roles for the Junction Dashboard users. Choose betwee
 
 </Update>
 
-<Update label="May 16, 2025 · Team Management Keys" tags={["Core","API"]}>
+<Update label={"May 16, 2025 · Team Management Keys"} tags={["Core","API"]}>
 
 [Junction Management API](/api-details/junction-management-api) now supports Management Keys (previously _Org Keys_) that
 are scoped to one or more Teams.
@@ -1621,7 +1621,7 @@ As a recap, there are now two types of Management Keys:
 
 </Update>
 
-<Update label="May 9, 2025 · Enhanced Historical Data Pull Status Tracking" tags={["Core","API"]}>
+<Update label={"May 9, 2025 · Enhanced Historical Data Pull Status Tracking"} tags={["Core","API"]}>
 
 We've added a new "Retrying" state to the Historical Pull Status page and the historical introspection endpoint, helping you distinguish temporary issues from permanent failures.
 Additionally, failed historical pulls now include extra error information, making troubleshooting easier and more efficient.
@@ -1632,7 +1632,7 @@ Additionally, failed historical pulls now include extra error information, makin
 
 </Update>
 
-<Update label="Apr 29, 2025 · External User ID of User Connections" tags={["Wearables","API"]}>
+<Update label={"Apr 29, 2025 · External User ID of User Connections"} tags={["Wearables","API"]}>
 
 We now expose the _External User ID_ of User Connections in the [Provider Connection Created](/event-catalog/provider.connection.created) event
 and [Get User Connections](/api-reference/user/get-users-connected-providers) endpoint.
@@ -1653,7 +1653,7 @@ Check out the [Provider Connection Created](/event-catalog/provider.connection.c
 
 </Update>
 
-<Update label="Apr 25, 2025 · Expanded Apple HealthKit data type coverage" tags={["Wearables","Providers"]}>
+<Update label={"Apr 25, 2025 · Expanded Apple HealthKit data type coverage"} tags={["Wearables","Providers"]}>
 
 Junction iOS SDK 1.6.0 has expanded the HealthKit data type coverage:
 
@@ -1680,7 +1680,7 @@ For more information, check out:
 
 </Update>
 
-<Update label="Apr 16, 2025 · Summary Ingestion Timestamps" tags={["Wearables","Providers"]}>
+<Update label={"Apr 16, 2025 · Summary Ingestion Timestamps"} tags={["Wearables","Providers"]}>
 
 Activity, Body, Sleep, Sleep Cycle, Workout, Meal and Menstrual Cycle now expose ingestion timestamps:
 
@@ -1714,7 +1714,7 @@ For more information, check out:
 
 </Update>
 
-<Update label="Apr 7, 2025 · X-Management-Key header for Junction Management API" tags={["Core","API"]}>
+<Update label={"Apr 7, 2025 · X-Management-Key header for Junction Management API"} tags={["Core","API"]}>
 
 [Junction Management API](/api-details/junction-management-api) now accepts Management Keys (previously _Org Keys_)
 in the `X-Management-Key` header, in addition to the `X-Vital-Org-Key` header.
@@ -1728,7 +1728,7 @@ confusion, especially if you do plan to adopt Team Management Keys.
 
 </Update>
 
-<Update label="Mar 27, 2025 · Problem in Transit Order Statuses" tags={["Lab testing","API"]}>
+<Update label={"Mar 27, 2025 · Problem in Transit Order Statuses"} tags={["Lab testing","API"]}>
 
 Testkit orders now support two new statuses representing problems in transit. Refer to the [lab test lifecycle documentation](/lab/workflow/lab-test-lifecycle).
 
@@ -1763,7 +1763,7 @@ Testkit orders now support two new statuses representing problems in transit. Re
 
 </Update>
 
-<Update label="Mar 3, 2025 · Expanded Apple HealthKit data type coverage" tags={["Wearables","Providers"]}>
+<Update label={"Mar 3, 2025 · Expanded Apple HealthKit data type coverage"} tags={["Wearables","Providers"]}>
 
 Junction iOS SDK 1.5.0 has expanded the HealthKit data type coverage:
 
@@ -1827,7 +1827,7 @@ For more information, check out:
 
 </Update>
 
-<Update label="Feb 26, 2025 · GET /v3/lab_tests in favor of GET /v3/lab_test" tags={["Lab testing","Deprecations"]}>
+<Update label={"Feb 26, 2025 · GET /v3/lab_tests in favor of GET /v3/lab_test"} tags={["Lab testing","Deprecations"]}>
 
 <Warning>The deprecation cycle ends on **1 October 2026**. The API endpoint will be removed afterwards.</Warning>
 
@@ -1835,7 +1835,7 @@ The endpoint `GET /v3/lab_tests` is deprecated in favor of `GET /v3/lab_test`. T
 
 </Update>
 
-<Update label="Jan 27, 2025 · Improved LibreView practice connection process" tags={["Wearables","Providers"]}>
+<Update label={"Jan 27, 2025 · Improved LibreView practice connection process"} tags={["Wearables","Providers"]}>
 
 You can now connect LibreView patients in [46 regions in the EU environment](/wearables/guides/abbott-libreview#-junction-eu-region)
 and [8 regions in the US environment](/wearables/guides/abbott-libreview#-junction-us-region).
@@ -1861,7 +1861,7 @@ for more information.
 
 </Update>
 
-<Update label="Jan 27, 2025 · Link API Improvements" tags={["Wearables","API"]}>
+<Update label={"Jan 27, 2025 · Link API Improvements"} tags={["Wearables","API"]}>
 
 We have increased Link Token expiry from 15 minutes to 60 minutes.
 
@@ -1873,7 +1873,7 @@ Check out the [Link Error](/wearables/connecting-providers/errors) format and th
 
 </Update>
 
-<Update label="Dec 12, 2024 · Electrocardiogram, Heart Rate Alert and AFib Burden" tags={["Wearables","Providers"]}>
+<Update label={"Dec 12, 2024 · Electrocardiogram, Heart Rate Alert and AFib Burden"} tags={["Wearables","Providers"]}>
 
 Junction now supports collecting Electrocardiogram (ECG) data and a couple of related data points from a set of providers:
 
@@ -1906,7 +1906,7 @@ For more information, check out:
 
 </Update>
 
-<Update label="Nov 27, 2024 · Sleep Cycle Summary Type" tags={["Wearables","Providers"]}>
+<Update label={"Nov 27, 2024 · Sleep Cycle Summary Type"} tags={["Wearables","Providers"]}>
 
 We are introducing a new Sleep Cycle summary type (`sleep_cycle`) which captures the detailed hypnogram of a sleep session.
 The existing hypnogram timeseries type is deprecated in favor of this new summary type.
@@ -1919,7 +1919,7 @@ for more information.
 
 </Update>
 
-<Update label="Nov 26, 2024 · The hypnogram timeseries type" tags={["Wearables","Deprecations"]}>
+<Update label={"Nov 26, 2024 · The hypnogram timeseries type"} tags={["Wearables","Deprecations"]}>
 
 <Warning>The deprecation cycle ended on **14 September 2026**. The resource was removed on 22 September 2026.</Warning>
 
@@ -1933,7 +1933,7 @@ Stop processing the `historical.timeseries.hypnogram.created`, `daily.timeseries
 
 </Update>
 
-<Update label="Nov 22, 2024 · Body Summary model extension" tags={["Wearables","Providers"]}>
+<Update label={"Nov 22, 2024 · Body Summary model extension"} tags={["Wearables","Providers"]}>
 
 The Body Summary model now includes 4 new fields:
  * `water_percentage` - The percentage of water in the body.
@@ -1950,14 +1950,14 @@ the [Body Created](/event-catalog/daily.data.body.created) event for more inform
 
 </Update>
 
-<Update label="Nov 7, 2024 · Source Marker Identification for Results" tags={["Lab testing","API"]}>
+<Update label={"Nov 7, 2024 · Source Marker Identification for Results"} tags={["Lab testing","API"]}>
 
 Results now feature the source orderable marker from which they originated.
 Refer to the [documentation](/lab/results/result-formats).
 
 </Update>
 
-<Update label="Nov 5, 2024 · Sleep Type" tags={["Wearables","Providers"]}>
+<Update label={"Nov 5, 2024 · Sleep Type"} tags={["Wearables","Providers"]}>
 
 Sleep summaries now have a new _Sleep Type_ field.
 
@@ -1980,21 +1980,21 @@ in the Event Catalog for more information.
 
 </Update>
 
-<Update label="Oct 29, 2024 · PSC Appointment Scheduling API" tags={["Lab testing","API"]}>
+<Update label={"Oct 29, 2024 · PSC Appointment Scheduling API"} tags={["Lab testing","API"]}>
 
 Walk-in Phlebotomy orders now allow for appointment booking directly with Junction.
 Refer to the [documentation](/lab/walk-in/order-lifecycle).
 
 </Update>
 
-<Update label="Sep 24, 2024 · Phlebotomy Availability API - Start Date Query" tags={["Lab testing","API"]}>
+<Update label={"Sep 24, 2024 · Phlebotomy Availability API - Start Date Query"} tags={["Lab testing","API"]}>
 
 You can now supply a `start_date` to the [Appointment Availability API](/api-reference/lab-testing/at-home-phlebotomy/appointment-availability).
 The API always responds with 14 days' worth of slots.
 
 </Update>
 
-<Update label="Sep 10, 2024 · À La Carte Ordering" tags={["Lab testing","API"]}>
+<Update label={"Sep 10, 2024 · À La Carte Ordering"} tags={["Lab testing","API"]}>
 
 Junction now supports ordering à la carte, as well as a revamped ordering flow.
 
@@ -2004,7 +2004,7 @@ Junction now supports ordering à la carte, as well as a revamped ordering flow.
 
 </Update>
 
-<Update label="Sep 6, 2024 · lab_test_id in the POST /v3/order endpoint" tags={["Lab testing","Deprecations"]}>
+<Update label={"Sep 6, 2024 · lab_test_id in the POST /v3/order endpoint"} tags={["Lab testing","Deprecations"]}>
 
 `lab_test_id` is deprecated in favor of the `order_set` field. See [Configuring Lab Orders](/lab/workflow/ordering) for supported test-selection options.
 
@@ -2032,7 +2032,7 @@ Junction now supports ordering à la carte, as well as a revamped ordering flow.
 
 </Update>
 
-<Update label="Aug 15, 2024 · Apple HealthKit data sync improvements" tags={["Wearables","Providers"]}>
+<Update label={"Aug 15, 2024 · Apple HealthKit data sync improvements"} tags={["Wearables","Providers"]}>
 
 An overhauled Apple HealthKit sync engine is now available across all Junction Mobile SDK platforms.
 The changes bring historical data sync incrementality, prioritization, network resiliency and reduced resource usage.
@@ -2066,7 +2066,7 @@ The changes bring historical data sync incrementality, prioritization, network r
 
 </Update>
 
-<Update label="Aug 15, 2024 · Improved Order Search experience" tags={["Core","Dashboard"]}>
+<Update label={"Aug 15, 2024 · Improved Order Search experience"} tags={["Core","Dashboard"]}>
 
 We have improved the search and filtering capabilities in the Orders page, helping you quickly locate specific orders and information.
 
@@ -2125,7 +2125,7 @@ We have improved the search and filtering capabilities in the Orders page, helpi
 
 </Update>
 
-<Update label="Aug 5, 2024 · Azure Event Hub: Flexible routing" tags={["Core","API"]}>
+<Update label={"Aug 5, 2024 · Azure Event Hub: Flexible routing"} tags={["Core","API"]}>
 
 You can now configure your [Azure Event Hub destination in ETL Pipelines](/webhooks/etl-pipelines/azure-event-hubs)
 to route Junction data events to different Event Hubs based on their event type prefix.
@@ -2138,7 +2138,7 @@ Check out the [ETL Pipelines - Azure Event Hub](/webhooks/etl-pipelines/azure-ev
 
 </Update>
 
-<Update label="Aug 5, 2024 · Prepare Team Custom Credentials endpoint" tags={["Core","API"]}>
+<Update label={"Aug 5, 2024 · Prepare Team Custom Credentials endpoint"} tags={["Core","API"]}>
 
 The new [Prepare Team Custom Credentials](/api-reference/org-management/team-custom-credentials/prepare-team-custom-credentials) endpoint
 provides instructions for preparation of [Bring Your Own OAuth](/wearables/connecting-providers/bring-your-own-oauth/overview) custom credentials.
@@ -2153,7 +2153,7 @@ endpoint.
 
 </Update>
 
-<Update label="Jul 1, 2024 · Extendable Historical Date Ranges" tags={["Wearables","API"]}>
+<Update label={"Jul 1, 2024 · Extendable Historical Date Ranges"} tags={["Wearables","API"]}>
 
 We now offer the ability to set custom historical data ranges for wearables providers, with resource-level granularity.
 
@@ -2170,7 +2170,7 @@ Check out the [Set Data Pull Preferences](/api-reference/org-management/team-dat
 
 </Update>
 
-<Update label="Jul 1, 2024 · Menstrual Cycle Tracking" tags={["Wearables","Providers"]}>
+<Update label={"Jul 1, 2024 · Menstrual Cycle Tracking"} tags={["Wearables","Providers"]}>
 
 Menstrual cycle tracking data can now be collected through the Apple HealthKit and Android
 Health Connect integrations.
@@ -2185,7 +2185,7 @@ for more information.
 
 </Update>
 
-<Update label="Jul 1, 2024 · Partial Results Webhook" tags={["Lab testing","API"]}>
+<Update label={"Jul 1, 2024 · Partial Results Webhook"} tags={["Lab testing","API"]}>
 
 Junction now supports sending webhooks for partial results, on a team-by-team configuration.
 
@@ -2195,7 +2195,7 @@ Junction now supports sending webhooks for partial results, on a team-by-team co
 
 </Update>
 
-<Update label="Jul 1, 2024 · Patient Service Center (PSC) Availability API" tags={["Lab testing","API"]}>
+<Update label={"Jul 1, 2024 · Patient Service Center (PSC) Availability API"} tags={["Lab testing","API"]}>
 
 It is now possible to verify lab PSC availability in regard to a zip code, radius or order.
 
@@ -2205,7 +2205,7 @@ It is now possible to verify lab PSC availability in regard to a zip code, radiu
 
 </Update>
 
-<Update label="Jun 3, 2024 · Ask on Order Entry (AOE)" tags={["Lab testing","API"]}>
+<Update label={"Jun 3, 2024 · Ask on Order Entry (AOE)"} tags={["Lab testing","API"]}>
 
 You can now order panels with AOE requirements via the API.
 
@@ -2215,7 +2215,7 @@ You can now order panels with AOE requirements via the API.
 
 </Update>
 
-<Update label="Jun 3, 2024 · Azure Event Hubs as ETL Pipeline destination" tags={["Core","API"]}>
+<Update label={"Jun 3, 2024 · Azure Event Hubs as ETL Pipeline destination"} tags={["Core","API"]}>
 
 You can now receive [events](/webhooks/introduction) from Junction directly with your Azure Event Hubs.
 
@@ -2227,7 +2227,7 @@ Check out the [ETL Pipelines](/webhooks/etl-pipelines/azure-event-hubs) document
 
 </Update>
 
-<Update label="Jun 3, 2024 · Create Lab Tests With Provider IDs" tags={["Lab testing","API"]}>
+<Update label={"Jun 3, 2024 · Create Lab Tests With Provider IDs"} tags={["Lab testing","API"]}>
 
 It is now possible to create lab tests using the Laboratory's unique provider ID.
 This allows payloads to be shared across sandbox and production.
@@ -2238,7 +2238,7 @@ This allows payloads to be shared across sandbox and production.
 
 </Update>
 
-<Update label="Jun 3, 2024 · Improved User Search and Introspection experience" tags={["Core","Dashboard"]}>
+<Update label={"Jun 3, 2024 · Improved User Search and Introspection experience"} tags={["Core","Dashboard"]}>
 
 The Users page in the Junction Dashboard is now a search-first experience with more filtering and sorting options
 available. You can now also click on specific users to inspect device connection status and the patient details.
@@ -2261,7 +2261,7 @@ available. You can now also click on specific users to inspect device connection
 
 </Update>
 
-<Update label="May 6, 2024 · Introspection: Historical Pull Timeline" tags={["Wearables","API"]}>
+<Update label={"May 6, 2024 · Introspection: Historical Pull Timeline"} tags={["Wearables","API"]}>
 
 The Historical Pull Introspection endpoint now reports the execution timeline of historical pulls.
 
@@ -2276,7 +2276,7 @@ Check out the [Historical Pull Introspection](/api-reference/data/introspection/
 
 </Update>
 
-<Update label="May 6, 2024 · New Abbott LibreView integration" tags={["Wearables","Providers"]}>
+<Update label={"May 6, 2024 · New Abbott LibreView integration"} tags={["Wearables","Providers"]}>
 
 Junction has introduced a new Abbott LibreView provider (`abbott_libreview`). It uses password authentication,
 accepting LibreView patient account credentials.
@@ -2295,7 +2295,7 @@ Check out the [Abbott LibreView / Freestyle Libre](/wearables/guides/abbott-libr
 
 </Update>
 
-<Update label="May 6, 2024 · Removed Fitbit and Oura required scopes" tags={["Wearables","Providers"]}>
+<Update label={"May 6, 2024 · Removed Fitbit and Oura required scopes"} tags={["Wearables","Providers"]}>
 
 The Fitbit profile scope and Oura email scope are no longer required for establishing connections.
 
@@ -2313,7 +2313,7 @@ the [Set Team Scope Requirements](/api-reference/org-management/team-scope-requi
 
 </Update>
 
-<Update label="May 6, 2024 · Steps count in workouts" tags={["Wearables","Providers"]}>
+<Update label={"May 6, 2024 · Steps count in workouts"} tags={["Wearables","Providers"]}>
 
 Workouts now include the total steps count during the session (if available).
 
@@ -2324,7 +2324,7 @@ the [Workout Created](/event-catalog/daily.data.workouts.created) event for more
 
 </Update>
 
-<Update label="Apr 30, 2024 · Redefining Source and Provider" tags={["Wearables","Deprecations"]}>
+<Update label={"Apr 30, 2024 · Redefining Source and Provider"} tags={["Wearables","Deprecations"]}>
 
 <Warning>The deprecation cycle ended on **14 September 2026**. The deprecated fields were removed on 22 September 2026.</Warning>
 
@@ -2556,13 +2556,13 @@ To migrate to the new definitions, Junction is announcing the following deprecat
 
 </Update>
 
-<Update label="Apr 12, 2024 · requisition_form_url in the order object" tags={["Lab testing","Deprecations"]}>
+<Update label={"Apr 12, 2024 · requisition_form_url in the order object"} tags={["Lab testing","Deprecations"]}>
 
 This field is a signed GCP bucket URL, which is only active for 7 days. It will be removed in favor of the [download PDF](/api-reference/lab-testing/requisition-pdf) endpoint.
 
 </Update>
 
-<Update label="Apr 12, 2024 · value field in the results object" tags={["Lab testing","Deprecations"]}>
+<Update label={"Apr 12, 2024 · value field in the results object"} tags={["Lab testing","Deprecations"]}>
 
 We are removing the `value` field from the [results object](/api-reference/lab-testing/results/get-results), as it does not accurately capture all possible result values. In turn, we've introduced the `result` field.
 
@@ -2572,7 +2572,7 @@ Parse the `result` field in accordance with the `result_type` field. [More infor
 
 </Update>
 
-<Update label="Apr 1, 2024 · Freestyle Libre: India region" tags={["Wearables","Providers"]}>
+<Update label={"Apr 1, 2024 · Freestyle Libre: India region"} tags={["Wearables","Providers"]}>
 
 Our Freestyle Libre integration now supports the LibreView India region.
 
@@ -2582,7 +2582,7 @@ Check out the [Abbott LibreView](/wearables/guides/abbott-libreview#bring-your-o
 
 </Update>
 
-<Update label="Apr 1, 2024 · Junction Orgs and Org Management API" tags={["Core","API"]}>
+<Update label={"Apr 1, 2024 · Junction Orgs and Org Management API"} tags={["Core","API"]}>
 
 We have introduced Junction Org, a new level that groups all your Junction Teams. Your Junction Teams have been
 transparently grouped and migrated to the new structure.
@@ -2604,7 +2604,7 @@ transparently grouped and migrated to the new structure.
 
 </Update>
 
-<Update label="Apr 1, 2024 · Link Error reporting" tags={["Wearables","API"]}>
+<Update label={"Apr 1, 2024 · Link Error reporting"} tags={["Wearables","API"]}>
 
 The Link API now reports errors in terms of a predefined set of [Error Types](/wearables/connecting-providers/errors)
 on which your application logic can depend.
@@ -2623,7 +2623,7 @@ Check out the [Link Errors](/wearables/connecting-providers/errors) documentatio
 
 </Update>
 
-<Update label="Apr 1, 2024 · Manage Team Brand Information" tags={["Core","API"]}>
+<Update label={"Apr 1, 2024 · Manage Team Brand Information"} tags={["Core","API"]}>
 
 You can now manage Brand Information of your Junction Teams through the Org Management API.
 
@@ -2643,7 +2643,7 @@ You can now manage Brand Information of your Junction Teams through the Org Mana
 
 </Update>
 
-<Update label="Apr 1, 2024 · Reject Duplicate Connections" tags={["Wearables","API"]}>
+<Update label={"Apr 1, 2024 · Reject Duplicate Connections"} tags={["Wearables","API"]}>
 
 You can now configure your Junction Team through the [Org Management API](/api-reference/org-management/team/update-team)
 to reject duplicate wearable connections.
@@ -2669,7 +2669,7 @@ catch the `duplicate_connection` error.
 
 </Update>
 
-<Update label="Apr 1, 2024 · Team Scope Requirements" tags={["Wearables","API"]}>
+<Update label={"Apr 1, 2024 · Team Scope Requirements"} tags={["Wearables","API"]}>
 
 You can now tailor what scopes Junction would request from your Users using the [Org Management API](/api-reference/org-management/team-scope-requirements/upsert-team-scope-requirements).
 This applies when your user connects to an [OAuth provider](/wearables/connecting-providers/auth_types) which supports scopes.
@@ -2691,7 +2691,7 @@ enable the setting.
 
 </Update>
 
-<Update label="Apr 1, 2024 · Understanding Resource Availability" tags={["Wearables","API"]}>
+<Update label={"Apr 1, 2024 · Understanding Resource Availability"} tags={["Wearables","API"]}>
 
 When a user connection to a provider is established, the webhook event now includes a resource availability
 report of the connection.
@@ -2722,7 +2722,7 @@ Check out the [Provider Connection Created](/event-catalog/provider.connection.c
 
 </Update>
 
-<Update label="Mar 18, 2024 · The is_final flag in historical.data.*.created events" tags={["Wearables","Deprecations"]}>
+<Update label={"Mar 18, 2024 · The is_final flag in historical.data.*.created events"} tags={["Wearables","Deprecations"]}>
 
 <Warning>The deprecation cycle ended on **14 September 2026**. The deprecated fields were removed on 22 September 2026.</Warning>
 
@@ -2737,7 +2737,7 @@ Stop parsing `is_final` as a required field when processing `historical.data.*.c
 
 </Update>
 
-<Update label="Mar 4, 2024 · Health Connect Background Sync" tags={["Wearables","Providers"]}>
+<Update label={"Mar 4, 2024 · Health Connect Background Sync"} tags={["Wearables","Providers"]}>
 
 Junction Mobile SDK now includes an experimental Background Sync feature for Android Health Connect.
 
@@ -2758,7 +2758,7 @@ of the experimental Background Sync:
 
 </Update>
 
-<Update label="Mar 4, 2024 · Improved error response for User creation conflicts" tags={["Core","API"]}>
+<Update label={"Mar 4, 2024 · Improved error response for User creation conflicts"} tags={["Core","API"]}>
 
 The [Create User](/api-reference/user/create-user) endpoint has improved handling of
 conflicts in Client User ID.
@@ -2775,7 +2775,7 @@ conflicts in Client User ID.
 
 </Update>
 
-<Update label="Mar 4, 2024 · New webhook event top-level fields" tags={["Core","API"]}>
+<Update label={"Mar 4, 2024 · New webhook event top-level fields"} tags={["Core","API"]}>
 
 All events now include Team ID, User ID and Client User ID as top-level fields.
 
@@ -2812,7 +2812,7 @@ All events now include Team ID, User ID and Client User ID as top-level fields.
 
 </Update>
 
-<Update label="Feb 5, 2024 · Expanded Source Type attribution" tags={["Wearables","Providers"]}>
+<Update label={"Feb 5, 2024 · Expanded Source Type attribution"} tags={["Wearables","Providers"]}>
 
 Data from Fitbit, Oura, Garmin and Freestyle Libre now comes with Source Type attributions.
 
@@ -2822,7 +2822,7 @@ Check out the [Data Attributions](/wearables/providers/data-attributions#source-
 
 </Update>
 
-<Update label="Feb 5, 2024 · Fallback Birth Date for Heart Rate Zones" tags={["Wearables","API"]}>
+<Update label={"Feb 5, 2024 · Fallback Birth Date for Heart Rate Zones"} tags={["Wearables","API"]}>
 
 You can now set a Fallback Birth Date on a user.
 
@@ -2835,7 +2835,7 @@ Check out the [Heart Rate Zones](/wearables/providers/heart-rate-zones#fallback-
 
 </Update>
 
-<Update label="Feb 5, 2024 · Grouped Timeseries" tags={["Wearables","API"]}>
+<Update label={"Feb 5, 2024 · Grouped Timeseries"} tags={["Wearables","API"]}>
 
 You can now get grouped timeseries data.
 
@@ -2849,7 +2849,7 @@ Check out the [Blood Oxygen](/api-reference/data/timeseries/blood-oxygen) endpoi
 
 </Update>
 
-<Update label="Feb 5, 2024 · User Undo Deletion" tags={["Core","API"]}>
+<Update label={"Feb 5, 2024 · User Undo Deletion"} tags={["Core","API"]}>
 
 You can now undo user deletion that is still in the 7-day grace period.
 
@@ -2859,7 +2859,7 @@ You can now undo user deletion that is still in the 7-day grace period.
 
 </Update>
 
-<Update label="Dec 4, 2023 · Historical Pull Introspection" tags={["Wearables","API"]}>
+<Update label={"Dec 4, 2023 · Historical Pull Introspection"} tags={["Wearables","API"]}>
 
 You can now introspect the status of all one-off user historical data pulls.
 
@@ -2872,7 +2872,7 @@ Check out the [Historical Pull Introspection](/api-reference/data/introspection/
 
 </Update>
 
-<Update label="Dec 4, 2023 · User Resources Introspection" tags={["Wearables","API"]}>
+<Update label={"Dec 4, 2023 · User Resources Introspection"} tags={["Wearables","API"]}>
 
 You can now introspect user data ingestion statistics.
 
@@ -2888,7 +2888,7 @@ Check out the [User Resources Introspection](/api-reference/data/introspection/u
 
 </Update>
 
-<Update label="Nov 6, 2023 · Junction Sign-In Token for Mobile SDKs" tags={["Wearables","API"]}>
+<Update label={"Nov 6, 2023 · Junction Sign-In Token for Mobile SDKs"} tags={["Wearables","API"]}>
 
 Junction Sign-In Token is a new, user-scoped Authentication scheme for Junction Mobile SDKs.
 
