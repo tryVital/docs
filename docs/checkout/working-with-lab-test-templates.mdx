@@ -1,0 +1,165 @@
+---
+title: "Working with Lab Test Templates"
+description: "Let Junction keep a maintained checkout price for an organization panel, and open checkout sessions by template or lab test ID."
+---
+
+import FeatureBeta from '/snippets/feature-beta.mdx';
+
+<FeatureBeta />
+
+**Lab test templates with automatic checkout quotes are the recommended way to sell a panel through Junction Checkout.** You turn on automatic checkout quotes on an [organization-managed lab test template](/lab/workflow/organization-managed-lab-test-templates), and Junction generates its quotes and keeps them valid. Your teams create checkout sessions with the template ID or its lab test ID, so they never need to create, cache, or refresh a quote ID.
+
+| Who | What they do |
+| --- | --- |
+| Your organization | Turns on automatic checkout quotes for a template and can attach an approved [addendum](/checkout/addendums) for your fees. |
+| Junction | Generates the template's quotes and keeps them valid. |
+| Your organization | Reads the template's latest quote and lists its past quotes. |
+| Your teams | [Create a checkout session](#create-a-checkout-session) with the template ID or its lab test ID. Junction resolves it to the latest quote. |
+
+Use [dynamic quotes](/checkout/working-with-dynamic-quotes) instead if you need precise control or you have to create checkouts on the fly for a la carte order.
+
+## How template quotes work
+
+A template quote is an ordinary checkout quote. Its ID identifies one price and never changes price.
+
+- **A new price is a new quote.** When the panel version or its price changes, Junction creates a new quote with a new ID.
+- **An unchanged price keeps its ID.** While the price still holds, Junction extends the quote's expiry instead of replacing it.
+- **Sessions keep their quote.** A checkout session and its order keep the quote they resolved, even after Junction creates a newer one.
+
+Each quote prices exactly one panel, the template's shared lab test, with no add-on markers. The quote's `order_set` names the lab test, the pinned lab test version, and the template that manages it.
+
+{/* TODO(unconfirmed): quote order set shape. Spec "Quote order set" proposes an `order_set.lab_tests[]` array with `lab_test_template_version`; vital-mono PR #22242 (unmerged) instead returns `order_set: { type: "single_panel", lab_test_id, lab_test_version, lab_test_template_id }`. Example below follows #22242. */}
+
+```json
+{
+  "order_set": {
+    "type": "single_panel",
+    "lab_test_id": "86a11f4a-305b-465b-a2ea-f6ca8bc00541",
+    "lab_test_version": 4,
+    "lab_test_template_id": "5bc26975-4b95-434f-bf66-8de8d45bf524"
+  }
+}
+```
+
+## Turn on automatic checkout quotes
+
+Organization admins and authorized Management Keys that can manage the template can turn on automatic checkout quotes. The template must be an ordinary template with the `walk_in_test` collection method, the only [modality Junction Checkout supports](/checkout/overview#supported-modalities).
+
+{/* TODO(unconfirmed): who may change the setting (spec proposes whoever may manage the ordinary template) and rejection of non-walk-in or test-kit templates (spec "Opting a template in"). */}
+
+{/* TODO(unconfirmed): endpoint path, method and body field names for the template checkout quote setting (spec "API": PUT/DELETE {base}/{template_id}/checkout_quote_setting, fields `checkout_addendum_id`, `us_states`, `pricing_team_id`). */}
+{/* TODO(unconfirmed): open decision 3, pricing team. Whether the setting names a pricing team or Junction prices for every assigned team. */}
+{/* TODO(unconfirmed): open decision 4, one current quote per state. Whether the setting lists states and Junction keeps one quote per state. */}
+
+```bash
+curl --request PUT \
+  --url "https://api.management.junction.com/v1/org/<org_id>/lab_test_template/<env>/<region>/<template_id>/checkout_quote_setting" \
+  --header "Content-Type: application/json" \
+  --header "X-Management-Key: <management-key>" \
+  --data '{
+    "checkout_addendum_id": "<addendum_id>",
+    "us_states": ["NJ", "NY"],
+    "pricing_team_id": "<team_id>"
+  }'
+```
+
+| Setting | What to send |
+| --- | --- |
+| `checkout_addendum_id` (optional) | An approved [addendum](/checkout/addendums) of your organization. Junction includes its fees in every template quote. Without an addendum, the quotes include no fees of your own. |
+| `us_states` | The patients' states of residence you want priced. |
+| `pricing_team_id` | A team assigned to the template whose configuration Junction uses for pricing. |
+
+Changing the setting doesn't create a template or lab test version. Price stays outside the template definition.
+
+Removing the setting, or [archiving the template](/lab/workflow/organization-managed-lab-test-templates#archive-a-template), stops automatic quotes. Checkout sessions that patients have already opened keep their payment deadlines.
+
+{/* TODO(unconfirmed): the setting is live and creates no template or lab test version; removal retires current quotes; the DELETE endpoint (spec "Opting a template in"). */}
+
+## How Junction keeps quotes valid
+
+Junction is responsible for keeping each template's quotes valid. You don't need a [refresh job](/checkout/caching-quotes) for template panels.
+
+| When | What Junction does |
+| --- | --- |
+| You turn on automatic checkout quotes | Creates the template's quotes. |
+| A quote nears expiry and its price is unchanged | Extends the expiry of the same quote ID. |
+| A new panel version becomes active | Creates a new quote for that version. The previous quote no longer matches the active panel. A version still pending approval changes nothing. |
+| Fees or your addendum change the price | Creates a new quote with a new ID. |
+| Fees change but the price stays the same | Keeps the current quote. |
+
+{/* TODO(unconfirmed): whether the previous quote's expiry is shortened (retired) when the price changes (spec "Keeping quotes valid"). */}
+{/* TODO(unconfirmed): open decision 6, gap after a new panel version. Spec recommends accepting a short window with no current quote between activation and the new quote. */}
+{/* TODO(unconfirmed): states Junction cannot price, and an archived addendum: recorded reason shown to the org, retries, quotes retired (spec "Keeping quotes valid"). */}
+
+Between a new panel version becoming active and its new quote being created, there's briefly no latest quote, and checkout sessions by template fail. Junction creates the new quote promptly after activation. If Junction can't price the template in a state, that state has no latest quote and the template's details report why.
+
+## Read the template's quotes
+
+Your organization can read a template's latest quote and list its past quotes, newest first.
+
+{/* TODO(unconfirmed): endpoint path, pagination, and the `current` and `us_state` filters for the org quote read (spec "API": GET {base}/{template_id}/checkout_quote). */}
+
+```bash
+curl --request GET \
+  --url "https://api.management.junction.com/v1/org/<org_id>/lab_test_template/<env>/<region>/<template_id>/checkout_quote?current=true&us_state=NY" \
+  --header "X-Management-Key: <management-key>"
+```
+
+Each quote in the list is an ordinary quote with its own `id`, `expires_at`, and [pre-tax price](/checkout/how-pricing-works). Omit `current=true` to include past quotes.
+
+### Show a price before checkout
+
+Use the template's latest quote to show the [pre-tax subtotal](/checkout/how-pricing-works) for the patient's state of residence. Label the price as pre-tax. Junction calculates sales tax at checkout using the patient's residential address.
+
+{/* TODO(unconfirmed): open decision 5, team price read. A Team API key read such as GET /v3/lab_test_template/{template_id}/checkout_quote?us_state=NY is proposed but not accepted; without it only the org read above returns a template's price. */}
+
+## Create a checkout session
+
+[Create a checkout session](/checkout/collecting-payment#create-a-session) with the template ID or the template's lab test ID in place of `quote_id`. Junction resolves either ID to the template's latest quote for the patient's state of residence. All other session fields are unchanged.
+
+{/* TODO(unconfirmed): request field names `lab_test_template_id` and `lab_test_id` on POST /checkout/v1/session, and that the session response names the resolved quote (spec "Sessions by template or lab test"). */}
+
+| Request field | What to send |
+| --- | --- |
+| `lab_test_template_id` | The template's ID. Send exactly one of `quote_id`, `lab_test_template_id`, or `lab_test_id`. |
+| `lab_test_id` | The template's shared lab test ID, as an alternative to the template ID. |
+| `patient_address` | The patient's residential address. Its state selects the template quote. |
+
+The team creating the session must be [assigned to the template](/lab/workflow/organization-managed-lab-test-templates#add-or-remove-teams) and able to use the panel's lab account. The order belongs to that team and pins the quoted panel version.
+
+{/* TODO(unconfirmed): team assignment and lab account checks follow the phase 1 org-wide quote rules (spec "Template quotes"); error status codes for session resolution (spec "Sessions by template or lab test": 404 for a foreign or unknown ID, otherwise 422; 422 with the unavailable-quote error when no current quote). */}
+
+| Situation | Result |
+| --- | --- |
+| The template has a latest quote for the patient's state | Junction creates the session on that quote. |
+| No latest quote exists for the patient's state | The request fails with the same error as an unavailable quote. |
+| The template isn't using automatic checkout quotes, is archived, or the lab test isn't managed by a template | The request fails. |
+
+### Hold the price the patient saw
+
+If your app showed the patient a specific price, you can send that quote's ID as `quote_id` instead. The session uses that exact price, or fails if Junction has since replaced the quote. Show the new price for the patient to accept before continuing.
+
+{/* TODO(unconfirmed): a replaced template quote fails at session creation only once its expiry is shortened on a price change (spec "Sessions by template or lab test", last row); a new panel version already makes it stale. */}
+
+## Observe price changes
+
+Because every new price is a new quote, watch for new quotes rather than price edits.
+
+- **Webhooks.** Junction sends [`checkout.quote.created`](/event-catalog/checkout.quote.created) when it creates a template quote. Use `order_set.lab_test_id` and `order_set.lab_test_template_id` to tell which panel changed price. An expiry extension sends no event.
+- **Quote list.** [List the template's quotes](#read-the-templates-quotes) to compare the latest price with earlier ones.
+
+{/* TODO(unconfirmed): open decision 7, webhook delivery. Org-wide quotes send no checkout.quote.created today; the spec proposes sending it to every team assigned to the template for each new template quote, and nothing for an expiry extension. */}
+
+## Limits
+
+- Each template quote covers one panel. Add-on markers and several panels in one session aren't supported.
+- Only walk-in panels on ordinary templates can use automatic checkout quotes.
+- You can't [refine](/checkout/managing-quotes#handle-changes-before-checkout) a template quote. Junction already keeps it current.
+
+{/* TODO(unconfirmed): refinement rejects template quotes (spec "Template quotes", proposal). */}
+
+## Next steps
+
+- [Organization-Managed Lab Test Templates](/lab/workflow/organization-managed-lab-test-templates) to create and publish the template.
+- [Managing addendums](/checkout/addendums) to define and approve your fees.
+- [Collecting payment](/checkout/collecting-payment) for the rest of the checkout session flow.

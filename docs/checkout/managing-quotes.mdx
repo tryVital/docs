@@ -7,16 +7,25 @@ import FeatureBeta from '/snippets/feature-beta.mdx';
 
 <FeatureBeta />
 
+**We recommend [lab test templates with automatic checkout quotes](/checkout/working-with-lab-test-templates) for panels you sell.** Junction generates and refreshes the template's quotes, and your teams create checkout sessions with the template ID or its lab test ID instead of a quote ID.
+
 **You can reuse both dynamic and static quotes across multiple checkout sessions and patients.** Use the same `quote_id` while the quote remains valid and the order details match. [Create a separate checkout session](/checkout/collecting-payment#create-a-session) for each patient.
 
 | Quote type | How you get a quote | Example of reuse |
 | --- | --- | --- |
+| [Lab test template](/checkout/working-with-lab-test-templates) (recommended) | Junction generates and refreshes quotes for an organization panel that has automatic checkout quotes turned on. | Two California patients select the same organization panel. Create both checkout sessions with the template ID. Junction resolves each to the template's latest California quote. |
 | [Dynamic](#create-a-dynamic-quote) | The [Quote API](/api-reference/checkout/quotes/create-quote) instantly prices a combination of markers from Junction's lab compendiums. | Two California patients select the same Quest walk-in panel from your catalog. Use the [cached quote](/checkout/caching-quotes) for both checkouts. |
 | [Static](#reuse-a-static-quote) | Junction preloads quotes for your organization based on your contract. | Two California patients select the same contracted panel. Use the panel's preconfigured California quote for both checkouts. |
+
+{/* TODO(unconfirmed): open decision 4, one current template quote per state; the template row's per-state example depends on it. */}
 
 Quotes show pre-tax prices. Junction calculates applicable sales tax at checkout based on each patient's residential address.
 
 ## Create a dynamic quote
+
+<Tip>
+  For panels you sell repeatedly, we recommend [lab test templates with automatic checkout quotes](/checkout/working-with-lab-test-templates) instead, unless you need precise control or you have to create checkouts on the fly for a la carte order.
+</Tip>
 
 [Create a quote](/api-reference/checkout/quotes/create-quote) using the patient's selections.
 
