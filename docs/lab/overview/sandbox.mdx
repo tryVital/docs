@@ -47,10 +47,18 @@ In the sandbox, Quest appointment slots are generated automatically with these p
 - 20-minute intervals for all slots
 
 <Warning>
-  **Timezone:** All sandbox appointments use `America/New_York` timezone regardless of location (production uses actual PSC timezones).
+  Quest sandbox appointments use `America/New_York` regardless of location. In production, each PSC uses its local time zone.
 </Warning>
 
 We have a feature request in our backlog to support more representative sandbox appointment slots, including handling time zones specific to locations. We don't have a timeline for this right now, but if you'd like to be notified when it is implemented, please contact our support team.
+
+### Labcorp PSC Appointments
+
+Use the [PSC scheduling endpoints](/lab/walk-in/psc-appointment-scheduling) to test availability, booking, rescheduling, and cancellation. Junction simulates these operations in sandbox. Bookings do not reserve appointments with Labcorp.
+
+Junction generates 15-minute slots from 7 AM to noon Eastern time (`America/New_York`) for every sandbox site. The API returns times in UTC.
+
+The Labcorp sandbox site directory does not refresh automatically. Locations and hours can differ from production.
 
 ## Results
 
