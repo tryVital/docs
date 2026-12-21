@@ -9,12 +9,12 @@ description: "Changelog of core Junction API updates including lab test result i
 
 <Accordion icon="key" iconType="duotone" title="Details" defaultOpen>
 
-New [Provider Credentials](/api-reference/org-management/provider-credentials/list-provider-credentials) endpoints let you create, set up, update and delete apps, and choose the app for a set of teams. When you switch a team's app, you choose whether its existing connections are kept or removed.
+New [Provider Credentials](/api-reference/org-management/provider-credentials/list-provider-credentials) endpoints let you create, set up, update and delete apps, and choose the app for a set of teams. When you switch a team's app, you choose whether its existing connections are kept or removed. Team admins can create apps for their own teams and manage apps that only their teams use.
 
 The [Team Custom Credentials](/api-reference/org-management/team-custom-credentials/upsert-team-custom-credentials) endpoints keep their request and response shapes, with these changes for OAuth providers:
 
-- **Set** with a client ID that another app of your organization already uses switches the team to that app instead of creating a copy. A client ID now belongs to one app per environment and region.
-- **Delete** moves the team to the Junction default app and removes its connections, but keeps the app. It returns `409` for an app used by more than one team.
+- **Set** by an org admin with a client ID that another app of your organization already uses switches the team to that app instead of creating a copy. A team admin gets `409` and is asked to contact an org admin. A client ID now belongs to one app per environment and region.
+- **Delete** returns `409` for an app used by more than one team.
 - Team admins get `403` when they edit or prepare an app that another team uses.
 - `details` for Polar are rejected with `400`: Junction manages Polar's webhook signing secret.
 
