@@ -36,21 +36,26 @@ Initiating the simulation process will progress the order through the expected s
   - **54650** - Uses PhlebFinders provider
 </Warning>
 
-### Quest PSC Appointments
+### PSC Appointments
 
-In the sandbox, Quest appointment slots are generated automatically with these patterns:
+Use the [PSC scheduling endpoints](/lab/walk-in/psc-appointment-scheduling) to test finding, booking, rescheduling, and canceling appointments. Sandbox bookings don't reserve real appointments with Quest or Labcorp.
 
-**Availability:**
+<Note>
+  PSC locations and hours in sandbox can differ from production. When you go live, use the production API to [find nearby PSCs and their hours](/api-reference/lab-testing/psc-info) and [check available appointment times](/api-reference/lab-testing/psc-scheduling/appointment-psc-availability) before showing patients their options.
+</Note>
 
-- Same day: Next hour until 5 PM EST (if before 4 PM)
-- Future days: 7 AM - 12 PM EST
-- 20-minute intervals for all slots
+The API returns times in UTC. Use the location's `iana_timezone` to display them. Quest and Labcorp sandbox sites use Eastern time (`America/New_York`) regardless of location. In production, each PSC uses its local time zone.
 
-<Warning>
-  **Timezone:** All sandbox appointments use `America/New_York` timezone regardless of location (production uses actual PSC timezones).
-</Warning>
+#### Quest PSC Appointments
 
-We have a feature request in our backlog to support more representative sandbox appointment slots, including handling time zones specific to locations. We don't have a timeline for this right now, but if you'd like to be notified when it is implemented, please contact our support team.
+Quest sandbox slots last 20 minutes.
+
+- **Same day:** If you search before 4 PM Eastern, slots start at the next full hour and cover up to five hours, ending by 5 PM. At 4 PM or later, availability starts the next day.
+- **Future days:** Slots run from 7 AM to noon Eastern.
+
+#### Labcorp PSC Appointments
+
+Labcorp sandbox slots last 15 minutes and run from 7 AM to noon Eastern. If you're testing at or after noon Eastern, choose a future date.
 
 ## Results
 
@@ -130,8 +135,7 @@ This simulates scenarios where some biomarkers fail processing or are unavailabl
 | PDF Results          | Static example PDF                           | Dynamic lab-generated PDFs                |
 | Account Numbers      | Hardcoded `1234567890`                       | Real lab account numbers                  |
 | Phlebotomy Locations | Restricted to specific zip codes             | Full coverage area                        |
-| Quest PSC Slots      | Mock slots, `America/New_York` timezone only | Real Quest API integration                |
-| Appointment Times    | Restricted availability (see above)          | Based on actual PSC availability          |
+| Quest and Labcorp PSC appointments | [Simulated slots](#psc-appointments) in Eastern time | Live availability in each site's time zone |
 
 ## Testing Recommendations
 
