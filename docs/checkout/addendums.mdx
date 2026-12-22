@@ -11,7 +11,7 @@ An addendum is a reusable set of fees your organization charges for physician se
 
 ## Define your fees
 
-When you [create a draft](/api-reference/checkout/addendums/create-addendum), provide a `description`, set `currency` to `USD`, and include at least one entry in `line_items`. Give each item a `code`, `description`, `public_line_item_code`, and [tax category](#tax-classifications). Choose the `calculation_type` for each fee.
+When you create a draft, provide a `description`, set `currency` to `USD`, and include at least one entry in `line_items`. Give each item a `code`, `description`, `public_line_item_code`, and [tax category](#tax-classifications). Choose the `calculation_type` for each fee.
 
 | Fee type | How it works |
 | --- | --- |
@@ -62,9 +62,9 @@ The patient's pre-tax subtotal is **\$111**. Your organization receives **\$20**
 
 | Status | What you can do |
 | --- | --- |
-| `draft` | [Edit the draft](/api-reference/checkout/addendums/update-addendum) and [submit it for approval](/api-reference/checkout/addendums/submit-addendum). |
+| `draft` | Edit the draft and submit it for approval. |
 | `pending_approval` | [Check the status](/api-reference/checkout/addendums/get-addendum) while Junction reviews your fees. |
-| `approved` | Use the addendum ID to create quotes or [archive the addendum](/api-reference/checkout/addendums/archive-addendum) when you retire the fees. |
+| `approved` | Use the addendum ID to create quotes or archive the addendum when you retire the fees. |
 | `archived` | [List your organization's addendums](/api-reference/checkout/addendums/list-addendums) to look up past fees. Existing quotes keep their prices until they expire. |
 
 ## Apply an approved addendum
