@@ -82,7 +82,7 @@ order, err := api.LabTests.GetOrder(ctx, &junction.GetOrderLabTestsRequest{
     OrderId: *result.OrderId,
 })
 if err != nil { panic(err) }
-if order.Id != *result.OrderId || order.UserId != userID {
+if order.Id != *result.OrderId || order.UserId == nil || *order.UserId != userID {
     panic("Unexpected order or patient")
 }
 fmt.Println(order.Id, order.LastEvent.Status)
@@ -94,7 +94,7 @@ if (!CheckoutSessionStatus.AUTHORIZED.equals(result.getStatus()) || result.getOr
 }
 var orderId = result.getOrderId().orElseThrow();
 var order = client.labTests().getOrder(orderId);
-if (!order.getId().equals(orderId) || !order.getUserId().equals(userId)) {
+if (!order.getId().equals(orderId) || order.getUserId().filter(userId::equals).isEmpty()) {
     throw new IllegalStateException("Unexpected order or patient");
 }
 System.out.println(order.getId() + " " + order.getLastEvent().getStatus());

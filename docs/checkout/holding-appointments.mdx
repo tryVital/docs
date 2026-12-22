@@ -27,6 +27,8 @@ Labcorp and MOMS locations don't support appointment holds during checkout. For 
   <Step title="Include the slot at checkout">
     Pass the selected slot's `booking_key` and `appointment_notes` in `appointment` when you [create the checkout session](/api-reference/checkout/checkout-sessions/create-checkout-session). Notes are required. Send an empty string if there are none, or up to 1,000 characters.
 
+    In the SDK examples, pass `appointment` to the [session request](/checkout/working-with-dynamic-quotes). In Java, call `.appointment(appointment)` after `.patientAddress(...)` and before `.build()`.
+
     In the [Bash walkthrough](/checkout/working-with-dynamic-quotes), set `booking_key` and insert this snippet at the optional settings comment before the script sends `session_body`.
 
     <CodeGroup>
