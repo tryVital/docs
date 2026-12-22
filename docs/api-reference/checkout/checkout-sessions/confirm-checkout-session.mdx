@@ -3,6 +3,13 @@ title: "Confirm Checkout Session"
 description: "Confirm a checkout session after payment via the Junction API. Requires authentication with your team API key."
 openapi: "POST /checkout/v1/session/{checkout_session_id}/confirm"
 ---
+import CheckoutBillingWarning from '/snippets/checkout-billing-warning.mdx';
 import FeatureBeta from '/snippets/feature-beta.mdx';
 
 <FeatureBeta />
+
+When using the [Stripe Elements SDK](/checkout/collecting-payment#confirm-with-junction), call this endpoint from your backend after Stripe confirmation. Hosted checkout handles this step for you.
+
+This response sets `line_items` and `tax_amount_minor` to `null`. To retrieve the breakdown, call [Get Checkout Session](/api-reference/checkout/checkout-sessions/get-checkout-session) with the session ID.
+
+<CheckoutBillingWarning />

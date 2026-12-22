@@ -7,7 +7,7 @@ Set these environment variables on your backend.
 | `JUNCTION_API_KEY` | Your team's [US Sandbox API key](/api-details/junction-api#authentication). Keep it on your backend. |
 | `JUNCTION_USER_ID` | The `user_id` of a Sandbox patient. If needed, [create a user](/api-reference/user/create-user) with a unique, non-identifying `client_user_id`. |
 
-The Bash examples use `curl`, `jq`, and `uuidgen`. Each [SDK](/home/libraries) example builds on the client below. Go also uses `github.com/google/uuid`. In Go and Java, place the imports at the top of the file and the remaining statements inside a function or method.
+The Bash examples use `curl`, `jq`, and `uuidgen`. The [SDK](/home/libraries) examples use version 3.0.0 of each Junction SDK and build on the client below. Go also uses `github.com/google/uuid`. In Go and Java, place the imports at the top of the file and the remaining statements inside a function or method.
 
 <CodeGroup>
 
@@ -53,9 +53,9 @@ import (
     "os"
 
     "github.com/google/uuid"
-    junction "github.com/junction-api/junction-go/v2"
-    "github.com/junction-api/junction-go/v2/client"
-    "github.com/junction-api/junction-go/v2/option"
+    junction "github.com/junction-api/junction-go/v3"
+    "github.com/junction-api/junction-go/v3/client"
+    "github.com/junction-api/junction-go/v3/option"
 )
 
 ctx := context.Background()
@@ -70,7 +70,7 @@ userID := os.Getenv("JUNCTION_USER_ID")
 import com.junction.api.Junction;
 import com.junction.api.core.Environment;
 import com.junction.api.resources.checkout.requests.*;
-import com.junction.api.resources.labtests.requests.GetMarkersLabTestsRequest;
+import com.junction.api.resources.checkout.types.CreateCheckoutQuoteBodyOrderSet;
 import com.junction.api.types.*;
 import java.util.List;
 import java.util.UUID;

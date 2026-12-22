@@ -1,36 +1,56 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 350" width="760" height="350" role="img" aria-labelledby="title desc">
-  <title id="title">Who handles the payment and who owns the payout account</title>
-  <desc id="desc">The patient pays Junction as merchant of record. Your organization owns the payout account under a direct agreement with Stripe. You authorize Junction to manage the account for Junction Checkout orders.</desc>
-  <rect width="760" height="350" rx="16" fill="#f8f7f3"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="868" height="486" viewBox="0 0 868 486" role="img" aria-labelledby="title desc">
+  <title id="title">How Stripe holds and moves patient payments</title>
+  <desc id="desc">Stripe processes the patient payment in Junction’s Stripe Platform account. Junction is the merchant of record. Stripe transfers your share to your organization’s Stripe payout account and pays out to your organization’s bank account. Your organization authorizes Junction to manage the payout account.</desc>
+  <rect width="868" height="486" rx="16" fill="#f8f7f3"/>
   <g font-family="Arial, sans-serif" text-anchor="middle" font-size="16" fill="#18212c">
-    <rect x="22" y="22" width="252" height="96" rx="10" fill="#fff" stroke="#c9c6bf"/>
-    <text x="148" y="62" font-size="20" font-weight="bold">Patient</text>
-    <text x="148" y="89">Sees Junction on the statement</text>
+    <g id="stripe">
+      <rect x="248" y="18" width="292" height="406" rx="14" fill="#eaf0ff" stroke="#9eb4ef"/>
+      <text x="394" y="49" font-size="22" font-weight="bold" fill="#2348bf">Stripe</text>
+      <text x="394" y="72">Holds funds until payout</text>
 
-    <path d="M274 70H474" stroke="#364253" stroke-width="2"/>
-    <path d="M472 63L486 70L472 77Z" fill="#364253"/>
-    <text x="380" y="57" font-weight="bold">Pays at checkout</text>
-
-    <rect x="486" y="22" width="252" height="96" rx="10" fill="#18212c"/>
-    <text x="612" y="62" fill="#fff" font-size="20" font-weight="bold">Junction</text>
-    <text x="612" y="89" fill="#fff">Merchant of record</text>
-
-    <path d="M612 232V130" stroke="#b94a05" stroke-width="2"/>
-    <path d="M605 132L612 118L619 132Z" fill="#b94a05"/>
-    <g text-anchor="end" fill="#a53d00">
-      <text x="594" y="169" font-weight="bold">Authorizes Junction to manage the account</text>
-      <text x="594" y="192">for Junction Checkout orders</text>
+      <rect x="266" y="90" width="256" height="104" rx="10" fill="#3D1836"/>
+      <text fill="#fff" x="394" y="120" font-size="18" font-weight="bold">Junction’s Stripe <tspan x="394" y="142">Platform account</tspan></text>
+      <text fill="#fff" x="394" y="174">Receives the payment</text>
+      <rect x="266" y="302" width="256" height="104" rx="10" fill="#fff" stroke="#2348bf"/>
+      <text x="394" y="348" font-size="19" font-weight="bold">Your payout account</text>
+      <text x="394" y="374">Receives your share</text>
+    </g>
+    <rect x="18" y="90" width="118" height="104" rx="10" fill="#fff" stroke="#c9c6bf"/>
+    <text x="77" y="149" font-size="20" font-weight="bold">Patient</text>
+    <rect x="638" y="90" width="212" height="104" rx="10" fill="#3D1836"/>
+    <text x="744" y="136" font-size="20" font-weight="bold" fill="#fff">Junction</text>
+    <text x="744" y="161" fill="#fff">Merchant of record</text>
+    <g id="organization">
+      <rect x="638" y="284" width="212" height="140" rx="14" fill="#fbe6d6" stroke="#c05514"/>
+      <text x="744" y="321" font-size="19" font-weight="bold" fill="#a53d00">Your organization</text>
+      <rect x="656" y="342" width="176" height="64" rx="10" fill="#fff" stroke="#c05514"/>
+      <text x="744" y="380" font-size="17" font-weight="bold">Your bank account</text>
     </g>
 
-    <rect x="486" y="232" width="252" height="96" rx="10" fill="#fff" stroke="#c05514"/>
-    <text x="612" y="272" fill="#a53d00" font-size="20" font-weight="bold">Your organization</text>
-    <text x="612" y="299">Owns the payout account</text>
-
-    <path d="M274 280H486" stroke="#364253" stroke-width="2"/>
-    <text x="380" y="267" font-weight="bold">Direct agreement</text>
-
-    <rect x="22" y="232" width="252" height="96" rx="10" fill="#fff" stroke="#c9c6bf"/>
-    <text x="148" y="272" font-size="20" font-weight="bold">Stripe</text>
-    <text x="148" y="299">Provides the payout account</text>
+    <g fill="#2348bf" font-weight="bold">
+      <path d="M136 142H254 M394 194V290 M522 374H644" fill="none" stroke="#2348bf" stroke-width="2.5"/>
+      <path d="M252 135L266 142L252 149Z M387 288L394 302L401 288Z M642 367L656 374L642 381Z"/>
+      <text x="192" y="129">Payment</text>
+      <text x="378" y="253" text-anchor="end">Transfer</text>
+      <text x="589" y="361">Payout</text>
+    </g>
+    <g fill="#93400e" font-size="14">
+      <path d="M522 142H638 M522 321H638 M744 284V206" fill="none" stroke="#b94a05" stroke-width="2" stroke-dasharray="5 4"/>
+      <path d="M737 208L744 194L751 208Z"/>
+      <text x="589" y="129">Owned by</text>
+      <text x="589" y="308">Owned by</text>
+      <g text-anchor="end">
+        <text x="728" y="224">Authorizes Junction</text>
+        <text x="728" y="244">to manage your</text>
+        <text x="728" y="264">payout account</text>
+      </g>
+    </g>
+    <g transform="translate(32 68)">
+      <path d="M142 387H186" stroke="#2348bf" stroke-width="2.5"/>
+      <path d="M184 381L196 387L184 393Z" fill="#2348bf"/>
+      <text x="207" y="393" text-anchor="start">Movement of funds</text>
+      <path d="M421 387H474" stroke="#b94a05" stroke-width="2" stroke-dasharray="5 4"/>
+      <text x="485" y="393" text-anchor="start">Ownership and authorization</text>
+    </g>
   </g>
 </svg>

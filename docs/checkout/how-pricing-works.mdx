@@ -21,7 +21,7 @@ In a standard [two-way checkout](/checkout/overview#how-one-payment-covers-two-p
 
 ## What you see
 
-The [Quote API](/api-reference/checkout/quotes/create-quote) shows you the same high-level breakdown the patient sees. The pre-tax subtotal is the **order fee** plus the **physician fee**, when applicable. Junction's internal costs and payment allocations stay private.
+The [Quote API](/api-reference/checkout/quotes/create-quote) shows you the same high-level breakdown the patient sees. In a two-way checkout, the pre-tax subtotal includes the **order fee** and any **physician fee**. Other quotes can include separate `lab`, `phlebotomy`, or `priority` charges. Keep each line separate and identify the payee by name when provided. Junction's internal costs and payment allocations stay private.
 
 If you create a quote with an [addendum](/checkout/addendums#how-multiple-fees-appear-in-a-quote), the quoted price already includes your fees. **Physician services roll into the physician fee. All other items roll into the order fee.** In the example below, the \$146.19 order fee includes your \$10.00 data processing fee.
 
@@ -39,7 +39,7 @@ When setting the order fee, Junction spreads the following costs across orders.
 - Data processing costs on the Junction platform
 - Costs of complex orders, such as panels with reflex codes that may trigger additional tests based on the initial results
 
-To display the pre-tax subtotal in your app, sum `amount_minor` across the quote's `line_items`. In the [walk-in panel example](#example-walk-in-panel) below, the order fee and physician fee total `15319` US cents. When you [start checkout](/checkout/collecting-payment), Junction uses the price associated with the `quote_id` you provide.
+To display the pre-tax subtotal in your app, sum `amount_minor` across the [matching variant](/checkout/managing-quotes#match-a-price-to-the-patient)'s `line_items`. In the [walk-in panel example](#example-walk-in-panel) below, the order fee and physician fee total `15319` US cents. When you [start checkout](/checkout/collecting-payment), Junction uses the price associated with the `quote_id` you provide.
 
 ## Example walk-in panel
 

@@ -3,6 +3,38 @@ title: "Get Checkout Session"
 description: "Retrieve a checkout session via the Junction API. Requires authentication with your team API key."
 openapi: "GET /checkout/v1/session/{checkout_session_id}"
 ---
+import CheckoutBillingWarning from '/snippets/checkout-billing-warning.mdx';
 import FeatureBeta from '/snippets/feature-beta.mdx';
 
 <FeatureBeta />
+
+<CheckoutBillingWarning />
+
+Get Checkout Session returns the itemized breakdown even with the default `include_payment=false`. Set `include_payment=true` to also retrieve the hosted URL or Stripe PaymentIntent details while the session is unpaid.
+
+- `line_items` lists the charges in display order. Sum their `amount_minor` values for the pre-tax subtotal in US cents.
+- `tax_amount_minor` is the sales tax in cents. Add it to the subtotal to get the total due. A value of `0` means no tax is due.
+
+Both fields are `null` in create and confirm responses and in webhooks.
+
+<Accordion title="Example breakdown with two charges paid directly to a lab">
+  Check `payee.type` on each line. When it is `lab`, use `payee.name` in the disclosure. Here, both lab testing and the blood draw must show **Paid directly to Example Lab**.
+
+  ```json
+  {
+    "line_items": [
+      { "code": "order", "amount_minor": 1619, "currency": "USD" },
+      {
+        "code": "lab", "amount_minor": 12000, "currency": "USD",
+        "payee": { "type": "lab", "name": "Example Lab" }
+      },
+      {
+        "code": "phlebotomy", "amount_minor": 1000, "currency": "USD",
+        "payee": { "type": "lab", "name": "Example Lab" }
+      },
+      { "code": "physician", "amount_minor": 700, "currency": "USD" }
+    ],
+    "tax_amount_minor": 200
+  }
+  ```
+</Accordion>

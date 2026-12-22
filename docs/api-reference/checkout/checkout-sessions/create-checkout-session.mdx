@@ -3,6 +3,13 @@ title: "Create Checkout Session"
 description: "Create a checkout session for a quote via the Junction API. Requires authentication with your team API key."
 openapi: "POST /checkout/v1/session"
 ---
+import CheckoutBillingWarning from '/snippets/checkout-billing-warning.mdx';
 import FeatureBeta from '/snippets/feature-beta.mdx';
 
 <FeatureBeta />
+
+Choose [hosted checkout](/checkout/collecting-payment#hosted-checkout) or set `payment.flow` to `stripe_payment_intent` for the [Stripe Elements SDK](/checkout/collecting-payment#stripe-elements-sdk).
+
+This response sets `line_items` and `tax_amount_minor` to `null`. Before presenting the embedded payment form, call [Get Checkout Session](/api-reference/checkout/checkout-sessions/get-checkout-session) with the session ID.
+
+<CheckoutBillingWarning />

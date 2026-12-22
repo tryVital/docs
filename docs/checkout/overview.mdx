@@ -3,11 +3,12 @@ title: "Overview"
 description: "Collect payment from patients before Junction places their lab orders."
 ---
 
+import CheckoutStripeAgreement from '/snippets/checkout-stripe-agreement.mdx';
 import FeatureBeta from '/snippets/feature-beta.mdx';
 
 <FeatureBeta />
 
-Junction Checkout lets patients pay for lab testing, collection, and your services in one checkout. Junction collects payment as the [merchant of record](/checkout/legal-relationships) and places the lab order after the patient authorizes payment.
+Junction Checkout lets patients pay for lab testing, collection, and your services in one checkout. Junction acts as the [merchant of record](/checkout/legal-relationships) and places the lab order after the patient authorizes payment.
 
 ## From checkout to payout
 
@@ -110,9 +111,13 @@ Junction adds the payout fee **on top of your share** when it calculates the pat
 
 ## How one payment covers two parties
 
-With a Junction lab account, the standard **two-way split** sends your service fee to your [payout account](/checkout/payout-accounts). Junction pays the lab and collection providers separately and remits applicable sales tax.
+With a Junction lab account, the patient makes one payment for Junction's services and yours. In a standard **two-way split**, Stripe receives the payment in Junction's Stripe Platform account and transfers your service fee to [your Stripe payout account](/checkout/payout-accounts). Stripe holds your share there until payout to your bank.
 
-![Junction collects the patient payment, transfers your service fee to your Stripe payout account, pays providers separately, and remits sales tax.](/img/checkout/two-way-payment.svg)
+As the [merchant of record](/checkout/legal-relationships), Junction pays the lab and collection providers separately and remits applicable sales tax.
+
+![The patient pays \$155.19 into Junction’s Stripe Platform account. Stripe transfers the \$10 service fee to your payout account and pays available funds to your bank. Junction pays providers separately and remits sales tax.](/img/checkout/two-way-payment.svg)
+
+<CheckoutStripeAgreement />
 
 See [How pricing works](/checkout/how-pricing-works) for an example of how each line on a patient's receipt breaks down, or review the [daily payout schedule](/checkout/payouts#payout-schedule) to see when your share goes to your bank.
 
@@ -122,7 +127,7 @@ Choose a walkthrough to place your first order in Sandbox.
 
 <CardGroup cols={2}>
   <Card title="Working with dynamic quotes" icon="sliders" href="/checkout/working-with-dynamic-quotes">
-    Price the patient's selection of markers at checkout.
+    Price a lab test for the patient's state and collection network.
   </Card>
   <Card title="Working with static quotes" icon="file-lines" href="/checkout/working-with-static-quotes">
     Reuse a preconfigured quote for a contracted panel.
@@ -131,13 +136,13 @@ Choose a walkthrough to place your first order in Sandbox.
 
 <Steps>
   <Step title="Create or reuse a quote">
-    Use a [cached dynamic quote](/checkout/caching-quotes) or a [static quote](/checkout/managing-quotes#reuse-a-static-quote) that matches the patient's tests, collection method, and state. If patients [build their own panel](/lab/workflow/ordering#choose-markers-à-la-carte), [create a dynamic quote](/checkout/managing-quotes#create-a-dynamic-quote) for their selected markers. You can include an approved [addendum](/checkout/addendums) when creating a dynamic quote to charge for your own services.
+    Use a [cached dynamic quote](/checkout/caching-quotes) or a [static quote](/checkout/managing-quotes#reuse-a-static-quote) that matches the patient's tests, collection method, and state. You can include an approved [addendum](/checkout/addendums) when creating a dynamic quote to charge for your own services.
   </Step>
   <Step title="Start checkout">
     [Create a checkout session](/checkout/collecting-payment) with the quote ID and patient details. If the patient picks a time before paying, [hold the appointment](/checkout/holding-appointments) at a participating Patient Service Center (PSC) during checkout.
   </Step>
   <Step title="Collect payment">
-    Send the patient to [Junction's hosted checkout](/checkout/collecting-payment#hosted-checkout). Junction calculates applicable sales tax using the patient's residential address. The patient reviews the total and authorizes payment.
+    Open [hosted checkout](/checkout/collecting-payment#hosted-checkout) or embed payment directly in your web or mobile app with the [Stripe Elements SDK](/checkout/collecting-payment#stripe-elements-sdk). Junction calculates applicable sales tax using the patient's residential address. The patient reviews the total and authorizes payment.
   </Step>
   <Step title="Track the order">
     Junction places the order after payment authorization and attaches any held appointment. Use the session's `order_id` to track fulfillment. Once Junction captures payment, you can retrieve the patient's [receipt](/checkout/receipts).

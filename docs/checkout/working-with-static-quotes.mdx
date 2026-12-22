@@ -17,7 +17,7 @@ Use a [static quote](/checkout/managing-quotes#reuse-a-static-quote) when Juncti
   **You can reuse the same quote ID across multiple checkout sessions and patients.** For example, if ten patients select the same panel and meet the quote's terms, use one quote ID to create ten separate checkout sessions.
 </Tip>
 
-This walkthrough uses a California walk-in panel. If your patients [select their own markers](/lab/workflow/ordering#choose-markers-à-la-carte), follow [Working with dynamic quotes](/checkout/working-with-dynamic-quotes).
+This walkthrough uses a California walk-in panel. If you need to price a panel on demand, follow [Working with dynamic quotes](/checkout/working-with-dynamic-quotes).
 
 ## Place a Sandbox order
 
@@ -37,27 +37,26 @@ This walkthrough uses a California walk-in panel. If your patients [select their
     ```bash cURL
     read -r -p 'Sandbox static quote ID: ' static_quote_id
     quote=$(api "/checkout/v1/quote/$static_quote_id")
-    jq '{
-      id, expires_at, order_set, modality, us_state, priority,
-      walk_in_collection_networks,
-      subtotal_cents: ([.line_items[].amount_minor] | add)
-    }' <<< "$quote"
+    jq '{id, expires_at, order_set, variants: [.variants[] | {
+      conditions, subtotal_cents: ([.line_items[].amount_minor] | add)
+    }]}' <<< "$quote"
     ```
 
     ```python Python
     quote = client.checkout.get_quote(os.environ["JUNCTION_STATIC_QUOTE_ID"])
-    subtotal_cents = sum(item.amount_minor for item in quote.line_items)
-    print(quote.id, quote.expires_at, quote.order_set, subtotal_cents)
-    print(quote.modality, quote.us_state, quote.priority, quote.walk_in_collection_networks)
+    print(quote.id, quote.expires_at, quote.order_set)
+    for variant in quote.variants:
+        print(variant.conditions, sum(item.amount_minor for item in variant.line_items))
     ```
 
     ```typescript TypeScript
     const quote = await client.checkout.getQuote({
       quoteId: process.env.JUNCTION_STATIC_QUOTE_ID!,
     });
-    const subtotalCents = quote.lineItems.reduce((sum, item) => sum + item.amountMinor, 0);
-    console.log(quote.id, quote.expiresAt, quote.orderSet, subtotalCents);
-    console.log(quote.modality, quote.usState, quote.priority, quote.walkInCollectionNetworks);
+    console.log(quote.id, quote.expiresAt, quote.orderSet);
+    for (const variant of quote.variants) {
+      console.log(variant.conditions, variant.lineItems.reduce((sum, item) => sum + item.amountMinor, 0));
+    }
     ```
 
     ```go Go
@@ -65,32 +64,35 @@ This walkthrough uses a California walk-in panel. If your patients [select their
         QuoteId: os.Getenv("JUNCTION_STATIC_QUOTE_ID"),
     })
     if err != nil { panic(err) }
-    subtotalCents := 0
-    for _, item := range quote.LineItems { subtotalCents += item.AmountMinor }
-    fmt.Println(quote.Id, quote.ExpiresAt, quote.OrderSet, subtotalCents)
-    fmt.Println(quote.Modality, quote.UsState, quote.Priority, quote.WalkInCollectionNetworks)
+    fmt.Println(quote.Id, quote.ExpiresAt, quote.OrderSet)
+    for _, variant := range quote.Variants {
+        subtotalCents := 0
+        for _, item := range variant.LineItems { subtotalCents += item.AmountMinor }
+        fmt.Println(variant.Conditions, subtotalCents)
+    }
     ```
 
     ```java Java
     var quote = client.checkout().getQuote(System.getenv("JUNCTION_STATIC_QUOTE_ID"));
-    int subtotalCents = quote.getLineItems().stream()
-        .mapToInt(CheckoutQuoteLineItem::getAmountMinor).sum();
-    System.out.println(quote.getId() + " " + quote.getExpiresAt());
-    System.out.println(quote.getOrderSet() + " " + subtotalCents);
-    System.out.println(quote.getModality() + " " + quote.getUsState() + " "
-        + quote.getPriority() + " " + quote.getWalkInCollectionNetworks());
+    System.out.println(quote.getId() + " " + quote.getExpiresAt() + " " + quote.getOrderSet());
+    for (var variant : quote.getVariants()) {
+        int subtotalCents = variant.getLineItems().stream()
+            .mapToInt(CheckoutQuoteLineItem::getAmountMinor).sum();
+        System.out.println(variant.getConditions() + " " + subtotalCents);
+    }
     ```
 
     </CodeGroup>
   </Step>
   <Step title="Match the quote to the patient">
-    Check these fields before showing the [pre-tax subtotal](/checkout/how-pricing-works). Junction calculates any sales tax at checkout using the patient's residential address.
+    Check the panel and expiration, then compare each variant's conditions with the patient's selections. Show the [pre-tax subtotal](/checkout/how-pricing-works) for the [matching variant](/checkout/managing-quotes#match-a-price-to-the-patient) only. Junction calculates any sales tax at checkout using the patient's residential address.
 
     | Field | What to check |
     | --- | --- |
-    | `order_set` and `priority` | The tests and priority match the offer the patient selected. |
-    | `modality` and `us_state` | The example uses `walk_in_test` and `CA`. If your quote covers another state, use a matching Sandbox patient and address. |
-    | `walk_in_collection_networks` | If the quote specifies a network, the patient's selected location belongs to it. |
+    | `order_set` | The lab test ID and version match the panel the patient selected. |
+    | `conditions.lab_service_tier` | The patient chose `standard` or `priority` service. Match their choice. |
+    | `conditions.collection_method` and `conditions.us_states` | Look for `walk_in_test` and a list that includes `CA`. For another state, use a matching Sandbox address. |
+    | `conditions.collection_network` | If set, the patient's selected location belongs to this network. |
     | `expires_at` | The quote is still valid. If it has expired, request a replacement from your customer success manager. |
 
     Static quotes [cannot be refined](/checkout/managing-quotes#reuse-a-static-quote). If the selection doesn't match, use another configured quote or request a replacement before continuing.
