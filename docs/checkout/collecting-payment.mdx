@@ -176,16 +176,14 @@ Before enabling payment, call [Get Checkout Session](/api-reference/checkout/che
 
 ![Two checkout summaries, each totaling \$155.19. The first shows “Paid directly to Example Lab” under lab testing only. The second repeats it under both lab testing and the blood draw.](/img/checkout/lab-payee-disclosures.svg)
 
-The itemized breakdown uses two fields that Junction sets together. All amounts are in US cents.
+Get Checkout Session returns the following fields together, even when `include_payment` is `false`. All amounts are in US cents.
 
 | Field | How to display it |
 | --- | --- |
 | `line_items` | The saved quote's patient-facing charges in display order. Show each entry on its own line with its `amount_minor` formatted in `currency` (`USD`). Include `payee.name` when provided. |
-| `tax_amount_minor` | The session's sales tax. Show it separately below the pre-tax subtotal. A value of `0` means no tax is due. |
+| `tax_amount_minor` | The session's sales tax. Show it separately below the pre-tax subtotal. |
 
-<Note>
-  The public API schema doesn't yet include these fields. If either field is missing or `null`, keep payment disabled and use [hosted checkout](#hosted-checkout). Never assume missing tax is zero.
-</Note>
+Both fields are `null` in Create Checkout Session and Confirm Checkout Session responses and in webhooks. Fetch the session by ID to get the breakdown. A `null` tax amount means the breakdown is absent. Only `0` means no tax is due.
 
 Use each item's `code` to label the charge. Preserve the order and amounts Junction returns, even when several lines have the same payee. Never combine or hide charges.
 

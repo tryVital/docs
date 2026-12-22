@@ -8,6 +8,8 @@ import FeatureBeta from '/snippets/feature-beta.mdx';
 
 <FeatureBeta />
 
-Set `include_payment=true` to retrieve the hosted URL or Stripe PaymentIntent details while the session is unpaid. This option controls payment details only. The public schema doesn't yet include `line_items` or `tax_amount_minor`.
+`line_items` contains the quote's charges in display order. Sum their `amount_minor` values for the pre-tax subtotal, then add `tax_amount_minor` in cents to get the total due. Whenever `line_items` is `null`, `tax_amount_minor` is also `null`.
+
+Set `include_payment=true` to also retrieve the hosted URL or Stripe PaymentIntent details while the session is unpaid. You can retrieve the breakdown with the default `include_payment=false`.
 
 <CheckoutBillingWarning />
