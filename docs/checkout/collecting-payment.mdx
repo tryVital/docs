@@ -10,7 +10,7 @@ import FeatureBeta from '/snippets/feature-beta.mdx';
 | Payment flow | Where the patient pays |
 | --- | --- |
 | [Hosted checkout](#hosted-checkout) | On a Junction payment page that your web or mobile app opens in a browser. |
-| [Stripe Elements](#stripe-elements) | In your web app. You display the itemized charges, collect payment with Stripe's Payment Element, and confirm the session with Junction. |
+| [Stripe Elements SDK](#stripe-elements-sdk) | In your web app. You display the itemized charges, collect payment with Stripe's Payment Element, and confirm the session with Junction. |
 
 ## Create a session
 
@@ -31,7 +31,7 @@ Send a unique `X-Idempotency-Key` header for each checkout attempt. Reuse it whe
 | --- | --- |
 | `checkout_session_id` | Save this ID on your backend to check payment and order status. |
 | `pay_before` | Show the patient this deadline. The session expires at quote expiry or 24 hours after creation, whichever comes first. |
-| `payment` | Check `payment.flow`. Hosted checkout returns `checkout_url`. Stripe Elements uses `publishable_key` and `client_secret`. |
+| `payment` | Check `payment.flow`. Hosted checkout returns `checkout_url`. The Stripe Elements SDK uses `publishable_key` and `client_secret`. |
 
 To retrieve payment details again while the session is unpaid, call [Get Checkout Session](/api-reference/checkout/checkout-sessions/get-checkout-session) with `include_payment=true`. The default is `false`. In webhooks, `payment` is null.
 
@@ -146,7 +146,7 @@ sequenceDiagram
 
 If you set `payment.patient_experience` to `full`, omit `payment.success_url`.
 
-## Stripe Elements
+## Stripe Elements SDK
 
 <Warning>
   **Show the full price breakdown before the patient can authorize payment.** To support compliance with state patient billing transparency requirements, your app must faithfully reproduce the breakdown from [Get Checkout Session](/api-reference/checkout/checkout-sessions/get-checkout-session).
@@ -156,7 +156,7 @@ If you set `payment.patient_experience` to `full`, omit `payment.success_url`.
 
 ### Create an embedded session
 
-Use this `payment` object in the [session request](#create-a-session). Stripe Elements uses the `stripe_payment_intent` flow. Junction rejects the retired value `stripe_elements`. Omit `success_url` and `cancel_url` for this flow.
+Use this `payment` object in the [session request](#create-a-session). The Stripe Elements SDK uses the `stripe_payment_intent` flow. Junction rejects the retired value `stripe_elements`. Omit `success_url` and `cancel_url` for this flow.
 
 ```json
 {
