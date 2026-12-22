@@ -172,6 +172,16 @@ Save `checkout_session_id` on your backend with the patient's checkout attempt. 
 
 Before the patient authorizes payment, show each charge separately in the order returned by [Get Checkout Session](/api-reference/checkout/checkout-sessions/get-checkout-session). Follow the charges with the subtotal, sales tax, and total due.
 
+Use each line's `code` to label the service and its `payee` to identify who receives payment.
+
+| Code | Patient-facing label | What the charge covers |
+| --- | --- | --- |
+| `order` | Order fee | Services bundled into the order price, such as testing or collection when billed together. |
+| `lab` | Lab testing | Laboratory tests billed separately from the order fee. |
+| `phlebotomy` | Blood draw | Collecting the patient's blood sample. |
+| `priority` | Priority service | The additional cost of priority lab processing. |
+| `physician` | Physician fee | Physician services associated with the order. |
+
 <Warning>
   For every charge paid to a lab, you must display `Paid directly to {lab_name}` next to the charge.
 </Warning>
