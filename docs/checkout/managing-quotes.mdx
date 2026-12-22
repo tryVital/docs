@@ -7,31 +7,23 @@ import FeatureBeta from '/snippets/feature-beta.mdx';
 
 <FeatureBeta />
 
-**We recommend [lab test templates with automatic checkout quotes](/checkout/working-with-lab-test-templates) for panels you sell.** Junction generates and refreshes the template's quotes, and your teams create checkout sessions with the template ID or its lab test ID instead of a quote ID.
-
 **You can reuse both dynamic and static quotes across multiple checkout sessions and patients.** Use the same `quote_id` while the quote remains valid and the order details match. [Create a separate checkout session](/checkout/collecting-payment#create-a-session) for each patient.
 
 | Quote type | How you get a quote | Example of reuse |
 | --- | --- | --- |
-| [Lab test template](/checkout/working-with-lab-test-templates) (recommended) | Junction generates and refreshes quotes for an organization panel that has automatic checkout quotes turned on. | Two California patients select the same organization panel. Create both checkout sessions with the template ID. Junction resolves each to the template's latest California quote. |
-| [Dynamic](#create-a-dynamic-quote) | The [Quote API](/api-reference/checkout/quotes/create-quote) instantly prices a combination of markers from Junction's lab compendiums. | Two California patients select the same Quest walk-in panel from your catalog. Use the [cached quote](/checkout/caching-quotes) for both checkouts. |
+| [Dynamic](#create-a-dynamic-quote) | The [Quote API](/api-reference/checkout/quotes/create-quote) instantly prices a single lab test for the selected state and collection options. | Two California patients select the same Quest walk-in panel from your catalog. Use the [cached quote](/checkout/caching-quotes) for both checkouts. |
 | [Static](#reuse-a-static-quote) | Junction preloads quotes for your organization based on your contract. | Two California patients select the same contracted panel. Use the panel's preconfigured California quote for both checkouts. |
-
-{/* TODO(unconfirmed): open decision 4, one current template quote per state; the template row's per-state example depends on it. */}
 
 Quotes show pre-tax prices. Junction calculates applicable sales tax at checkout based on each patient's residential address.
 
 ## Create a dynamic quote
 
-<Tip>
-  For panels you sell repeatedly, we recommend [lab test templates with automatic checkout quotes](/checkout/working-with-lab-test-templates) instead, unless you need precise control or you have to create checkouts on the fly for a la carte order.
-</Tip>
-
 [Create a quote](/api-reference/checkout/quotes/create-quote) using the patient's selections.
 
 | Request field | What to send |
 | --- | --- |
-| `order_set` | Panel IDs in `lab_test_ids` or individual marker IDs in `add_on.marker_ids`. |
+| `order_set` | Set `type` to `single_lab_test` and `lab_test_id` to the panel UUID. Checkout accepts one panel per quote. |
+| `lab_account_id` (optional) | To use your own lab account, send its ID at the top level of the request. |
 | `modality` | `walk_in_test` for a visit to a Patient Service Center (PSC). This is the only [modality currently supported by Junction Checkout](/checkout/overview#supported-modalities). |
 | `priority` | `true` for a priority order or `false` for a standard order. |
 | `us_state` | The two-letter code for the patient's state of residence, such as `CA` for California. |
@@ -42,11 +34,12 @@ Quotes show pre-tax prices. Junction calculates applicable sales tax at checkout
 | --- | --- |
 | `id` | Save the quote ID. When the patient accepts the price, pass it as `quote_id` to [create a checkout session](/api-reference/checkout/checkout-sessions/create-checkout-session). |
 | `expires_at` | Check that the quote is still valid. Dynamic quotes expire after seven days. Checkout has its own payment deadline, `pay_before`. |
-| `line_items` | Show the [pre-tax subtotal](/checkout/how-pricing-works) to the patient. |
+| `order_set` | Check the returned `lab_test_id` and `lab_test_version`. For a template-managed panel, `lab_test_template_id` identifies the template. |
+| `variants` | Find the [matching price](#match-a-price-to-the-patient) and show its pre-tax subtotal. |
 | `payout_tier` | The [payout tier](/checkout/payouts#how-the-tier-affects-a-quote) used to price your payout, such as `standard` or `instant`. This can be `null` if there's no payout fee. |
 
 <Tip>
-  For catalog panels with dynamic pricing, [refresh quotes daily](/checkout/caching-quotes). When patients [choose markers à la carte](/lab/workflow/ordering#choose-markers-à-la-carte), request a quote once they finish selecting markers.
+  For catalog panels with dynamic pricing, [refresh quotes daily](/checkout/caching-quotes).
 </Tip>
 
 ### Choose a walk-in collection network
@@ -63,10 +56,16 @@ If the lab or your organization receives the lab fee, `walk_in_collection_networ
 | What changed? | What to do |
 | --- | --- |
 | Priority or walk-in collection network | [Refine the quote](/api-reference/checkout/quotes/refine-quote). You can add or replace a network. |
-| Tests, markers, lab account, state, collection method, or addendum | Create a new quote. Also create a new quote to remove a network. |
+| Panel, lab account, state, collection method, or addendum | Create a new quote. Also create a new quote to remove a network. |
 | The quote expired or Junction reports it as stale | Create a new quote using the patient's current selections. |
 
 Refining a quote returns a new quote with its own ID and expiration. Its `parent_id` points to the original quote. Show the updated subtotal and use the new ID at checkout.
+
+## Match a price to the patient
+
+Each entry in `variants` pairs a set of `conditions` with its own `line_items`. For both dynamic and static quotes, check that the patient's state appears in `conditions.us_states` and that `collection_method` and `lab_service_tier` match the selection. The tier is `standard` or `priority`. If `collection_network` is set, check the patient's network too.
+
+Sum `amount_minor` across **only the matching variant's line items** for the [pre-tax subtotal](/checkout/how-pricing-works). If no variant matches, get a matching quote before starting checkout. Pass the quote's `id` as `quote_id`.
 
 ## Reuse a static quote
 

@@ -122,7 +122,7 @@ Choose a walkthrough to place your first order in Sandbox.
 
 <CardGroup cols={2}>
   <Card title="Working with dynamic quotes" icon="sliders" href="/checkout/working-with-dynamic-quotes">
-    Price the patient's selection of markers at checkout.
+    Price a lab test for the patient's state and collection network.
   </Card>
   <Card title="Working with static quotes" icon="file-lines" href="/checkout/working-with-static-quotes">
     Reuse a preconfigured quote for a contracted panel.
@@ -131,13 +131,13 @@ Choose a walkthrough to place your first order in Sandbox.
 
 <Steps>
   <Step title="Create or reuse a quote">
-    Use a [cached dynamic quote](/checkout/caching-quotes) or a [static quote](/checkout/managing-quotes#reuse-a-static-quote) that matches the patient's tests, collection method, and state. If patients [build their own panel](/lab/workflow/ordering#choose-markers-à-la-carte), [create a dynamic quote](/checkout/managing-quotes#create-a-dynamic-quote) for their selected markers. You can include an approved [addendum](/checkout/addendums) when creating a dynamic quote to charge for your own services.
+    Use a [cached dynamic quote](/checkout/caching-quotes) or a [static quote](/checkout/managing-quotes#reuse-a-static-quote) that matches the patient's tests, collection method, and state. You can include an approved [addendum](/checkout/addendums) when creating a dynamic quote to charge for your own services.
   </Step>
   <Step title="Start checkout">
     [Create a checkout session](/checkout/collecting-payment) with the quote ID and patient details. If the patient picks a time before paying, [hold the appointment](/checkout/holding-appointments) at a participating Patient Service Center (PSC) during checkout.
   </Step>
   <Step title="Collect payment">
-    Send the patient to [Junction's hosted checkout](/checkout/collecting-payment#hosted-checkout). Junction calculates applicable sales tax using the patient's residential address. The patient reviews the total and authorizes payment.
+    Open [hosted checkout](/checkout/collecting-payment#hosted-checkout) or embed [Stripe Elements](/checkout/collecting-payment#stripe-elements) in your app. Junction calculates applicable sales tax using the patient's residential address. The patient reviews the total and authorizes payment.
   </Step>
   <Step title="Track the order">
     Junction places the order after payment authorization and attaches any held appointment. Use the session's `order_id` to track fulfillment. Once Junction captures payment, you can retrieve the patient's [receipt](/checkout/receipts).

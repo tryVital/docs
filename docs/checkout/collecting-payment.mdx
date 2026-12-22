@@ -10,6 +10,7 @@ import FeatureBeta from '/snippets/feature-beta.mdx';
 | Payment flow | Where the patient pays |
 | --- | --- |
 | [Hosted checkout](#hosted-checkout) | On a Junction payment page that your web or mobile app opens in a browser. |
+| [Stripe Elements](#stripe-elements) | In your web app. You display the itemized charges, collect payment with Stripe's Payment Element, and confirm the session with Junction. |
 
 ## Create a session
 
@@ -20,8 +21,8 @@ Your team needs an [active payout account](/checkout/payout-accounts) to [create
 | `quote_id` | The ID of a valid quote for the patient's selections. If you [cache catalog prices](/checkout/caching-quotes#use-the-displayed-price-at-checkout), check how much time remains before the quote expires. |
 | `user_id` | The patient's Junction user ID. |
 | `patient_details` | The patient's personal and contact information. |
-| `patient_address` | The patient's residential address for [sales tax](/checkout/sales-tax). If the state differs from the quote's `us_state`, [select or create a matching quote](/checkout/managing-quotes). |
-| `payment` | Set `channel` to `stripe` and `flow` to `hosted_checkout`. |
+| `patient_address` | The patient's residential address for [sales tax](/checkout/sales-tax). If the state falls outside the selected variant's `conditions.us_states`, [select or create a matching quote](/checkout/managing-quotes). |
+| `payment` | Set `channel` to `stripe` and choose `hosted_checkout` or `stripe_payment_intent` for `flow`. |
 | `appointment` (optional) | The selected slot and notes if you want to [hold an appointment](/checkout/holding-appointments). |
 
 Send a unique `X-Idempotency-Key` header for each checkout attempt. Reuse it when retrying after a timeout. Without it, each request starts a new session.
@@ -30,9 +31,9 @@ Send a unique `X-Idempotency-Key` header for each checkout attempt. Reuse it whe
 | --- | --- |
 | `checkout_session_id` | Save this ID on your backend to check payment and order status. |
 | `pay_before` | Show the patient this deadline. The session expires at quote expiry or 24 hours after creation, whichever comes first. |
-| `payment` | Open `payment.checkout_url` in the patient's browser while the session is unpaid. |
+| `payment` | Check `payment.flow`. Hosted checkout returns `checkout_url`. Stripe Elements uses `publishable_key` and `client_secret`. |
 
-Before the patient authorizes payment, show the order fee and any applicable physician fee on separate lines. The [quoted pre-tax subtotal](/checkout/how-pricing-works#example-walk-in-panel) already includes both fees.
+To retrieve payment details again while the session is unpaid, call [Get Checkout Session](/api-reference/checkout/checkout-sessions/get-checkout-session) with `include_payment=true`. The default is `false`. In webhooks, `payment` is null.
 
 ## Hosted checkout
 
@@ -145,11 +146,83 @@ sequenceDiagram
 
 If you set `payment.patient_experience` to `full`, omit `payment.success_url`.
 
+## Stripe Elements
+
+<Warning>
+  **Show the full price breakdown before the patient can authorize payment.** To support compliance with state patient billing transparency requirements, your app must faithfully reproduce the breakdown from [Get Checkout Session](/api-reference/checkout/checkout-sessions/get-checkout-session).
+
+  The current public session schema omits line items and tax. Use [hosted checkout](#hosted-checkout) unless you can retrieve the complete breakdown. If any details are missing, keep the payment form disabled. A cached quote only gives you a pre-tax price.
+</Warning>
+
+### Create an embedded session
+
+Use this `payment` object in the [session request](#create-a-session). Stripe Elements uses the `stripe_payment_intent` flow. Junction rejects the retired value `stripe_elements`. Omit `success_url` and `cancel_url` for this flow.
+
+```json
+{
+  "payment": {
+    "channel": "stripe",
+    "flow": "stripe_payment_intent"
+  }
+}
+```
+
+Save `checkout_session_id` on your backend with the patient's checkout attempt. Junction creates the Stripe PaymentIntent. Pass `payment.publishable_key` and `payment.client_secret` only to the patient completing that session over HTTPS. Keep your Junction API key on the server and exclude client secrets from logs and analytics.
+
+### Display the itemized charges
+
+Retrieve the session on your backend before enabling the payment form. Check that it belongs to the patient, is still `unpaid`, and hasn't reached `pay_before`.
+
+- Display every charge in the order returned. Preserve the label, amount, currency, and any named payee for each line.
+- Never combine or hide charges. For example, if the session lists lab testing, a blood draw, and physician services, show all three even when two have the same payee.
+- Show the subtotal, applicable sales tax, and total due next to the payment form. If the amounts don't reconcile, stop checkout. Never estimate tax or replace the breakdown with a single total.
+
+### Collect payment in the browser
+
+After you display the breakdown, mount the [Stripe Payment Element](https://docs.stripe.com/payments/payment-element) inside your form. This example uses `@stripe/stripe-js`, a form with ID `checkout`, a container with ID `payment-element`, a submit button, and a message area with ID `payment-error`.
+
+```javascript
+import { loadStripe } from "@stripe/stripe-js";
+
+const stripe = await loadStripe(payment.publishable_key);
+if (!stripe) throw new Error("Stripe failed to load");
+const elements = stripe.elements({ clientSecret: payment.client_secret });
+elements.create("payment").mount("#payment-element");
+
+const form = document.querySelector("#checkout");
+const button = form.querySelector("button");
+form.addEventListener("submit", async (event) => {
+  event.preventDefault();
+  button.disabled = true;
+  const { error } = await stripe.confirmPayment({
+    elements,
+    confirmParams: { return_url: new URL("/checkout/return", location.origin).href },
+  });
+  if (error) {
+    document.querySelector("#payment-error").textContent = error.message;
+    button.disabled = false;
+  }
+});
+```
+
+[Stripe.js](https://docs.stripe.com/js/payment_intents/confirm_payment) handles any additional authentication and redirects the patient to your return page. Use your app's saved checkout attempt to look up the Junction session ID.
+
+### Confirm with Junction
+
+When the patient returns, have your backend call [Confirm Checkout Session](/api-reference/checkout/checkout-sessions/confirm-checkout-session). This example uses the [Sandbox helper](/checkout/working-with-dynamic-quotes) and the saved Junction session ID.
+
+```bash cURL
+api "/checkout/v1/session/${session_id:?Set the session ID}/confirm" -X POST \
+  | jq '{status, order_id}'
+```
+
+Junction verifies the authorization with Stripe and returns the current session. Check `status` and `order_id` before showing an order confirmation. Listen for updates even if the patient closes the browser before returning.
+
 ## Check order placement
 
 Junction handles payment confirmation during hosted checkout. To check whether Junction placed the order, [retrieve the session](/api-reference/checkout/checkout-sessions/get-checkout-session) using the ID you saved for the patient or [configure webhooks](/webhooks/introduction) to receive [`checkout.session.updated`](/event-catalog/checkout.session.updated).
 
-Only authenticated session endpoints return the checkout URL, and only while the session is unpaid. Webhooks omit it.
+[Get Checkout Session](/api-reference/checkout/checkout-sessions/get-checkout-session) can briefly return `404` immediately after creation. Retry with the same session ID.
 
 | Session status | What to do |
 | --- | --- |

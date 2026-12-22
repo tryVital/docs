@@ -7,6 +7,8 @@ import FeatureBeta from '/snippets/feature-beta.mdx';
 
 <FeatureBeta />
 
+> Draft. The public API currently requires `quote_id` for every session. The template settings and session lookup options below are proposals.
+
 **Lab test templates with automatic checkout quotes are the recommended way to sell a panel through Junction Checkout.** You turn on automatic checkout quotes on an [organization-managed lab test template](/lab/workflow/organization-managed-lab-test-templates), and Junction generates its quotes and keeps them valid. Your teams create checkout sessions with the template ID or its lab test ID, so they never need to create, cache, or refresh a quote ID.
 
 | Who | What they do |
@@ -28,12 +30,10 @@ A template quote is an ordinary checkout quote. Its ID identifies one price and 
 
 Each quote prices exactly one panel, the template's shared lab test, with no add-on markers. The quote's `order_set` names the lab test, the pinned lab test version, and the template that manages it.
 
-{/* TODO(unconfirmed): quote order set shape. Spec "Quote order set" proposes an `order_set.lab_tests[]` array with `lab_test_template_version`; vital-mono PR #22242 (unmerged) instead returns `order_set: { type: "single_panel", lab_test_id, lab_test_version, lab_test_template_id }`. Example below follows #22242. */}
-
 ```json
 {
   "order_set": {
-    "type": "single_panel",
+    "type": "single_lab_test",
     "lab_test_id": "86a11f4a-305b-465b-a2ea-f6ca8bc00541",
     "lab_test_version": 4,
     "lab_test_template_id": "5bc26975-4b95-434f-bf66-8de8d45bf524"
