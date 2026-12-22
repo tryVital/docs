@@ -170,6 +170,12 @@ Save `checkout_session_id` on your backend with the patient's checkout attempt. 
 
 Before enabling payment, call [Get Checkout Session](/api-reference/checkout/checkout-sessions/get-checkout-session) from your backend. Verify that the session belongs to the patient, is still `unpaid`, and hasn't reached `pay_before`.
 
+<Warning>
+  **For every line item where `payee.type` is `lab`, you must display `Paid directly to {lab_name}` next to that charge before the patient authorizes payment.** Replace `{lab_name}` with the item's `payee.name`. Check the payee on every line, including blood draws and priority fees, even when several charges go to the same lab.
+</Warning>
+
+![Two checkout summaries, each totaling \$155.19. The first shows “Paid directly to Example Lab” under lab testing only. The second repeats it under both lab testing and the blood draw.](/img/checkout/lab-payee-disclosures.svg)
+
 The itemized breakdown uses two fields that Junction sets together. All amounts are in US cents.
 
 | Field | How to display it |
@@ -193,25 +199,25 @@ Use each item's `code` to label the charge. Preserve the order and amounts Junct
 
 Sum the `amount_minor` values to get the pre-tax subtotal. Add `tax_amount_minor` once to get the total due. Show the subtotal, sales tax, and total alongside the charges before the patient authorizes payment.
 
-For example, the [walk-in panel](/checkout/how-pricing-works#example-walk-in-panel) has this breakdown.
+The following example matches the checkout summary on the right. Both the `lab` and `phlebotomy` lines have `payee.type` set to `lab`, so each must display **Paid directly to Example Lab**.
 
 ```json
 {
   "line_items": [
-    { "code": "order", "amount_minor": 14619, "currency": "USD" },
+    { "code": "order", "amount_minor": 1619, "currency": "USD" },
+    {
+      "code": "lab", "amount_minor": 12000, "currency": "USD",
+      "payee": { "type": "lab", "name": "Example Lab" }
+    },
+    {
+      "code": "phlebotomy", "amount_minor": 1000, "currency": "USD",
+      "payee": { "type": "lab", "name": "Example Lab" }
+    },
     { "code": "physician", "amount_minor": 700, "currency": "USD" }
   ],
   "tax_amount_minor": 200
 }
 ```
-
-| Charge | Amount |
-| --- | ---: |
-| Order fee | \$146.19 |
-| Physician fee | \$7.00 |
-| Subtotal | \$153.19 |
-| Sales tax | \$2.00 |
-| **Total due** | **\$155.19** |
 
 ### Collect payment in the browser
 
