@@ -198,7 +198,7 @@ var payment = CheckoutSessionPayment.builder()
 
 </CodeGroup>
 
-Save `checkout_session_id` on your backend with the patient's checkout attempt. Junction creates the Stripe PaymentIntent. From the session response, send only `payment.publishable_key` and `payment.client_secret` to the patient's payment form over HTTPS. Keep your Junction API key on the server and exclude client secrets from logs and analytics.
+The [Create Checkout Session](/api-reference/checkout/checkout-sessions/create-checkout-session) response includes the Stripe account's publishable key (`payment.publishable_key`) and the PaymentIntent's client secret (`payment.client_secret`). Use both to initialize the embedded payment form with the Stripe Elements SDK.
 
 ### Display the itemized charges
 
@@ -232,7 +232,9 @@ The same service can have different payees. In both examples, the lab receives t
 
 ### Collect payment in the browser
 
-After you display the breakdown, mount the [Stripe Payment Element](https://docs.stripe.com/payments/payment-element) inside your form. Here, `payment` contains the two fields from your backend using the API's snake_case names. This example uses `@stripe/stripe-js`, a form with ID `checkout`, a container with ID `payment-element`, a submit button, and a message area with ID `payment-error`.
+Stripe.js supports multiple payment forms on the same page, even when they use different Stripe accounts. For each Junction checkout session, [create a separate `Stripe` client](https://docs.stripe.com/js/initializing) with the session's publishable key. Call `stripe.elements()` on that client with the matching client secret, then mount the [Payment Element](https://docs.stripe.com/payments/payment-element) in the form.
+
+This example uses the `payment` object from the session response. The `checkout` form contains a `payment-element` container, a submit button, and a `payment-error` message area.
 
 ```javascript
 import { loadStripe } from "@stripe/stripe-js";
@@ -258,7 +260,7 @@ form.addEventListener("submit", async (event) => {
 });
 ```
 
-[Stripe.js](https://docs.stripe.com/js/payment_intents/confirm_payment) handles any additional authentication and redirects the patient to your return page. Use your app's saved checkout attempt to look up the Junction session ID.
+[Stripe.js](https://docs.stripe.com/js/payment_intents/confirm_payment) handles any additional authentication and redirects the patient to your return page. Use the `checkout_session_id` you saved on your backend to [confirm the session with Junction](#confirm-with-junction).
 
 ### Collect payment in a mobile app
 
