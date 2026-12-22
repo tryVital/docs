@@ -3,11 +3,12 @@ title: "Overview"
 description: "Collect payment from patients before Junction places their lab orders."
 ---
 
+import CheckoutStripeAgreement from '/snippets/checkout-stripe-agreement.mdx';
 import FeatureBeta from '/snippets/feature-beta.mdx';
 
 <FeatureBeta />
 
-Junction Checkout lets patients pay for lab testing, collection, and your services in one checkout. Junction collects payment as the [merchant of record](/checkout/legal-relationships) and places the lab order after the patient authorizes payment.
+Junction Checkout lets patients pay for lab testing, collection, and your services in one checkout. Junction acts as the [merchant of record](/checkout/legal-relationships) and places the lab order after the patient authorizes payment.
 
 ## From checkout to payout
 
@@ -110,9 +111,13 @@ Junction adds the payout fee **on top of your share** when it calculates the pat
 
 ## How one payment covers two parties
 
-With a Junction lab account, the standard **two-way split** sends your service fee to your [payout account](/checkout/payout-accounts). Junction pays the lab and collection providers separately and remits applicable sales tax.
+With a Junction lab account, the patient makes one payment for Junction's services and yours. In a standard **two-way split**, Stripe receives the payment in Junction's Stripe account and transfers your service fee to [your Stripe payout account](/checkout/payout-accounts). Stripe holds your share there until payout to your bank.
 
-![Junction collects the patient payment, transfers your service fee to your Stripe payout account, pays providers separately, and remits sales tax.](/img/checkout/two-way-payment.svg)
+As the [merchant of record](/checkout/legal-relationships), Junction pays the lab and collection providers separately and remits applicable sales tax.
+
+![Stripe receives the patient payment in Junction’s Stripe account and transfers your service fee to your Stripe payout account for payout to your bank. Junction pays providers separately and remits sales tax.](/img/checkout/two-way-payment.svg)
+
+<CheckoutStripeAgreement />
 
 See [How pricing works](/checkout/how-pricing-works) for an example of how each line on a patient's receipt breaks down, or review the [daily payout schedule](/checkout/payouts#payout-schedule) to see when your share goes to your bank.
 
