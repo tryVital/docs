@@ -1,39 +1,53 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 350" width="760" height="350" role="img" aria-labelledby="title desc">
-  <title id="title">How a two-way payment works</title>
-  <desc id="desc">Stripe processes the patient payment in Junction’s Stripe Platform account and transfers your service fee to your Stripe payout account. Stripe holds your share until payout to your bank. Junction pays providers separately and remits applicable sales tax.</desc>
-  <defs>
-    <marker id="arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 8 4 0 8Z" fill="#364253"/></marker>
-    <marker id="fee" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 8 4 0 8Z" fill="#2348bf"/></marker>
-  </defs>
-  <rect width="760" height="350" rx="16" fill="#f8f7f3"/>
-  <g font-family="Arial, sans-serif" font-size="16" fill="#18212c">
-    <rect x="22" y="24" width="292" height="92" rx="10" fill="#fff" stroke="#c9c6bf"/>
-    <text x="168" y="61" text-anchor="middle" font-size="20" font-weight="bold">Patient checkout</text>
-    <text x="168" y="88" text-anchor="middle">Order + physician fee + tax</text>
-    <path d="M168 116V163" stroke="#364253" stroke-width="2" marker-end="url(#arrow)"/>
-    <rect x="22" y="167" width="292" height="108" rx="10" fill="#eaf0ff" stroke="#2348bf"/>
-    <g text-anchor="middle" fill="#18212c">
-      <text x="168" y="190" font-size="19" font-weight="bold">Junction’s Stripe <tspan x="168" y="211">Platform account</tspan></text>
-      <text x="168" y="236">Receives the patient payment</text>
-      <text x="168" y="259" fill="#2348bf">Stripe holds the funds</text>
+<svg xmlns="http://www.w3.org/2000/svg" width="860" height="448" viewBox="0 0 860 448" role="img" aria-labelledby="title desc">
+  <title id="title">How one patient payment covers two parties</title>
+  <desc id="desc">The patient pays $155.19 into Junction’s Stripe Platform account. Stripe transfers the $10 service fee to your payout account and pays available funds to your bank. Junction pays the lab and collection providers separately and remits sales tax.</desc>
+  <rect width="860" height="448" rx="16" fill="#f8f7f3"/>
+  <g font-family="Arial, sans-serif" text-anchor="middle" font-size="16" fill="#18212c">
+    <g id="patient">
+      <rect x="18" y="90" width="158" height="104" rx="10" fill="#fff" stroke="#c9c6bf"/>
+      <text x="97" y="121" font-size="20" font-weight="bold">Patient</text>
+      <text x="97" y="149">Pays once</text>
+      <text x="97" y="177" font-size="21" font-weight="bold">$155.19</text>
     </g>
-    <g stroke-width="2" fill="none">
-      <path d="M314 194H352V65H388" stroke="#2348bf" marker-end="url(#fee)"/>
-      <path d="M314 221H388" stroke="#364253" marker-end="url(#arrow)"/>
-      <path d="M314 248H352V300H388" stroke="#364253" marker-end="url(#arrow)"/>
+    <g id="stripe">
+      <rect x="264" y="18" width="292" height="376" rx="14" fill="#eaf0ff" stroke="#9eb4ef"/>
+      <text x="410" y="49" font-size="22" font-weight="bold" fill="#2348bf">Stripe</text>
+      <text x="410" y="72">Holds funds until payout</text>
+      <rect x="282" y="90" width="256" height="104" rx="10" fill="#3D1836"/>
+      <text fill="#fff" x="410" y="120" font-size="18" font-weight="bold">Junction’s Stripe <tspan x="410" y="142">Platform account</tspan></text>
+      <text fill="#fff" x="410" y="174">Receives the full payment</text>
+      <rect x="282" y="272" width="256" height="104" rx="10" fill="#fff" stroke="#2348bf"/>
+      <text x="410" y="303" font-size="19" font-weight="bold">Your payout account</text>
+      <text x="410" y="331">Receives your service fee</text>
+      <text x="410" y="359" font-size="21" font-weight="bold" fill="#2348bf">$10.00</text>
     </g>
-    <rect x="392" y="24" width="346" height="82" rx="10" fill="#fff" stroke="#2348bf"/>
-    <text x="565" y="56" text-anchor="middle" font-size="18" font-weight="bold" fill="#2348bf">Your Stripe payout account</text>
-    <text x="565" y="82" text-anchor="middle">Receives your service fee</text>
-    <path d="M436 106V135" stroke="#2348bf" fill="none" stroke-width="2" marker-end="url(#fee)"/>
-    <text x="454" y="127" fill="#2348bf" font-size="15">Daily payout of available funds</text>
-    <rect x="392" y="138" width="346" height="37" rx="8" fill="#eaf0ff"/>
-    <text x="565" y="162" text-anchor="middle" font-weight="bold">Your bank account</text>
-    <rect x="392" y="189" width="346" height="67" rx="9" fill="#fff" stroke="#c9c6bf"/>
-    <text x="565" y="215" text-anchor="middle" font-weight="bold">Lab and collection providers</text>
-    <text x="565" y="238" text-anchor="middle">Junction pays them separately</text>
-    <rect x="392" y="270" width="346" height="60" rx="9" fill="#ebeae5"/>
-    <text x="565" y="294" text-anchor="middle" font-weight="bold">Tax authorities</text>
-    <text x="565" y="316" text-anchor="middle">Junction remits applicable sales tax</text>
+    <g id="junction">
+      <rect x="630" y="54" width="212" height="176" rx="14" fill="#3D1836"/>
+      <text x="736" y="86" font-size="20" font-weight="bold" fill="#fff">Junction</text>
+      <text x="736" y="110" fill="#f2ddeb">Merchant of record</text>
+      <path d="M649 127H823" stroke="#926587"/>
+      <g fill="#fff">
+        <text x="736" y="151">Pays the lab and</text>
+        <text x="736" y="172">collection providers</text>
+        <text x="736" y="206">Remits sales tax</text>
+      </g>
+      <path d="M538 142H630 M538 290H630" stroke="#b94a05" stroke-width="2" stroke-dasharray="5 4"/>
+      <text x="593" y="130" font-size="14" fill="#93400e">Owned by</text>
+    </g>
+    <g id="organization">
+      <rect x="630" y="254" width="212" height="140" rx="14" fill="#fbe6d6" stroke="#c05514"/>
+      <text x="736" y="291" font-size="19" font-weight="bold" fill="#a53d00">Your organization</text>
+      <rect x="646" y="312" width="180" height="64" rx="10" fill="#fff" stroke="#c05514"/>
+      <text x="736" y="350" font-size="17" font-weight="bold">Your bank account</text>
+    </g>
+    <text x="593" y="280" font-size="14" fill="#93400e">Owned by</text>
+    <g fill="#2348bf" font-weight="bold">
+      <path d="M176 142H270 M410 194V260 M538 344H634" fill="none" stroke="#2348bf" stroke-width="2.5"/>
+      <path d="M268 135L282 142L268 149Z M403 258L410 272L417 258Z M632 337L646 344L632 351Z"/>
+      <text x="220" y="129">Payment</text>
+      <text x="394" y="238" text-anchor="end">Transfer</text>
+      <text x="593" y="331">Payout</text>
+    </g>
+    <text x="430" y="427" font-size="15" fill="#525c6b">Illustrative amounts in USD. A daily payout can include service fees from multiple orders.</text>
   </g>
 </svg>
