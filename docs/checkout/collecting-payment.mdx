@@ -168,15 +168,50 @@ Save `checkout_session_id` on your backend with the patient's checkout attempt. 
 
 ### Display the itemized charges
 
-To support compliance with state billing transparency requirements, your app must faithfully reproduce the patient’s line item breakdown from [Get Checkout Session](/api-reference/checkout/checkout-sessions/get-checkout-session).
+Before enabling payment, call [Get Checkout Session](/api-reference/checkout/checkout-sessions/get-checkout-session) from your backend. Verify that the session belongs to the patient, is still `unpaid`, and hasn't reached `pay_before`.
 
-**The current public session schema omits line items and tax.** Use [hosted checkout](#hosted-checkout) unless you can retrieve the complete breakdown. If any details are missing, keep the payment form disabled. A cached quote only gives you a pre-tax price.
+The itemized breakdown uses two fields that Junction sets together. All amounts are in US cents.
 
-Retrieve the session on your backend before enabling the payment form. Check that it belongs to the patient, is still `unpaid`, and hasn't reached `pay_before`.
+| Field | How to display it |
+| --- | --- |
+| `line_items` | The saved quote's patient-facing charges in display order. Show each entry on its own line with its `amount_minor` formatted in `currency` (`USD`). Include `payee.name` when provided. |
+| `tax_amount_minor` | The session's sales tax. Show it separately below the pre-tax subtotal. A value of `0` means no tax is due. |
 
-- Display every charge in the order returned. Preserve the label, amount, currency, and any named payee for each line.
-- Never combine or hide charges. For example, if the session lists lab testing, a blood draw, and physician services, show all three even when two have the same payee.
-- Show the subtotal, applicable sales tax, and total due next to the payment form. If the amounts don't reconcile, stop checkout. Never estimate tax or replace the breakdown with a single total.
+<Note>
+  The public API schema doesn't yet include these fields. If either field is missing or `null`, keep payment disabled and use [hosted checkout](#hosted-checkout). Never assume missing tax is zero.
+</Note>
+
+Use each item's `code` to label the charge. Preserve the order and amounts Junction returns, even when several lines have the same payee. Never combine or hide charges.
+
+| Code | Patient-facing label |
+| --- | --- |
+| `order` | Order fee |
+| `lab` | Lab testing |
+| `phlebotomy` | Blood draw |
+| `priority` | Priority service |
+| `physician` | Physician fee |
+
+Sum the `amount_minor` values to get the pre-tax subtotal. Add `tax_amount_minor` once to get the total due. Show the subtotal, sales tax, and total alongside the charges before the patient authorizes payment.
+
+For example, the [walk-in panel](/checkout/how-pricing-works#example-walk-in-panel) has this breakdown.
+
+```json
+{
+  "line_items": [
+    { "code": "order", "amount_minor": 14619, "currency": "USD" },
+    { "code": "physician", "amount_minor": 700, "currency": "USD" }
+  ],
+  "tax_amount_minor": 200
+}
+```
+
+| Charge | Amount |
+| --- | ---: |
+| Order fee | \$146.19 |
+| Physician fee | \$7.00 |
+| Subtotal | \$153.19 |
+| Sales tax | \$2.00 |
+| **Total due** | **\$155.19** |
 
 ### Collect payment in the browser
 
