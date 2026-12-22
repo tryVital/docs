@@ -7,9 +7,11 @@ import FeatureBeta from '/snippets/feature-beta.mdx';
 
 <FeatureBeta />
 
-Junction is the **merchant of record (MoR)** for orders paid through Junction Checkout. Patients see **Junction** on their card statements. **Stripe processes the payment and holds the funds until payout.** Your organization owns the [Stripe payout account](/checkout/payout-accounts) that receives your share.
+Junction is the **merchant of record** for Junction Checkout orders. Patients see **Junction** on their card statements.
 
-![Junction is the merchant of record. Stripe processes the payment and holds the funds until payout. Your organization has a direct agreement with Stripe and authorizes Junction to manage your payout account for Junction Checkout orders.](/img/checkout/legal-relationships.svg)
+**Stripe holds the funds until payout.** The patient's payment goes into Junction's Stripe account. Junction directs Stripe to transfer your share to your organization's [Stripe payout account](/checkout/payout-accounts) and [pay out available funds](/checkout/payouts#payout-schedule) to your bank.
+
+![The patient pays into Junction's Stripe account. Stripe transfers your share to your payout account and sends payouts to your bank. Junction is the merchant of record. Your organization owns the payout account and authorizes Junction to manage it.](/img/checkout/legal-relationships.svg)
 
 ## Junction's responsibilities
 
@@ -27,4 +29,4 @@ Your agreement with Junction determines how [refunds and chargebacks affect your
 
 When you [set up a payout account](/checkout/payout-accounts), your organization enters into a direct relationship with Stripe as the account owner. The [Stripe Connected Account Agreement](https://stripe.com/legal/connect-account) governs your use of Stripe Connect.
 
-As your Stripe Connect platform, Junction has your authorization to manage the account on your behalf for payments related to Junction Checkout orders. Junction transfers your share of each payment to the account and initiates [payouts to your bank](/checkout/payouts#payout-schedule).
+You authorize Junction to manage your Stripe payout account for Junction Checkout orders.
