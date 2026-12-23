@@ -1,20 +1,22 @@
 ---
 title: "Overview"
-description: "Learn when to use the Junction Dashboard and when to use the Management API for payout accounts and statements."
+description: "Manage Checkout addendums, payout accounts, and payout statements with the Management API."
 icon: link
 ---
 
 import OrgManagementAPI from '/snippets/org-management-api.mdx';
 
 <Tip>
-  **We recommend the Junction Dashboard for most customers.**
+  **For most customers, we recommend setting up payout accounts in the Junction Dashboard.**
 
   In the [Junction Dashboard](https://app.junction.com/), open **Payout Accounts** to complete Stripe onboarding, update bank details, and assign accounts to teams. See [Set up payout accounts](/checkout/payout-accounts) for step-by-step instructions.
 </Tip>
 
 ## When to use the Management API
 
-The Management API is an advanced option for embedding payout account management in your platform or automating statement downloads.
+Use the Management API to [create a draft addendum](/api-reference/checkout/management-api/addendums/create-addendum), [update its fees](/api-reference/checkout/management-api/addendums/update-addendum), [submit it for approval](/api-reference/checkout/management-api/addendums/submit-addendum), or [archive it](/api-reference/checkout/management-api/addendums/archive-addendum). You can [list](/api-reference/checkout/management-api/addendums/list-addendums) and [retrieve](/api-reference/checkout/management-api/addendums/get-addendum) addendums with a Management Key or use the [Junction API](/api-reference/checkout/addendums/list-addendums) with a team API key.
+
+You can also use the Management API to manage payouts.
 
 <CardGroup cols={2}>
   <Card title="Embed payout account management" icon="code" href="/api-reference/checkout/management-api/platform-integration">

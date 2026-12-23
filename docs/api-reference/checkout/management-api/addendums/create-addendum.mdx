@@ -1,0 +1,11 @@
+---
+title: "Create Addendum"
+description: "Create a draft addendum for your organization."
+openapi: "POST /v1/org/{org_id}/checkout_addendum/{env}/{region}"
+---
+
+import CheckoutManagementAPI from '/snippets/payout-management-api.mdx';
+
+<CheckoutManagementAPI />
+
+[Define the fees and tax classifications](/checkout/addendums#define-your-fees) for each line item. Save the returned `id` as `addendum_id` to [edit](/api-reference/checkout/management-api/addendums/update-addendum) or [submit](/api-reference/checkout/management-api/addendums/submit-addendum) the draft.

@@ -9,9 +9,13 @@ import FeatureBeta from '/snippets/feature-beta.mdx';
 
 An addendum is a reusable set of fees your organization charges for physician services or data processing. Junction includes these fees in the quote and routes your share to your [payout account](/checkout/payout-accounts).
 
+Use the [Management API](/api-reference/checkout/management-api/overview#api-access) to create, update, submit, or archive addendums. Send your Management Key in `X-Management-Key` and specify the organization, environment, and region in the request path.
+
+With a team API key, you can still [list addendums](/api-reference/checkout/addendums/list-addendums), [check an addendum’s status](/api-reference/checkout/addendums/get-addendum), and [create quotes](/api-reference/checkout/quotes/create-quote) with approved fees.
+
 ## Define your fees
 
-When you create a draft, provide a `description`, set `currency` to `USD`, and include at least one entry in `line_items`. Give each item a `code`, `description`, `public_line_item_code`, and [tax category](#tax-classifications). Choose the `calculation_type` for each fee.
+When you [create a draft](/api-reference/checkout/management-api/addendums/create-addendum), provide a `description`, set `currency` to `USD`, and include at least one entry in `line_items`. Give each item a `code`, `description`, `public_line_item_code`, and [tax category](#tax-classifications). Choose the `calculation_type` for each fee.
 
 | Fee type | How it works |
 | --- | --- |
@@ -62,10 +66,10 @@ The patient's pre-tax subtotal is **\$111**. Your organization receives **\$20**
 
 | Status | What you can do |
 | --- | --- |
-| `draft` | Edit the draft and submit it for approval. |
-| `pending_approval` | [Check the status](/api-reference/checkout/addendums/get-addendum) while Junction reviews your fees. |
-| `approved` | Use the addendum ID to create quotes or archive the addendum when you retire the fees. |
-| `archived` | [List your organization's addendums](/api-reference/checkout/addendums/list-addendums) to look up past fees. Existing quotes keep their prices until they expire. |
+| `draft` | [Edit the draft](/api-reference/checkout/management-api/addendums/update-addendum) and [submit it for approval](/api-reference/checkout/management-api/addendums/submit-addendum). |
+| `pending_approval` | [Check the status](/api-reference/checkout/management-api/addendums/get-addendum) while Junction reviews your fees. |
+| `approved` | Use the addendum ID to create quotes or [archive the addendum](/api-reference/checkout/management-api/addendums/archive-addendum) when you retire the fees. |
+| `archived` | [List your organization's addendums](/api-reference/checkout/management-api/addendums/list-addendums) to look up past fees. Existing quotes keep their prices until they expire. |
 
 ## Apply an approved addendum
 
