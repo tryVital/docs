@@ -3,6 +3,27 @@ title: "API"
 description: "Changelog of core Junction API updates including lab test result interpretation, user ingestion bounds, and Sense query improvements."
 ---
 
+### Share Bring Your Own OAuth apps across teams (Dec 2026)
+
+[Bring Your Own OAuth](/wearables/connecting-providers/bring-your-own-oauth/overview) provider apps now belong to your organization, and you choose which app each team uses for each provider. Any number of teams can use one app, sharing its webhooks, rate limits and end-user connections.
+
+<Accordion icon="key" iconType="duotone" title="Details" defaultOpen>
+
+New [Provider Credentials](/api-reference/org-management/provider-credentials/list-provider-credentials) endpoints let you create, set up, update and delete apps, and choose the app for a set of teams. When you switch a team's app, you choose whether its existing connections are kept or removed. Team admins can create apps for their own teams and manage apps that only their teams use.
+
+The [Team Custom Credentials](/api-reference/org-management/team-custom-credentials/upsert-team-custom-credentials) endpoints keep their request and response shapes, with these changes for OAuth providers:
+
+- **Set** by an org admin with a client ID that another app of your organization already uses switches the team to that app instead of creating a copy. A team admin gets `409` and is asked to contact an org admin. A client ID now belongs to one app per environment and region.
+- **Delete** returns `409` for an app used by more than one team.
+- Team admins get `403` when they edit or prepare an app that another team uses.
+- `details` for Polar are rejected with `400`: Junction manages Polar's webhook signing secret.
+
+<Info>
+  Org Management API is available for [the Scale plan](https://tryvital.io/pricing).
+</Info>
+
+</Accordion>
+
 ### Error for closed beta endpoint calls is now JSON (Nov 2025)
 
 Previously, if you tried to access an endpoint in closed beta and for which your team was not enabled, it would return a plain text error body. It now returns a JSON error body to align with the rest of our API.
