@@ -1,0 +1,76 @@
+---
+title: "Receipts"
+description: "Send patients a receipt by email or provide a PDF download in your app."
+---
+
+import FeatureBeta from '/snippets/feature-beta.mdx';
+
+<FeatureBeta />
+
+Junction generates a PDF receipt once it captures the patient's payment. The receipt shows the patient's charges. The split between Junction and your organization stays private.
+
+In the [walk-in panel example](/checkout/how-pricing-works#example-walk-in-panel), the receipt shows the \$146.19 order fee and \$7.00 physician fee on separate lines. The pre-tax subtotal is \$153.19. With \$2.00 in [sales tax](/checkout/sales-tax), the patient pays \$155.19.
+
+If the lab receives payment directly, the receipt groups those charges under the lab’s name and shows a subtotal when there are multiple charges.
+
+## Email the patient
+
+Junction automatically emails the receipt to the patient if your team has enabled [patient email communications](/lab/workflow/communications#configure-patient-communications). Include the patient's email address at checkout.
+
+## Offer a download
+
+You can retrieve the receipt even when patient emails are disabled. Call [Create Checkout Session Receipt URL](/api-reference/checkout/checkout-sessions/create-checkout-session-receipt-url) from your server with the original checkout session ID.
+
+These examples use the [Sandbox client and session ID](/checkout/working-with-dynamic-quotes) from the walkthrough to retrieve a signed download link.
+
+<CodeGroup>
+
+```bash cURL
+receipt=$(curl --silent --show-error --fail-with-body --request POST \
+  "https://api.sandbox.us.junction.com/checkout/v1/session/${session_id:?Set the session ID}/create_receipt_url" \
+  -H "X-Vital-API-Key: ${JUNCTION_API_KEY:?Set JUNCTION_API_KEY}")
+file_url=$(jq -er '.file_url' <<< "$receipt")
+jq -r '.expires_at' <<< "$receipt"
+```
+
+```python Python
+receipt = client.checkout.create_checkout_session_receipt_url(session_id)
+file_url = receipt.file_url
+print(receipt.expires_at)
+```
+
+```typescript TypeScript
+const receipt = await client.checkout.createCheckoutSessionReceiptUrl({
+  checkoutSessionId: sessionId,
+});
+const fileUrl = receipt.fileUrl;
+console.log(receipt.expiresAt);
+```
+
+```go Go
+receipt, err := api.Checkout.CreateCheckoutSessionReceiptUrl(ctx,
+    &junction.CreateCheckoutSessionReceiptUrlCheckoutRequest{
+        CheckoutSessionId: sessionID,
+    },
+)
+if err != nil { panic(err) }
+if receipt.FileUrl == "" { panic("Missing receipt URL") }
+fmt.Println(receipt.ExpiresAt)
+```
+
+```java Java
+var receipt = client.checkout().createCheckoutSessionReceiptUrl(sessionId);
+var fileUrl = receipt.getFileUrl();
+System.out.println(receipt.getExpiresAt());
+```
+
+</CodeGroup>
+
+| Response field | How to use it |
+| --- | --- |
+| `file_url` | Share the signed PDF link only with the intended recipient. Anyone with the link can download the receipt. |
+| `expires_at` | Request a new link after this timestamp. |
+
+<Note>
+  If the card payment is authorized but hasn't been captured yet, the endpoint returns `404`. Wait for capture before requesting the receipt again.
+</Note>

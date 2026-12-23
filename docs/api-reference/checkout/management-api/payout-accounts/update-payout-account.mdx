@@ -1,0 +1,13 @@
+---
+title: "Update Payout Account"
+description: "Change an account's description or which teams receive payouts through it."
+openapi: "PATCH /v1/org/{org_id}/order_receivable_channel_account/{env}/{region}/{account_id}"
+---
+
+import PayoutManagementAPI from '/snippets/payout-management-api.mdx';
+
+<PayoutManagementAPI />
+
+Omit fields you want to keep. Sending `team_ids` replaces all current assignments. To switch to orgwide, send `orgwide` as `true` and `team_ids` as `[]`. To switch to specific teams, send `orgwide` as `false` and the complete list of team IDs.
+
+Changes apply to [new checkout sessions](/checkout/payout-accounts#route-payouts-by-team). To change bank details, [create a Stripe account session](/api-reference/checkout/management-api/payout-accounts/create-stripe-account-session) with `account_management`.

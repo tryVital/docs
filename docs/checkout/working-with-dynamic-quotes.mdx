@@ -1,0 +1,141 @@
+---
+title: "Working with dynamic quotes"
+description: "Price a lab test, collect payment in hosted checkout, and verify the resulting walk-in order."
+---
+
+import FeatureBeta from '/snippets/feature-beta.mdx';
+import CheckoutSandbox from '/snippets/checkout-sandbox.mdx';
+import CheckoutSession from '/snippets/checkout-session.mdx';
+import CheckoutVerifyOrder from '/snippets/checkout-verify-order.mdx';
+import CheckoutTestReceipt from '/snippets/checkout-test-receipt.mdx';
+
+<FeatureBeta />
+
+Use a [dynamic quote](/checkout/managing-quotes#create-a-dynamic-quote) when patients choose which tests to order. In this walkthrough, a California patient selects a panel for a Quest walk-in visit. You'll create a quote for that selection, open hosted checkout, and retrieve the order after payment authorization.
+
+If Junction has already provided a quote ID for a contracted panel, follow [Working with static quotes](/checkout/working-with-static-quotes).
+
+## Place a Sandbox order
+
+<Steps titleSize="h3">
+  <Step title="Set up Sandbox">
+    <CheckoutSandbox />
+  </Step>
+  <Step title="Choose a panel">
+    Use [Get Available Tests](/api-reference/lab-testing/tests-paginated) to find a Quest walk-in panel available to your Sandbox team. Set `JUNCTION_LAB_TEST_ID` to its `id` (a UUID). Checkout prices one lab test at a time and doesn't accept individual marker IDs.
+  </Step>
+  <Step title="Create and review the quote">
+    [Create Quote](/api-reference/checkout/quotes/create-quote) prices this panel for standard service in California on the Quest network. To include an approved [addendum](/checkout/addendums), add `checkout_addendum_id` at the top level of the request.
+
+    <CodeGroup>
+
+    ```bash cURL
+    quote_body=$(jq -n --arg id "${JUNCTION_LAB_TEST_ID:?Set JUNCTION_LAB_TEST_ID}" '{
+      order_set: {type: "single_lab_test", lab_test_id: $id},
+      modality: "walk_in_test",
+      us_state: "CA",
+      priority: false,
+      walk_in_collection_networks: ["quest"]
+    }')
+    quote=$(api /checkout/v1/quote --data "$quote_body")
+    jq '{id, expires_at, order_set, variants: [.variants[] | {
+      conditions, subtotal_cents: ([.line_items[].amount_minor] | add)
+    }]}' <<< "$quote"
+    ```
+
+    ```python Python
+    from junction import LabTestCollectionMethod, WalkInCollectionNetworkSlug
+    from junction.checkout import CreateCheckoutQuoteBodyOrderSet
+
+    quote = client.checkout.create_quote(
+        order_set=CreateCheckoutQuoteBodyOrderSet(lab_test_id=os.environ["JUNCTION_LAB_TEST_ID"]),
+        modality=LabTestCollectionMethod.WALK_IN_TEST,
+        us_state="CA",
+        priority=False,
+        walk_in_collection_networks=[WalkInCollectionNetworkSlug.QUEST],
+    )
+    print(quote.id, quote.expires_at, quote.order_set)
+    for variant in quote.variants:
+        print(variant.conditions, sum(item.amount_minor for item in variant.line_items))
+    ```
+
+    ```typescript TypeScript
+    const quote = await client.checkout.createQuote({
+      orderSet: { type: "single_lab_test", labTestId: process.env.JUNCTION_LAB_TEST_ID! },
+      modality: "walk_in_test",
+      usState: "CA",
+      priority: false,
+      walkInCollectionNetworks: ["quest"],
+    });
+    console.log(quote.id, quote.expiresAt, quote.orderSet);
+    for (const variant of quote.variants) {
+      console.log(variant.conditions, variant.lineItems.reduce((sum, item) => sum + item.amountMinor, 0));
+    }
+    ```
+
+    ```go Go
+    quote, err := api.Checkout.CreateQuote(ctx, &junction.CreateCheckoutQuoteBody{
+        OrderSet: &junction.CreateCheckoutQuoteBodyOrderSet{
+            SingleLabTest: &junction.CheckoutOrderSetSingleLabTestRequest{
+                LabTestId: os.Getenv("JUNCTION_LAB_TEST_ID"),
+            },
+        },
+        Modality: junction.LabTestCollectionMethodWalkInTest,
+        UsState: "CA", Priority: false,
+        WalkInCollectionNetworks: []junction.WalkInCollectionNetworkSlug{
+            junction.WalkInCollectionNetworkSlugQuest,
+        },
+    })
+    if err != nil { panic(err) }
+    fmt.Println(quote.Id, quote.ExpiresAt, quote.OrderSet)
+    for _, variant := range quote.Variants {
+        subtotalCents := 0
+        for _, item := range variant.LineItems { subtotalCents += item.AmountMinor }
+        fmt.Println(variant.Conditions, subtotalCents)
+    }
+    ```
+
+    ```java Java
+    var quote = client.checkout().createQuote(CreateCheckoutQuoteBody.builder()
+        .orderSet(CreateCheckoutQuoteBodyOrderSet.singleLabTest(
+            CheckoutOrderSetSingleLabTestRequest.builder()
+                .labTestId(System.getenv("JUNCTION_LAB_TEST_ID")).build()))
+        .modality(LabTestCollectionMethod.WALK_IN_TEST)
+        .priority(false)
+        .usState("CA")
+        .walkInCollectionNetworks(List.of(WalkInCollectionNetworkSlug.QUEST))
+        .build());
+    System.out.println(quote.getId() + " " + quote.getExpiresAt() + " " + quote.getOrderSet());
+    for (var variant : quote.getVariants()) {
+        int subtotalCents = variant.getLineItems().stream()
+            .mapToInt(CheckoutQuoteLineItem::getAmountMinor).sum();
+        System.out.println(variant.getConditions() + " " + subtotalCents);
+    }
+    ```
+
+    </CodeGroup>
+
+    Show the patient the [pre-tax subtotal](/checkout/how-pricing-works) for the [matching variant](/checkout/managing-quotes#match-a-price-to-the-patient) only. Junction calculates applicable sales tax at checkout using the patient's residential address.
+
+    | What changed? | What to do before checkout |
+    | --- | --- |
+    | Change priority or select a different network | [Refine the quote](/api-reference/checkout/quotes/refine-quote). Replace `quote` with the response, show the new price, and use the new ID. |
+    | Change the panel or state, or remove a network | [Create a new quote](/checkout/managing-quotes#handle-changes-before-checkout) for the updated selection. |
+  </Step>
+  <Step title="Start hosted checkout">
+    Create a separate session for each patient, even when they use the same quote ID.
+
+    <CheckoutSession />
+  </Step>
+  <Step title="Verify the order">
+    <CheckoutVerifyOrder />
+  </Step>
+</Steps>
+
+## Voila!
+
+You've completed the full flow with a dynamic quote, from pricing the patient's selected panel to verifying the order after payment authorization.
+
+You can reuse a valid dynamic quote across patients with matching selections. Each checkout gets its own session.
+
+<CheckoutTestReceipt />

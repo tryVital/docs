@@ -1,0 +1,33 @@
+---
+title: "Legal relationships"
+description: "Understand Junction's responsibilities for patient payments and your organization's relationship with Stripe."
+---
+
+import CheckoutStripeAgreement from '/snippets/checkout-stripe-agreement.mdx';
+import FeatureBeta from '/snippets/feature-beta.mdx';
+
+<FeatureBeta />
+
+Junction is the **merchant of record** for Junction Checkout orders. Patients see **Junction** on their card statements.
+
+**Stripe holds the funds until payout.** The patient's payment goes into Junction's Stripe Platform account. Junction directs Stripe to transfer your share to your organization's [Stripe payout account](/checkout/payout-accounts) and [pay out available funds](/checkout/payouts#payout-schedule) to your bank.
+
+![The patient pays into Junction's Stripe Platform account. Stripe transfers your share to your payout account and sends payouts to your bank. Junction is the merchant of record. Your organization owns the payout account and authorizes Junction to manage it.](/img/checkout/legal-relationships.svg)
+
+<CheckoutStripeAgreement />
+
+## Junction's responsibilities
+
+| Responsibility | What Junction does |
+| --- | --- |
+| Refunds | Facilitates refunds to patients. |
+| Chargebacks | Manages payment disputes and coordinates the chargeback process with Stripe. |
+| [Sales tax](/checkout/sales-tax) | Calculates tax at checkout, collects it with the patient's payment, files sales tax returns, and remits the tax to the relevant authorities. |
+
+If you include an addendum, your organization is responsible for [classifying each line item for sales tax](/checkout/sales-tax#tax-classification-for-addendums).
+
+Your agreement with Junction determines how [refunds and chargebacks affect your payout balance](/checkout/payouts#refunds-and-chargebacks).
+
+## Your relationship with Stripe
+
+When you [set up a payout account](/checkout/payout-accounts), your organization enters into a direct relationship with Stripe as the account owner. You authorize Junction to manage your Stripe payout account for Junction Checkout orders.

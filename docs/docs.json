@@ -114,6 +114,12 @@
                 ]
               },
               {
+                "group": "AI Agents",
+                "pages": [
+                  "lab/patient-connector/overview"
+                ]
+              },
+              {
                 "group": "Ordering Workflows",
                 "pages": [
                   "lab/workflow/aoe",
@@ -201,12 +207,6 @@
                 "group": "Lab Report Parsing",
                 "pages": [
                   "lab/report-parsing/overview"
-                ]
-              },
-              {
-                "group": "Agents",
-                "pages": [
-                  "lab/patient-connector/overview"
                 ]
               }
             ]
@@ -408,6 +408,133 @@
             "anchor": "Changelog",
             "icon": "book",
             "href": "https://docs.junction.com/changelog/lab-testing"
+          }
+        ]
+      },
+      {
+        "tab": "Junction Checkout",
+        "icon": "credit-card",
+        "anchors": [
+          {
+            "anchor": "Product Guides",
+            "icon": "credit-card",
+            "groups": [
+              {
+                "group": "Junction Checkout",
+                "pages": [
+                  "checkout/overview",
+                  "checkout/concepts",
+                  "checkout/legal-relationships"
+                ]
+              },
+              {
+                "group": "Getting Started",
+                "pages": [
+                  "checkout/working-with-dynamic-quotes",
+                  "checkout/working-with-static-quotes"
+                ]
+              },
+              {
+                "group": "Quotes",
+                "pages": [
+                  "checkout/how-pricing-works",
+                  "checkout/managing-quotes",
+                  "checkout/caching-quotes",
+                  "checkout/addendums"
+                ]
+              },
+              {
+                "group": "Checkout sessions",
+                "pages": [
+                  "checkout/collecting-payment",
+                  "checkout/holding-appointments",
+                  "checkout/sales-tax",
+                  "checkout/receipts"
+                ]
+              },
+              {
+                "group": "Payouts",
+                "pages": [
+                  "checkout/payouts",
+                  "checkout/payout-accounts",
+                  "checkout/payout-statements"
+                ]
+              }
+            ]
+          },
+          {
+            "anchor": "API Reference",
+            "icon": "square-code",
+            "groups": [
+              {
+                "group": "Quotes",
+                "pages": [
+                  "api-reference/checkout/quotes/create-quote",
+                  "api-reference/checkout/quotes/get-quote",
+                  "api-reference/checkout/quotes/refine-quote"
+                ]
+              },
+              {
+                "group": "Addendums",
+                "pages": [
+                  "api-reference/checkout/addendums/list-addendums",
+                  "api-reference/checkout/addendums/get-addendum"
+                ]
+              },
+              {
+                "group": "Checkout Sessions",
+                "pages": [
+                  "api-reference/checkout/checkout-sessions/create-checkout-session",
+                  "api-reference/checkout/checkout-sessions/get-checkout-session",
+                  "api-reference/checkout/checkout-sessions/confirm-checkout-session",
+                  "api-reference/checkout/checkout-sessions/create-checkout-session-receipt-url"
+                ]
+              },
+              {
+                "group": "Management API",
+                "pages": [
+                  "api-reference/checkout/management-api/overview",
+                  "api-reference/checkout/management-api/platform-integration",
+                  {
+                    "group": "Payout accounts",
+                    "pages": [
+                      "api-reference/checkout/management-api/payout-accounts/create-payout-account",
+                      "api-reference/checkout/management-api/payout-accounts/list-payout-accounts",
+                      "api-reference/checkout/management-api/payout-accounts/get-payout-account",
+                      "api-reference/checkout/management-api/payout-accounts/update-payout-account",
+                      "api-reference/checkout/management-api/payout-accounts/create-stripe-account-session",
+                      "api-reference/checkout/management-api/payout-accounts/refresh-payout-account"
+                    ]
+                  },
+                  {
+                    "group": "Payout statements",
+                    "pages": [
+                      "api-reference/checkout/management-api/payout-statements/list-payout-statements",
+                      "api-reference/checkout/management-api/payout-statements/create-payout-statement-url"
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "anchor": "Event Catalog",
+            "icon": "envelope",
+            "pages": [
+              {
+                "group": "Quotes",
+                "pages": [
+                  "event-catalog/checkout.quote.created"
+                ]
+              },
+              {
+                "group": "Checkout Sessions",
+                "pages": [
+                  "event-catalog/checkout.session.created",
+                  "event-catalog/checkout.session.updated"
+                ]
+              }
+            ]
           }
         ]
       },
@@ -1670,6 +1797,58 @@
     }
   },
   "redirects": [
+    {
+      "source": "/api-reference/checkout/addendums/create-addendum",
+      "destination": "/checkout/addendums"
+    },
+    {
+      "source": "/api-reference/checkout/addendums/update-addendum",
+      "destination": "/checkout/addendums"
+    },
+    {
+      "source": "/api-reference/checkout/addendums/submit-addendum",
+      "destination": "/checkout/addendums"
+    },
+    {
+      "source": "/api-reference/checkout/addendums/archive-addendum",
+      "destination": "/checkout/addendums"
+    },
+    {
+      "source": "/api-reference/checkout/payout-accounts/overview",
+      "destination": "/api-reference/checkout/management-api/overview"
+    },
+    {
+      "source": "/api-reference/checkout/payout-accounts/:subpaths*",
+      "destination": "/api-reference/checkout/management-api/payout-accounts/:subpaths*"
+    },
+    {
+      "source": "/api-reference/checkout/payout-statements/:subpaths*",
+      "destination": "/api-reference/checkout/management-api/payout-statements/:subpaths*"
+    },
+    {
+      "source": "/billing",
+      "destination": "/checkout/overview"
+    },
+    {
+      "source": "/billing/checkout",
+      "destination": "/checkout/collecting-payment"
+    },
+    {
+      "source": "/checkout/checkout",
+      "destination": "/checkout/collecting-payment"
+    },
+    {
+      "source": "/billing/:subpaths*",
+      "destination": "/checkout/:subpaths*"
+    },
+    {
+      "source": "/api-reference/billing/:subpaths*",
+      "destination": "/api-reference/checkout/:subpaths*"
+    },
+    {
+      "source": "/img/billing/:subpaths*",
+      "destination": "/img/checkout/:subpaths*"
+    },
     {
       "source": "/api-reference/org-management/ehr-integration/app-embed",
       "destination": "/api-reference/org-management/connect/junction-connect"

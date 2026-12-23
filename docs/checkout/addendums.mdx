@@ -1,0 +1,85 @@
+---
+title: "Managing addendums"
+description: "Include approved fees for your services in the patient's payment."
+---
+
+import FeatureBeta from '/snippets/feature-beta.mdx';
+
+<FeatureBeta />
+
+An addendum is a reusable set of fees your organization charges for physician services or data processing. Junction includes these fees in the quote and routes your share to your [payout account](/checkout/payout-accounts).
+
+## Define your fees
+
+When you create a draft, provide a `description`, set `currency` to `USD`, and include at least one entry in `line_items`. Give each item a `code`, `description`, `public_line_item_code`, and [tax category](#tax-classifications). Choose the `calculation_type` for each fee.
+
+| Fee type | How it works |
+| --- | --- |
+| Fixed (`fixed`) | Set `amount_minor` in US cents. A value of `600` adds \$6 to each quote. |
+| Percentage (`percentage`) | Set `percentage_basis` to `base_quote_subtotal` and `percentage_bps` in basis points. A value of `500` adds 5% of the lab, collection, and order administration charges. The calculation excludes other addendum fees, payment fees, and tax. |
+
+## Tax classifications
+
+You must assign a `tax_category` to **each addendum line item**. Junction uses that classification to calculate [sales tax at checkout](/checkout/sales-tax), even when several items appear together on the patient's receipt.
+
+| Tax category | Service |
+| --- | --- |
+| `lab` | Laboratory testing |
+| `phlebotomy` | Blood draws and sample collection |
+| `physician` (preview) | Physician services, such as a consultation |
+| `processing` | Data processing or software services |
+| `payment` | Payment processing |
+
+Junction must approve your addendum before you can use it to generate quotes. If you're unsure which category applies, get in touch with your customer success manager.
+
+## How multiple fees appear in a quote
+
+The [Quote API](/api-reference/checkout/quotes/create-quote) shows the same fees the patient sees at checkout and on the [receipt](/checkout/receipts). **Physician services roll into the physician fee. All other addendum items roll into the order fee.**
+
+Each item's `public_line_item_code` determines where it appears. Use `order` for non-physician services. The `physician` line and its corresponding tax category are in preview.
+
+<Note>
+  All amounts are illustrative. The [Quote API](/api-reference/checkout/quotes/create-quote) is the authoritative source for the pre-tax price.
+</Note>
+
+### Example with non-physician addendum line items
+
+Suppose you charge \$6 to prepare a results report and 5% for data processing. On \$80 of underlying services, the data processing fee is \$4. The quoted **\$94 order fee** includes both charges and Junction's [processing costs](/checkout/how-pricing-works#how-junction-builds-a-quote).
+
+The patient also pays a **\$7 physician fee** for [Junction's physician network](/lab/overview/physicians). The pre-tax subtotal is **\$101**, and your organization receives **\$10** for the report and data processing.
+
+![The \$94 order fee includes your \$6 report and \$4 data processing charge. Junction's \$7 physician fee brings the pre-tax subtotal to \$101. Your share is \$10.](/img/checkout/addendum-order-fee.svg)
+
+### Example with physician service addendum line items
+
+Now suppose your addendum also includes \$10 for a consultation with your organization's physician. The patient sees a single **\$17 physician fee** that combines your \$10 consultation with Junction's \$7 physician fee. The order fee stays at \$94.
+
+![The \$94 order fee and \$17 physician fee total \$111 before tax. The physician fee includes \$7 for Junction and \$10 for your consultation. Your share is \$20.](/img/checkout/addendum-line-items.svg)
+
+The patient's pre-tax subtotal is **\$111**. Your organization receives **\$20** across the three addendum items.
+
+## Manage an addendum
+
+| Status | What you can do |
+| --- | --- |
+| `draft` | Edit the draft and submit it for approval. |
+| `pending_approval` | [Check the status](/api-reference/checkout/addendums/get-addendum) while Junction reviews your fees. |
+| `approved` | Use the addendum ID to create quotes or archive the addendum when you retire the fees. |
+| `archived` | [List your organization's addendums](/api-reference/checkout/addendums/list-addendums) to look up past fees. Existing quotes keep their prices until they expire. |
+
+## Apply an approved addendum
+
+The following options apply to dynamic quotes. For a [static quote](/checkout/managing-quotes#reuse-a-static-quote), ask your customer success manager for a replacement if your fees change.
+
+| Goal | What to do |
+| --- | --- |
+| Include your fees | When you [create a quote](/api-reference/checkout/quotes/create-quote), set `checkout_addendum_id` to the ID of an addendum approved for your organization and environment. |
+| Quote without your fees | Omit `checkout_addendum_id` when creating the quote. |
+| Change priority or select a different network | [Refine the dynamic quote](/checkout/managing-quotes#handle-changes-before-checkout). Junction reapplies the approved fee rules to the updated subtotal. |
+| Switch or remove the addendum | Create a new quote with the replacement ID or omit the field. |
+
+Save the addendum ID alongside the quote ID if you need to track which fees you applied.
+
+## Change or retire fees
+
+To change approved fees, submit a replacement for approval. Once Junction approves it, switch new quotes to its ID and archive the old addendum. Archiving prevents new quotes and refinements from using it.

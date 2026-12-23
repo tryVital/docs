@@ -1,0 +1,323 @@
+---
+title: "Collecting payment"
+description: "Connect a quote to a patient, collect payment, and track order placement."
+---
+
+import CheckoutBillingWarning from '/snippets/checkout-billing-warning.mdx';
+import FeatureBeta from '/snippets/feature-beta.mdx';
+
+<FeatureBeta />
+
+| Payment flow | Where the patient pays |
+| --- | --- |
+| [Hosted checkout](#hosted-checkout) | On a Junction payment page that your web or mobile app opens in a browser. |
+| [Stripe Elements SDK](#stripe-elements-sdk) | Directly in your web or mobile app, alongside the itemized charges. |
+
+## Create a session
+
+Your team needs an [active payout account](/checkout/payout-accounts) to [create a checkout session](/api-reference/checkout/checkout-sessions/create-checkout-session), even if you don't charge your own fees.
+
+| Request field | What to send |
+| --- | --- |
+| `quote_id` | The ID of a valid quote for the patient's selections. If you [cache catalog prices](/checkout/caching-quotes#use-the-displayed-price-at-checkout), check how much time remains before the quote expires. |
+| `user_id` | The patient's Junction user ID. |
+| `patient_details` | The patient's personal and contact information. |
+| `patient_address` | The patient's residential address for [sales tax](/checkout/sales-tax). If the state falls outside the selected variant's `conditions.us_states`, [select or create a matching quote](/checkout/managing-quotes). |
+| `payment` | Set `channel` to `stripe` and choose `hosted_checkout` or `stripe_payment_intent` for `flow`. |
+| `appointment` (optional) | The selected slot and notes if you want to [hold an appointment](/checkout/holding-appointments). |
+
+Send a unique `X-Idempotency-Key` header for each checkout attempt. Reuse it when retrying after a timeout. Without it, each request starts a new session.
+
+| Response field | What to do |
+| --- | --- |
+| `checkout_session_id` | Save this ID on your backend to check payment and order status. |
+| `pay_before` | Show the patient this deadline. The session expires at quote expiry or 24 hours after creation, whichever comes first. |
+| `payment` | Check `payment.flow`. Hosted checkout returns `checkout_url`. The Stripe Elements SDK uses `publishable_key` and `client_secret`. |
+
+To retrieve payment details again while the session is unpaid, call [Get Checkout Session](/api-reference/checkout/checkout-sessions/get-checkout-session) with `include_payment=true`. The default is `false`. In webhooks, `payment` is null.
+
+## Hosted checkout
+
+These examples set `success_url` and `cancel_url` in the [checkout session request](/api-reference/checkout/checkout-sessions/create-checkout-session) so patients can return to your app. Replace the example URLs with your own.
+
+In the [Sandbox walkthrough](/checkout/working-with-dynamic-quotes), use the `payment` value below in place of the default payment settings. In Bash, insert the snippet at the optional settings comment before the script sends `session_body`.
+
+<CodeGroup>
+
+```bash cURL
+session_body=$(jq '.payment = {
+  channel: "stripe",
+  flow: "hosted_checkout",
+  success_url: "https://example.com/checkout/success?session={JUNCTION_CHECKOUT_SESSION_ID}",
+  cancel_url: "https://example.com/checkout/cancel?session={JUNCTION_CHECKOUT_SESSION_ID}"
+}' <<< "$session_body")
+```
+
+```python Python
+from junction import CheckoutSessionPayment, CheckoutSessionPaymentFlow
+
+payment = CheckoutSessionPayment(
+    channel="stripe",
+    flow=CheckoutSessionPaymentFlow.HOSTED_CHECKOUT,
+    success_url="https://example.com/checkout/success?session={JUNCTION_CHECKOUT_SESSION_ID}",
+    cancel_url="https://example.com/checkout/cancel?session={JUNCTION_CHECKOUT_SESSION_ID}",
+)
+```
+
+```typescript TypeScript
+const payment = {
+  channel: "stripe",
+  flow: "hosted_checkout",
+  successUrl: "https://example.com/checkout/success?session={JUNCTION_CHECKOUT_SESSION_ID}",
+  cancelUrl: "https://example.com/checkout/cancel?session={JUNCTION_CHECKOUT_SESSION_ID}",
+} as const;
+```
+
+```go Go
+payment := &junction.CheckoutSessionPayment{
+    Flow: junction.CheckoutSessionPaymentFlowHostedCheckout,
+    SuccessUrl: junction.String("https://example.com/checkout/success?session={JUNCTION_CHECKOUT_SESSION_ID}"),
+    CancelUrl: junction.String("https://example.com/checkout/cancel?session={JUNCTION_CHECKOUT_SESSION_ID}"),
+}
+```
+
+```java Java
+var payment = CheckoutSessionPayment.builder()
+    .flow(CheckoutSessionPaymentFlow.HOSTED_CHECKOUT)
+    .successUrl("https://example.com/checkout/success?session={JUNCTION_CHECKOUT_SESSION_ID}")
+    .cancelUrl("https://example.com/checkout/cancel?session={JUNCTION_CHECKOUT_SESSION_ID}")
+    .build();
+```
+
+</CodeGroup>
+
+Both return URLs are optional. To include an ID in a return URL, use one of these placeholders with the braces intact.
+
+| Placeholder | Value on return |
+| --- | --- |
+| `{JUNCTION_CHECKOUT_SESSION_ID}` | Junction checkout session ID. Use this to match the return to the session you created. |
+| `{CHECKOUT_SESSION_ID}` | Stripe's resource ID. |
+
+### Web and mobile flow
+
+Send the returned `payment.checkout_url` to your app. The following sequence shows a successful checkout with a return URL configured.
+
+```mermaid
+sequenceDiagram
+    participant App as Your app
+    participant Server as Your backend
+    participant API as Junction API
+    participant Page as Hosted checkout
+    App->>Server: Start checkout
+    Server->>API: Create hosted session
+    API-->>Server: Session ID and checkout URL
+    Server-->>App: checkout_url
+    alt Web
+        App->>Page: Redirect the browser
+    else Mobile
+        App->>Page: Open the system browser
+    end
+    Note over Page: Patient authorizes payment
+    Page->>API: Confirm authorization
+    API->>API: Place the order
+    API-->>Page: authorized and order_id
+    alt Web
+        Page-->>App: Redirect to the success page
+    else Mobile
+        Page-->>App: Open the app link or fallback page
+    end
+    App->>Server: Request order status
+    Server->>API: Get session by ID
+    API-->>Server: status and order_id
+    Server-->>App: Show order confirmation
+```
+
+| Platform | Open checkout | Return to your app |
+| --- | --- | --- |
+| Web | Redirect the current tab to `payment.checkout_url`. | Use pages on your site for the success and cancellation URLs. |
+| Mobile | Open `payment.checkout_url` in the system browser. | Configure HTTPS return URLs as [iOS Universal Links](https://developer.apple.com/documentation/xcode/allowing-apps-and-websites-to-link-to-your-content/) or [Android App Links](https://developer.android.com/training/app-links/about). Provide a web fallback if the browser stays open. |
+
+### Handle the patient's return
+
+| Outcome | What happens | What to do |
+| --- | --- | --- |
+| Payment authorized and order created | Junction redirects to `success_url` or shows the order summary if you omit it. | Check the session before showing confirmation. |
+| Checkout cancelled | Junction redirects to `cancel_url` or shows its cancellation page if you omit it. | Check the session status before offering another attempt. |
+| Browser closed before redirect | The patient may leave without returning to your app. | Listen for `checkout.session.updated` and refresh the session when the app reopens. |
+
+If you set `payment.patient_experience` to `full`, omit `payment.success_url`.
+
+## Stripe Elements SDK
+
+Use the Stripe Elements SDK to integrate payment into your web or mobile app's existing checkout flow. Patients can review the itemized charges and authorize payment on the same screen. Your app controls the layout, and your backend confirms the session with Junction.
+
+<CheckoutBillingWarning />
+
+### Create an embedded session
+
+Set `payment.flow` to `stripe_payment_intent` in the [session request](#create-a-session). Junction rejects the retired value `stripe_elements`. Omit `success_url` and `cancel_url` for this flow.
+
+In the [Sandbox walkthrough](/checkout/working-with-dynamic-quotes), replace the hosted payment settings with the following `payment` value. In Bash, insert the snippet at the optional settings comment. Skip the step that prints the hosted URL.
+
+<CodeGroup>
+
+```bash cURL
+session_body=$(jq '.payment = {
+  channel: "stripe",
+  flow: "stripe_payment_intent"
+}' <<< "$session_body")
+```
+
+```python Python
+from junction import CheckoutSessionPayment, CheckoutSessionPaymentFlow
+
+payment = CheckoutSessionPayment(
+    channel="stripe",
+    flow=CheckoutSessionPaymentFlow.STRIPE_PAYMENT_INTENT,
+)
+```
+
+```typescript TypeScript
+const payment = {
+  channel: "stripe",
+  flow: "stripe_payment_intent",
+} as const;
+```
+
+```go Go
+payment := &junction.CheckoutSessionPayment{
+    Flow: junction.CheckoutSessionPaymentFlowStripePaymentIntent,
+}
+```
+
+```java Java
+var payment = CheckoutSessionPayment.builder()
+    .flow(CheckoutSessionPaymentFlow.STRIPE_PAYMENT_INTENT)
+    .build();
+```
+
+</CodeGroup>
+
+The [Create Checkout Session](/api-reference/checkout/checkout-sessions/create-checkout-session) response includes the Stripe account's publishable key (`payment.publishable_key`) and the PaymentIntent's client secret (`payment.client_secret`). Use both to initialize the embedded payment form with the Stripe Elements SDK.
+
+### Display the itemized charges
+
+**To comply with state regulations for patient billing transparency, you must faithfully present every line item before the patient authorizes payment.** Show each charge separately, preserving the amounts and order returned by [Get Checkout Session](/api-reference/checkout/checkout-sessions/get-checkout-session). Follow the charges with the subtotal, sales tax, and total due.
+
+Use each line's `code` to label the service and its `payee` to identify who receives payment.
+
+| Code | Patient-facing label | What the charge covers |
+| --- | --- | --- |
+| `order` | Order fee | Services bundled into the order price, such as testing or collection when billed together. |
+| `lab` | Lab testing | Laboratory tests billed separately from the order fee. |
+| `phlebotomy` | Blood draw | Collecting the patient's blood sample. |
+| `priority` | Priority service | The additional cost of priority lab processing. |
+| `physician` | Physician fee | Physician services associated with the order. |
+
+When a line includes a payee, `payee.name` identifies the recipient. Use `payee.type` to determine whether the lab disclosure applies.
+
+| Payee type | Who receives payment |
+| --- | --- |
+| `junction` | Junction |
+| `customer` | Your organization |
+| `lab` | The laboratory named in `payee.name` |
+
+The same service can have different payees. In both examples, the lab receives the testing fee. On the right, the lab also receives the blood draw fee, so the disclosure appears twice.
+
+![Two checkout summaries, each totaling \$155.19. The first shows “Paid directly to Example Lab” under lab testing only. The second repeats it under both lab testing and the blood draw.](/img/checkout/lab-payee-disclosures.svg)
+
+<Warning>
+  For every charge paid to a lab, you must display `Paid directly to {lab_name}` next to the charge.
+</Warning>
+
+### Collect payment in the browser
+
+Stripe.js supports multiple payment forms on the same page, even when they use different Stripe accounts. For each Junction checkout session, [create a separate `Stripe` client](https://docs.stripe.com/js/initializing) with the session's publishable key. Call `stripe.elements()` on that client with the matching client secret, then mount the [Payment Element](https://docs.stripe.com/payments/payment-element) in the form.
+
+This example uses the `payment` object from the session response. The `checkout` form contains a `payment-element` container, a submit button, and a `payment-error` message area.
+
+```javascript
+import { loadStripe } from "@stripe/stripe-js";
+
+const stripe = await loadStripe(payment.publishable_key);
+if (!stripe) throw new Error("Stripe failed to load");
+const elements = stripe.elements({ clientSecret: payment.client_secret });
+elements.create("payment").mount("#payment-element");
+
+const form = document.querySelector("#checkout");
+const button = form.querySelector("button");
+form.addEventListener("submit", async (event) => {
+  event.preventDefault();
+  button.disabled = true;
+  const { error } = await stripe.confirmPayment({
+    elements,
+    confirmParams: { return_url: new URL("/checkout/return", location.origin).href },
+  });
+  if (error) {
+    document.querySelector("#payment-error").textContent = error.message;
+    button.disabled = false;
+  }
+});
+```
+
+[Stripe.js](https://docs.stripe.com/js/payment_intents/confirm_payment) handles any additional authentication and redirects the patient to your return page. Use the `checkout_session_id` you saved on your backend to [confirm the session with Junction](#confirm-with-junction).
+
+### Collect payment in a mobile app
+
+Use Stripe's [in-app Payment Element](https://docs.stripe.com/payments/mobile/accept-payment-embedded) for iOS, Android, or React Native. Display the same itemized breakdown before the patient authorizes payment. Use the PaymentIntent that Junction created for the session.
+
+### Confirm with Junction
+
+When the patient returns to your website or the mobile SDK reports completion, have your backend call [Confirm Checkout Session](/api-reference/checkout/checkout-sessions/confirm-checkout-session). These examples use the [Sandbox clients](/checkout/working-with-dynamic-quotes) and the saved Junction session ID.
+
+<CodeGroup>
+
+```bash cURL
+api "/checkout/v1/session/${session_id:?Set the session ID}/confirm" -X POST \
+  | jq '{status, order_id}'
+```
+
+```python Python
+confirmed = client.checkout.confirm_checkout_session(session_id)
+print(confirmed.status, confirmed.order_id)
+```
+
+```typescript TypeScript
+const confirmed = await client.checkout.confirmCheckoutSession({
+  checkoutSessionId: sessionId,
+});
+console.log(confirmed.status, confirmed.orderId);
+```
+
+```go Go
+confirmed, err := api.Checkout.ConfirmCheckoutSession(ctx, &junction.ConfirmCheckoutSessionCheckoutRequest{
+    CheckoutSessionId: sessionID,
+})
+if err != nil { panic(err) }
+fmt.Println(confirmed.Status)
+if confirmed.OrderId != nil { fmt.Println("Order:", *confirmed.OrderId) }
+```
+
+```java Java
+var confirmed = client.checkout().confirmCheckoutSession(sessionId);
+System.out.println(confirmed.getStatus());
+confirmed.getOrderId().ifPresent(System.out::println);
+```
+
+</CodeGroup>
+
+Junction verifies the authorization with Stripe and returns the current session. Check `status` and `order_id` before showing an order confirmation. Listen for updates even if the patient closes the browser before returning.
+
+## Check order placement
+
+Junction handles payment confirmation during hosted checkout. To check whether Junction placed the order, [retrieve the session](/api-reference/checkout/checkout-sessions/get-checkout-session) using the ID you saved for the patient or [configure webhooks](/webhooks/introduction) to receive [`checkout.session.updated`](/event-catalog/checkout.session.updated).
+
+[Get Checkout Session](/api-reference/checkout/checkout-sessions/get-checkout-session) can briefly return `404` immediately after creation. Retry with the same session ID.
+
+| Session status | What to do |
+| --- | --- |
+| `unpaid` | Let the patient complete payment before `pay_before`. |
+| `authorized` | Check for `order_id`. If it's still empty, wait for an update before showing an order confirmation. |
+| `expired` or `cancelled` | Start a new session if the patient wants to continue. Get a new quote if the original has expired. |
+
+Authorization reserves funds on the patient's card and lets Junction place the order. For a walk-in order, Junction can capture the payment once the lab requisition is created. After capture, the [receipt](/checkout/receipts) becomes available and Junction can transfer your share to your [payout account](/checkout/payout-accounts).

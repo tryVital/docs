@@ -1,0 +1,150 @@
+---
+title: "Overview"
+description: "Collect payment from patients before Junction places their lab orders."
+---
+
+import CheckoutStripeAgreement from '/snippets/checkout-stripe-agreement.mdx';
+import FeatureBeta from '/snippets/feature-beta.mdx';
+
+<FeatureBeta />
+
+Junction Checkout lets patients pay for lab testing, collection, and your services in one checkout. Junction acts as the [merchant of record](/checkout/legal-relationships) and places the lab order after the patient authorizes payment.
+
+## From checkout to payout
+
+This example shows a patient booking a time at a location that supports [appointment holds](/checkout/holding-appointments). Your share is eligible for the next morning’s [daily payout](/checkout/payouts#payout-schedule).
+
+![At 10 AM the patient selects an appointment slot. You create a session, Junction holds the slot, and you present checkout. At 10:02 the patient authorizes payment. Junction confirms card authorization and places the order. The lab confirms the order and creates the requisition. Junction captures payment and transfers your share to your payout account by 10:04. Junction sends the payout at 8 AM the next morning and your bank receives it at 8:20 AM.](/img/checkout/checkout-timeline.svg)
+
+*This timeline is for illustration only. Actual timing may vary due to operational constraints and factors beyond Junction’s control, such as lab and bank processing times.*
+
+Junction starts payouts daily at **8 AM Eastern time**. With [instant payouts](/checkout/payouts#payout-tiers), deposits typically arrive within 30 minutes.
+
+## How does this compare to regular client billing?
+
+With regular client billing, Junction invoices your organization monthly for lab orders. You decide whether and how to charge patients. With Junction Checkout, the patient pays Junction directly at checkout.
+
+| How it works | Regular client billing | Junction Checkout |
+| --- | --- | --- |
+| Patient price | You set the price. The [Pricing APIs](/lab/overview/order-pricing#pricing-apis) estimate your costs. | Junction [quotes the pre-tax price](/checkout/how-pricing-works#what-you-see), including any fees you set in an approved [addendum](/checkout/addendums). |
+| Order placement | You call [Create Order](/api-reference/lab-testing/create-order) with `billing_type` set to `client_bill`. | You [create a checkout session](/checkout/collecting-payment#create-a-session). Junction places the order after the patient authorizes payment. |
+| Merchant of record | Your organization appears on the patient's card statement. | [Junction](/checkout/legal-relationships) appears on the patient's card statement. |
+| Sales tax | You handle applicable sales tax on patient payments. | Junction [calculates, collects, reports, and remits sales tax](/checkout/sales-tax). |
+| Refunds and chargebacks | You manage refunds and disputes with your payment processor. | Junction manages refunds and disputes. Your agreement determines how they [affect your payout balance](/checkout/payouts#refunds-and-chargebacks). |
+| Your proceeds | You receive patient payments through your payment processor. | Junction transfers your share to your [payout account](/checkout/payout-accounts) for [daily payouts](/checkout/payouts#payout-schedule) to your bank. |
+
+## Supported modalities
+
+<CardGroup cols={3}>
+  <Card title="Walk-in testing (PSC)" icon="hospital">
+    Supported
+  </Card>
+  <Card title="At-home phlebotomy" icon="house-medical">
+    Coming soon
+  </Card>
+  <Card title="Test kits" icon="vial">
+    Coming soon
+  </Card>
+</CardGroup>
+
+## Eligibility
+
+The following combinations are available with **Junction lab pricing**.
+
+| Lab | Eligible states |
+| --- | --- |
+| Labcorp and Quest | 47 states, excluding New York, New Jersey, and Rhode Island |
+| BioReference | New York and New Jersey |
+
+<Card horizontal icon="comment">
+  For other lab and state combinations or to bring your own lab account, get in touch with your customer success manager.
+</Card>
+
+## Accepted patient payment methods
+
+<CardGroup cols={3}>
+  <Card title="Credit cards" icon="credit-card">
+    Visa, Mastercard, American Express (Amex), and Discover.
+
+    <div className="flex flex-wrap items-center gap-2">
+      <Icon icon="cc-visa" iconType="brands" size={24} />
+      <Icon icon="cc-mastercard" iconType="brands" size={24} />
+      <Icon icon="cc-amex" iconType="brands" size={24} />
+      <Icon icon="cc-discover" iconType="brands" size={24} />
+    </div>
+  </Card>
+  <Card title="Debit cards" icon="building-columns">
+    Debit cards on networks such as Visa, Mastercard, and Discover.
+
+    <div className="flex flex-wrap items-center gap-2">
+      <Icon icon="cc-visa" iconType="brands" size={24} />
+      <Icon icon="cc-mastercard" iconType="brands" size={24} />
+      <Icon icon="cc-discover" iconType="brands" size={24} />
+    </div>
+  </Card>
+  <Card title="HSA/FSA debit cards" icon="heart-pulse">
+    Visa and Mastercard debit cards linked to a health savings account or flexible spending account.
+
+    <div className="flex flex-wrap items-center gap-2">
+      <Icon icon="cc-visa" iconType="brands" size={24} />
+      <Icon icon="cc-mastercard" iconType="brands" size={24} />
+    </div>
+  </Card>
+</CardGroup>
+
+## Supported payout methods
+
+Junction adds the payout fee **on top of your share** when it calculates the patient's order fee. You receive your full share.
+
+<CardGroup cols={2}>
+  <Card title="Standard payouts" icon="building-columns" href="/checkout/payouts#payout-tiers">
+    **0.50%** of your proceeds
+
+    Funds typically arrive within a few working days after Junction sends the payout.
+  </Card>
+  <Card title="Instant payouts" icon="bolt" href="/checkout/payouts#payout-tiers">
+    **1.50%** of your proceeds
+
+    Funds typically arrive within 30 minutes after Junction sends the payout.
+  </Card>
+</CardGroup>
+
+## How one payment covers two parties
+
+With a Junction lab account, the patient makes one payment for Junction's services and yours. In a standard **two-way split**, Stripe receives the payment in Junction's Stripe Platform account and transfers your service fee to [your Stripe payout account](/checkout/payout-accounts). Stripe holds your share there until payout to your bank.
+
+As the [merchant of record](/checkout/legal-relationships), Junction pays the lab and collection providers separately and remits applicable sales tax.
+
+![The patient pays \$155.19 into Junction’s Stripe Platform account. Stripe transfers the \$10 service fee to your payout account and pays available funds to your bank. Junction pays providers separately and remits sales tax.](/img/checkout/two-way-payment.svg)
+
+<CheckoutStripeAgreement />
+
+See [How pricing works](/checkout/how-pricing-works) for an example of how each line on a patient's receipt breaks down, or review the [daily payout schedule](/checkout/payouts#payout-schedule) to see when your share goes to your bank.
+
+## From quote to order
+
+Choose a walkthrough to place your first order in Sandbox.
+
+<CardGroup cols={2}>
+  <Card title="Working with dynamic quotes" icon="sliders" href="/checkout/working-with-dynamic-quotes">
+    Price a lab test for the patient's state and collection network.
+  </Card>
+  <Card title="Working with static quotes" icon="file-lines" href="/checkout/working-with-static-quotes">
+    Reuse a preconfigured quote for a contracted panel.
+  </Card>
+</CardGroup>
+
+<Steps>
+  <Step title="Create or reuse a quote">
+    Use a [cached dynamic quote](/checkout/caching-quotes) or a [static quote](/checkout/managing-quotes#reuse-a-static-quote) that matches the patient's tests, collection method, and state. You can include an approved [addendum](/checkout/addendums) when creating a dynamic quote to charge for your own services.
+  </Step>
+  <Step title="Start checkout">
+    [Create a checkout session](/checkout/collecting-payment) with the quote ID and patient details. If the patient picks a time before paying, [hold the appointment](/checkout/holding-appointments) at a participating Patient Service Center (PSC) during checkout.
+  </Step>
+  <Step title="Collect payment">
+    Open [hosted checkout](/checkout/collecting-payment#hosted-checkout) or embed payment directly in your web or mobile app with the [Stripe Elements SDK](/checkout/collecting-payment#stripe-elements-sdk). Junction calculates applicable sales tax using the patient's residential address. The patient reviews the total and authorizes payment.
+  </Step>
+  <Step title="Track the order">
+    Junction places the order after payment authorization and attaches any held appointment. Use the session's `order_id` to track fulfillment. Once Junction captures payment, you can retrieve the patient's [receipt](/checkout/receipts).
+  </Step>
+</Steps>

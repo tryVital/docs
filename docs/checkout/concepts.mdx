@@ -1,0 +1,53 @@
+---
+title: "Concepts"
+description: "How Junction Checkout connects a reusable quote to a patient's checkout, lab order, and your payout."
+---
+
+import FeatureBeta from '/snippets/feature-beta.mdx';
+
+<FeatureBeta />
+
+## Quotes and catalog pricing
+
+| Concept | What it means |
+| --- | --- |
+| [Quote](/checkout/managing-quotes) | A pre-tax price for a specific order configuration. You can reuse a valid `quote_id` across patients and checkout sessions when their selections match. |
+| [Dynamic quote](/checkout/managing-quotes#create-a-dynamic-quote) | A quote the Quote API creates on demand for the selected tests and collection options. It expires after seven days. |
+| [Static quote](/checkout/managing-quotes#reuse-a-static-quote) | A fixed-price quote Junction preloads for your organization. Your contract sets how long it stays valid. |
+| [Cached quote](/checkout/caching-quotes) | A quote your backend stores to display catalog prices. For known panels, refresh dynamic quotes daily. |
+| [Quote refinement](/checkout/managing-quotes#handle-changes-before-checkout) | A change to priority or collection network that produces a new dynamic quote with its own ID and expiry. |
+
+## Fees and addendums
+
+| Concept | What it means |
+| --- | --- |
+| [Addendum](/checkout/addendums) | A reusable set of fees for your organization's services. Junction must approve it before you can include it in a quote. |
+| [Addendum line item](/checkout/addendums#define-your-fees) | One service you charge for at a fixed amount or a percentage of the underlying charges. |
+| [Tax classification](/checkout/addendums#tax-classifications) | The category you assign to each addendum item. Junction uses it to calculate tax even when multiple items appear under one fee. |
+| [Order fee](/checkout/how-pricing-works#what-the-patient-sees) | The charge for the panel, sample collection, and any non-physician services in your addendum. |
+| [Physician fee](/checkout/addendums#example-with-physician-service-addendum-line-items) | A separate charge for physician services, including any physician service items in your addendum. |
+| [Pre-tax subtotal](/checkout/how-pricing-works#what-you-see) | The order fee plus any physician fee. The Quote API shows the same breakdown the patient sees. |
+
+## Checkout and order placement
+
+| Concept | What it means |
+| --- | --- |
+| [Checkout session](/checkout/collecting-payment#create-a-session) | One patient's attempt to pay for a quoted order. Each checkout has its own session, even when patients share a quote. |
+| [Payment deadline](/checkout/collecting-payment#create-a-session) | The session's `pay_before` time. Patients have up to 24 hours to pay, or less if the quote expires sooner. |
+| [Appointment hold](/checkout/holding-appointments) | Junction reserves a collection time during checkout and attaches the appointment to the order after authorization. |
+| [Hosted checkout](/checkout/collecting-payment#hosted-checkout) | A Junction payment page your web or mobile app opens in a browser. Junction handles payment confirmation. |
+| [Stripe Elements SDK](/checkout/collecting-payment#stripe-elements-sdk) | A payment form embedded in your web or mobile app. Your app displays the itemized charges and your backend confirms the session with Junction. |
+| [Order placement](/checkout/collecting-payment#check-order-placement) | Junction places the lab order after payment authorization. The session's `order_id` confirms that Junction created the order. |
+| [Checkout receipt](/checkout/receipts) | A patient-facing PDF that Junction generates after capturing payment. It shows the charges and tax while keeping the payment split private. |
+
+## Payment splits and payouts
+
+| Concept | What it means |
+| --- | --- |
+| [Merchant of record](/checkout/legal-relationships) | Junction appears on the patient's card statement and handles refunds, disputes, and sales tax for Junction Checkout orders. |
+| [Two-way split](/checkout/overview#how-one-payment-covers-two-parties) | A single patient payment covers Junction's charges and your organization's services. Junction pays the lab and collection providers separately. |
+| [Payout account](/checkout/payout-accounts) | The Stripe connected account your organization owns. Junction uses the account assigned to the team when checkout starts. |
+| [Transfer](/checkout/payouts) | After capturing payment, Junction moves your share of an order into your payout account. |
+| [Payout tier](/checkout/payouts#payout-tiers) | The account setting that determines payout speed and the fee included in new quotes. The Quote API reports the tier as `standard` or `instant` when a payout fee applies. |
+| [Daily payout](/checkout/payouts#payout-schedule) | Junction sends eligible funds from your payout account to your bank at 8 AM Eastern each day. One payout can cover several orders. |
+| [Payout statement](/checkout/payout-statements) | A daily CSV that helps you match orders, transfers, and bank deposits. |

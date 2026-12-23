@@ -1,0 +1,39 @@
+---
+title: "Payout statements"
+description: "Match your share of each lab order to the deposits in your bank account."
+---
+
+import FeatureBeta from '/snippets/feature-beta.mdx';
+
+<FeatureBeta />
+
+A payout statement is a daily CSV that shows activity in one [payout account](/checkout/payout-accounts) since its previous statement. It records your share of patient payments as **transfers** into the account and tracks **payouts** from that account to your bank.
+
+To check your balance or the status of a payout, open [payout history in the Junction Dashboard](/checkout/payouts#track-a-payout). Use statements when you need to reconcile those payouts with individual orders.
+
+## How two orders become one deposit
+
+Suppose your payout account starts at \$0 and you earn a \$10 service fee on each of two orders. Both transfers become available on Monday.
+
+| Activity | Change in payout account balance | Balance |
+| --- | --- | --- |
+| Monday — Transfer for the first order | +\$10.00 | \$10.00 |
+| Monday — Transfer for the second order | +\$10.00 | \$20.00 |
+| Tuesday at 8 AM Eastern — Junction sends the payout | −\$20.00 | \$0.00 |
+| The same payout is marked paid | No change | \$0.00 |
+
+Your bank receives **one \$20 deposit**. The date it appears on your bank statement depends on your [payout tier](/checkout/payouts#payout-tiers). A transfer that becomes available after the [daily payout](/checkout/payouts#payout-schedule) goes into a later payout.
+
+## Reconcile the CSV
+
+1. **Match transfers to orders.** For each transfer, use the order ID (`order_id`) when available to compare the amount with your share of that order.
+2. **Group updates for the same payout.** Look for the same payout ID (`payout_id`) across statements. The amount leaves your balance when Junction creates the payout. Later updates can have a blank amount because they report progress on the same payout.
+3. **Match the payout to your bank deposit.** Compare the amount with your bank records. The arrival date (`arrival_date`) and bank trace ID (`trace_id`) can help identify the deposit when available.
+
+If a payout fails or is canceled, the amount returns to your payout account balance. You can check its status in the [Junction Dashboard](/checkout/payouts#track-a-payout).
+
+<Note>
+  Statements can contain patient names, dates of birth, and addresses. Limit access to the files and their download links to authorized staff.
+</Note>
+
+To automate reconciliation, see [Retrieve payout statements with the Management API](/api-reference/checkout/management-api/payout-statements/list-payout-statements).
