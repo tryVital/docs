@@ -1,0 +1,11 @@
+---
+title: "Get Addendum"
+description: "Retrieve an addendum, its line items, and its approval status."
+openapi: "GET /v1/org/{org_id}/checkout_addendum/{env}/{region}/{addendum_id}"
+---
+
+import CheckoutManagementAPI from '/snippets/payout-management-api.mdx';
+
+<CheckoutManagementAPI />
+
+Once the status is `approved`, use the returned `id` as `checkout_addendum_id` when you [create a quote](/api-reference/checkout/quotes/create-quote) with a team API key.
