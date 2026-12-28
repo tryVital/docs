@@ -3,8 +3,6 @@ title: "Configuring Lab Orders"
 description: "Choose tests and markers, select a collection method, and configure fasting requirements for lab orders."
 ---
 
-import FeatureBeta from '/snippets/feature-beta.mdx';
-
 Use the `order_set` field when you [create an order](/api-reference/lab-testing/create-order) to define the tests and markers the laboratory should perform. You can reference reusable lab tests, select markers directly from the [compendium](/lab/overview/compendium-search), or combine both approaches.
 
 | Approach | Use when |
@@ -82,7 +80,7 @@ client.lab_tests.create_order(
 Use à la carte ordering to select markers from the compendium without first creating a lab test.
 
 <Note>
-À la carte ordering is generally available to all Teams, but not every marker supports it. See [Find markers available à la carte](#find-markers-available-à-la-carte).
+All teams can [order eligible markers à la carte](#find-markers-available-à-la-carte). For home visits, check the [at-home ordering requirements](#at-home-phlebotomy-auto-approval).
 </Note>
 
 Identify the markers with either Junction `marker_ids` or the partner laboratory's `provider_ids`. Do not provide both identifier types in the same `add_on` object.
@@ -174,18 +172,73 @@ client.lab_tests.create_order(
 </CodeGroup>
 
 
-#### At-Home Phlebotomy Auto-Approval
+## At-home phlebotomy auto-approval
 
-<FeatureBeta />
+You can order individual markers for a [home visit](/lab/at-home-phlebotomy/overview) without a saved lab test. Quest, Labcorp, and BioReference support this option.
 
-This beta applies only to auto-approval of at-home phlebotomy tests. When ordering without a _Lab Test_, this is subject to the same auto-approval validation as `POST /v3/lab_tests`. For eligible teams and labs, this validation is successful when:
+**Keep each draw to 14 tubes or fewer.** Junction estimates the total for all tests in the visit, including add-ons.
 
-- Collection Instructions are available for every marker.
-- Every marker is enabled for *à la carte* ordering, if your team does not use a delegated flow.
-- The estimated draw is fewer than 15 tubes. An estimate of 15 tubes or more is rejected.
+An estimate of **15 tubes or more** exceeds the limit. If the order fails this check, the API returns `400 Bad Request`. Junction doesn't create the order or send it for manual review. Revise the test selection and submit a new request.
 
-A referenced lab test must be `active`. A pending at-home phlebotomy test that was created before auto-evaluation applied to the current team can return HTTP 400 when ordered.
+### Before you order
 
+| Check | What you need |
+| --- | --- |
+| Coverage | Use [Get Area Info](/api-reference/lab-testing/area-info) to confirm `phlebotomy.is_served` is `true` for the patient's ZIP code. [Book the visit separately](/lab/at-home-phlebotomy/service-tiers). |
+| Patient | Provide the full street address, US phone number, and email address. For patients under 18, check the [requirements for minors](/lab/at-home-phlebotomy/overview#what-to-plan-for). |
+| Billing | Choose a [billing type](/lab/overview/lab-accounts#billing-types) your lab account supports in the patient's state. You can't use `patient_bill` for home visits. |
+
+### Find eligible markers
+
+Choose active, orderable markers from one lab. Each marker needs a test code and collection data. All markers must support à la carte ordering unless you use a [delegated lab account](/lab/overview/lab-accounts#delegated-status).
+
+This [Get Markers](/api-reference/lab-testing/biomarkers) request lists Quest markers available à la carte.
+
+```http
+GET /v3/lab_tests/markers?lab_slug=quest&a_la_carte_enabled=true
+```
+
+If you choose a specific lab account, use the same `lab_account_id` for the lookup and the order.
+
+Check each marker's `restrictions` for home visits, even if `a_la_carte_enabled` is `true`.
+
+| `restrictions` | Meaning |
+| --- | --- |
+| Contains `at_home_phlebotomy_unavailable` | Exclude this marker from the home visit. |
+| `[]` | Junction found no catalog restriction for this account. |
+| `null` | Junction hasn't checked this marker for restrictions. |
+
+When you place the order, Junction checks the patient's age, state, and billing type. Some markers have additional restrictions when you order them alone.
+
+### Place the order
+
+For an à la carte order, add these fields to [`POST /v3/order`](/api-reference/lab-testing/create-order). Replace `<test_code>` with the `provider_id` from Get Markers. Keep any leading zeros. Omit `lab_test_id` and `order_set.lab_test_ids`.
+
+```json
+{
+	"collection_method": "at_home_phlebotomy",
+	"order_set": {
+		"add_on": {
+			"provider_ids": ["<test_code>"]
+		}
+	}
+}
+```
+
+For multiple tests, include each code in `provider_ids`. If you use Junction marker IDs, send `marker_ids` instead. Use only one list in `add_on`.
+
+For a saved lab test, pass its ID in `order_set.lab_test_ids` only if its [status](/lab/workflow/create-test#approval-status) is `active`. If it's `pending_approval`, wait for approval.
+
+In either case, include the [required order details](/lab/workflow/order-requirements) and any [answers the lab requires](/lab/workflow/aoe).
+
+### If an at-home request fails
+
+| Response | Next step |
+| --- | --- |
+| `400` with `meets or exceeds the 15-tube limit` | Reduce the draw to 14 tubes or fewer. If you sent an [`X-Idempotency-Key`](/lab/overview/idempotency), use a new key for the revised order. |
+| `400` for an ineligible marker | Check the marker's `restrictions` and remove any tests unavailable for a home visit. |
+| `400` for a missing draw estimate | Check the test codes. If collection data is missing, [contact support](/home/getting-support) with the lab name and codes. |
+| `503` with `Collection guidance is temporarily unavailable` | Wait briefly, then retry the same order with the same [`X-Idempotency-Key`](/lab/overview/idempotency). Junction recalculates the estimate. |
 
 ## Fasting requirement
 

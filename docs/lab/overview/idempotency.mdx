@@ -5,7 +5,9 @@ description: "Use the X-Idempotency-Key header when creating lab orders to safel
 
 The API supports idempotency for safely retrying requests without accidentally performing the same operation twice. When creating an order via the [POST /v3/order](/api-reference/lab-testing/create-order) endpoint, you can supply an `X-Idempotency-Key` header. Then, if a connection error occurs, you can safely repeat the request without risk of creating a second order.
 
-This works by saving the resulting status code and body of the first request made for any given idempotency key, regardless of whether it succeeds or fails. Subsequent requests with the same key return the same result.
+By default, Junction saves the first response for each key, including errors. If you reuse the key, Junction returns the same status code and response body.
+
+Junction doesn't save the `503` response for [temporarily unavailable collection guidance](/lab/workflow/ordering#if-an-at-home-request-fails). Retry the same order with the same key. Junction estimates the draw again.
 
 A client generates an idempotency key, which is a unique key that the server uses to recognize subsequent retries of the same request. How you create unique keys is up to you, but we suggest using V4 UUIDs, or another random string with enough entropy to avoid collisions.
 

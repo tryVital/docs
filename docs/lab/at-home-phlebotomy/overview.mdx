@@ -5,6 +5,8 @@ description: "Understand how a mobile phlebotomist visits a patient to collect a
 
 With mobile phlebotomy, a phlebotomist visits the patient's home or office, collects the sample, and delivers it to the partner laboratory. This modality requires an appointment at a supported address.
 
+Use an active saved lab test or [choose individual tests for a home visit](/lab/workflow/ordering#at-home-phlebotomy-auto-approval).
+
 ## How it works
 
 1. Place an order through the Junction Dashboard or the [Create Order endpoint](/api-reference/lab-testing/create-order).
@@ -20,10 +22,10 @@ With mobile phlebotomy, a phlebotomist visits the patient's home or office, coll
 
 ## What to plan for
 
-- **Coverage:** Appointment availability depends on the patient's address and the phlebotomy providers serving that area. Use the [Area Info endpoint](/api-reference/lab-testing/area-info) before presenting mobile phlebotomy as an option.
-- **Patient age:** Phlebotomy appointments are not supported for patients under 18 years old.
-- **Address:** Availability requests require a reachable street address, including a street number and unit where applicable.
-- **Active appointments:** A patient cannot have more than one active appointment with the same phlebotomy provider.
+- Check the patient's ZIP code with [Get Area Info](/api-reference/lab-testing/area-info) before offering a visit.
+- For patients under 18, [enable ordering for minors and provide medical proxy details](/lab/workflow/order-requirements#minors). Check the provider's age and consent requirements. [Getlabs accepts children over age 5](https://support.getlabs.com/hc/en-us/articles/35370745459227-Does-Getlabs-provide-pediatric-draws-for-children) with parental consent. A parent or guardian must stay for the entire visit.
+- Include the street number and any unit number when checking appointment availability.
+- A patient can have only one active appointment per provider.
 
 ## Instructions for the phlebotomist
 
