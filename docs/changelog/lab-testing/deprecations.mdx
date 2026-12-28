@@ -11,11 +11,11 @@ description: "Deprecated features in the Junction Lab Testing API, including the
   <Step title="Remove the legacy fields" stepNumber="1" titleSize="p">
     In [Create Team](/api-reference/org-management/team/create-team) and [Update Team](/api-reference/org-management/team/update-team) requests, remove the legacy fields. A request can't set them together with `patient_communication`.
     ```json
-    {
-        "lab_tests_patient_sms_communication_enabled": true, # Remove this
-        "lab_tests_patient_email_communication_enabled": true, # Remove this
-        "order_sms_reminders_enabled": false # Remove this
-    }
+{
+    "lab_tests_patient_sms_communication_enabled": true,
+    "lab_tests_patient_email_communication_enabled": true,
+    "order_sms_reminders_enabled": false
+}
     ```
   </Step>
   <Step title="Use the patient_communication field" stepNumber="2" titleSize="p">
@@ -35,15 +35,15 @@ description: "Deprecated features in the Junction Lab Testing API, including the
 
 ### `lab_test_id` in the [POST /v3/order](/api-reference/lab-testing/create-order) endpoint
 
-`lab_test_id` is deprecated in favor of the `order_set` field. See [Configuring Lab Orders](/lab/workflow/ordering) for supported test-selection options.
+`lab_test_id` is deprecated in favor of the `order_set` field. See [Choose tests and markers](/lab/workflow/ordering) for supported test-selection options.
 
 <Steps>
   <Step title="Remove lab_test_id usage" stepNumber="1" titleSize="p">
     In the `order` payload, remove the usage of `lab_test_id`.
     ```json
-    {
-        "lab_test_id": "some_id" # Remove this
-    }
+{
+    "lab_test_id": "some_id"
+}
     ```
   </Step>
   <Step title="Use the order_set field" stepNumber="2" titleSize="p">
@@ -60,22 +60,19 @@ description: "Deprecated features in the Junction Lab Testing API, including the
 </Steps>
 
 
-
 ### `value` field in the `results` object
 
 We are removing the `value` field from the [results object](/api-reference/lab-testing/results/get-results), as it does not accurately capture all possible result values. In turn, we've introduced the `result` field.
 
 <Card title="Recommended Action">
-Parse the `result` field in accordance with the `result_type` field. [More information here](/lab/results/result-formats#resulttype).
+Interpret `result` using the marker's `type` field. See [Read result fields](/lab/results/result-formats) for the supported types.
 </Card>
 
 
 ### `requisition_form_url` in the `order` object
 
-This field is a signed GCP bucket URL, which is only active for 7 days. It will be removed in favor of the [download PDF](/api-reference/lab-testing/requisition-pdf) endpoint.
+`requisition_form_url` is deprecated. Once the requisition is ready, use `POST /v3/order/{order_id}/create_requisition_url` and download the PDF from `file_url` before `expires_at`. If the link expires, request a new one.
 
 ### `GET /v3/lab_tests` in favor of `GET /v3/lab_test`
 
-<Warning>The deprecation cycle ends on **1 October 2026**. The API endpoint will be removed afterwards.</Warning>
-
-The endpoint `GET /v3/lab_tests` is deprecated in favor of `GET /v3/lab_test`. The new endpoint will return a paginated list of lab tests and supports two new parameters: `lab_test_limit` and `next_cursor`.
+`GET /v3/lab_tests` is deprecated. Use [`GET /v3/lab_test`](/api-reference/lab-testing/tests-paginated) for the paginated list. Set `lab_test_limit` for the page size and pass the returned `next_cursor` to fetch the next page.

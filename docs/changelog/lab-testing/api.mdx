@@ -37,10 +37,10 @@ See [Ordering Multiple Registrable Test Kits](/lab/testkits/fulfillments).
 
 ### Spanish for patients (Dec 2026)
 
-You can now offer your patients Spanish (`es-US`) as well as English. Patients who prefer Spanish get their order SMS, emails, login codes and the Junction User Portal in Spanish. A native-speaking medical translator reviewed all of Junction's Spanish wording, including consent and HIPAA text.
+You can now offer your patients Spanish (`es-US`) as well as English. Patients who prefer Spanish get their order SMS, emails, login codes and the patient portal in Spanish. A native-speaking medical translator reviewed all of Junction's Spanish wording, including consent and HIPAA text.
 
 - Turn on **Spanish** under **Team settings → General → Patient languages** in the Junction Dashboard, or set `patient_languages` when you [create](/api-reference/org-management/team/create-team) or [update](/api-reference/org-management/team/update-team) a Team. `patient_languages` must include `en-US`. Teams offer English only by default.
-- Set `preferred_language` when you [create](/api-reference/user/create-user) or update the user. Patients can also change the language in the User Portal, and Junction remembers their choice. Patients whose preferred language your Team doesn't offer get English.
+- Set `preferred_language` when you [create](/api-reference/user/create-user) or update the user. Patients can also change the language in the patient portal, and Junction remembers their choice. Patients whose preferred language your Team doesn't offer get English.
 - Custom SMS templates are translated with AI when you save them, and you can review and edit each translation under **Team settings → Communication**. Junction sends a custom message in English when it has no translation, or when the English changed after it was translated.
 
 See [Patient languages](/lab/workflow/communications#patient-languages).
@@ -57,7 +57,7 @@ Appointment events now include `cancellation_reason`, which says why Junction ca
 
 - `site_closed`: the patient service center is closed. Junction cancels confirmed upcoming bookings at disabled Quest, Sonora Quest and Labcorp sites, and texts the patient a link to rebook at another location.
 
-These cancellations arrive through the existing [`labtest.appointment.updated`](/event-catalog/labtest.appointment.updated) webhook, so no new subscription is needed. See [Walk-in webhooks](/lab/walk-in/webhooks#junction-initiated-cancellations).
+These cancellations arrive through the existing [`labtest.appointment.updated`](/event-catalog/labtest.appointment.updated) webhook, so no new subscription is needed. See [Walk-in webhooks](/lab/walk-in/order-lifecycle#junction-initiated-cancellations).
 
 ### Improved diagnosis code search (Nov 2026)
 
@@ -97,11 +97,11 @@ You can now retrieve marker and panel pricing and estimate costs before creating
 
 Prices are estimates, and final charges can vary based on service conditions and order details. Check out the [Order Pricing guide](/lab/overview/order-pricing) for more details on the pricing object schema, and how pricing works in sandbox.
 
-### Labcorp AccuDraw collection instructions (Oct 2026)
+### Labcorp collection instructions (Oct 2026)
 
-When enabled for your team, Junction generates a specimen collection guide PDF using Labcorp AccuDraw for orders using `at_home_phlebotomy` or `on_site_collection` modalities. The guide helps phlebotomists or clinical staff collect and prepare specimens, with container quantities, collection sequence, special draw instructions, and transport and shipping details based on the order's test codes and selected [Lab Accounts](/lab/overview/lab-accounts) configuration.
+If enabled for your team, Junction can generate a collection guide PDF for Labcorp `at_home_phlebotomy` or `on_site_collection` orders. The guide covers specimen collection, preparation, and transport.
 
-Junction attempts to generate the guide before requisition submission. A guide generation failure does not prevent the requisition from being submitted. Download the saved guide through [Get Collection Instructions PDF for Order](/api-reference/lab-testing/order-collection-instructions-pdf).
+Junction attempts to save the guide before submitting the requisition. A missing guide alone does not prevent submission. [Check guide availability and download the PDF](/lab/workflow/collection-instructions).
 
 See [Collection Instructions: Labcorp](/lab/workflow/collection-instructions#labcorp) for generation timing, availability, and partial-guide behavior, or [contact Junction support](/home/getting-support) to enable collection instructions and PDF access.
 
@@ -119,7 +119,7 @@ When enabled for your team, **Copy from production** on the sandbox **Your Panel
 
 **Promote to Production** supports active, customer-created sandbox panels, with production marker availability and approval rules applied. Both actions create independent panels with new IDs and destination pricing and settings. Already-linked panels cannot be copied or promoted again, and a sandbox copy of a production panel cannot be promoted back as a new production panel.
 
-The two actions are enabled separately. See [Copying and promoting panels](/lab/workflow/create-test#copying-and-promoting-panels-in-the-dashboard) for instructions and restrictions, or [contact Junction support](/home/getting-support) if an action is unavailable.
+The two actions are enabled separately. See [Copying and promoting panels](/lab/overview/sandbox#copy-or-promote-a-panel) for instructions and restrictions, or [contact Junction support](/home/getting-support) if an action is unavailable.
 
 ### New order status details for lab rejections (Sept 2026)
 
@@ -200,10 +200,8 @@ There will be a grace period to give you time to ensure your integration is alwa
 
   ```json
   {
-    "order" {
-      ...
+    "order": {
       "lab_account_id": "<UUID of the subaccount you want to use>"
-      ...
     }
   }
   ```
@@ -214,15 +212,13 @@ There will be a grace period to give you time to ensure your integration is alwa
 
   ```json
   {
-    "order" {
-      ...
+    "order": {
       "lab_account_id": "<UUID of the lab account you want to use>",
       "physician": {
         "first_name": "<physician's first name>",
         "last_name": "<physician's last name>",
-        "npi": "<physician's NPI>",
+        "npi": "<physician's NPI>"
       }
-      ...
     }
   }
   ```
@@ -465,7 +461,7 @@ The API always responds with 14 days' worth of slots.
 Junction now supports ordering à la carte, as well as a revamped ordering flow.
 
 <Accordion title="Details" defaultOpen icon="billboard" iconType="duotone">
-  See [Configuring Lab Orders](/lab/workflow/ordering) for the supported options.
+  See [Choose tests and markers](/lab/workflow/ordering) for the supported options.
 </Accordion>
 
 ### Partial Results Webhook (Jul 2024)
@@ -473,7 +469,7 @@ Junction now supports ordering à la carte, as well as a revamped ordering flow.
 Junction now supports sending webhooks for partial results, on a team-by-team configuration.
 
 <Accordion title="Details" defaultOpen icon="billboard" iconType="duotone">
-  Check out the [Partial Results Notifications](/lab/workflow/partials) documentation.
+  Check out the [Partial Results Notifications](/lab/results/overview#partial-results) documentation.
 </Accordion>
 
 ### Patient Service Center (PSC) Availability API (Jul 2024)
