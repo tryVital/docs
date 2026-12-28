@@ -1,5 +1,5 @@
 ---
-title: "Insurance Ordering"
+title: "Order with insurance"
 description: "Configure patient insurance and place lab test orders with commercial insurance billing."
 ---
 
@@ -11,7 +11,7 @@ Junction supports lab test orders billed to commercial insurance. Availability d
 
 Complete these steps in order:
 
-1. [Create a user](/api-reference/user/create-user), or use an existing user, and ensure the user has patient demographics. Creating a user establishes the Junction user ID but does not create the demographics required for insurance. Use [Update User Demographics](/api-reference/user/upsert-info) to add or update them.
+1. [Create a user](/api-reference/user/create-user), or use an existing user, and ensure the user has patient demographics. Creating a user establishes the Junction user ID but does not create the demographics required for insurance. Use [update user demographics](/api-reference/user/upsert-info) to add or update them.
 2. [Check insurance availability](#check-insurance-availability) for the intended lab account and patient state.
 3. [Create insurance for the user](/api-reference/user/create-insurance). Junction associates the insurance with that user's demographics.
 4. [Create the order](/api-reference/lab-testing/create-order) for the same user with `billing_type` set to `commercial_insurance` and valid diagnosis codes in `icd_codes`.
@@ -28,24 +28,25 @@ Insurance details can change over time. Keep the user's insurance current to red
 
 ```json
 {
-  "payor_code": "UNITE",
-  "member_id": "123456789",
+  "payor_code": "EXAMPLE",
+  "member_id": "EXAMPLE123",
   "group_id": "123",
   "relationship": "Self",
   "insured": {
-    "first_name": "John",
-    "last_name": "Doe",
-    "dob": "1999-01-01",
-    "gender": "Male",
+    "first_name": "Casey",
+    "last_name": "Example",
+    "dob": "1988-04-12",
+    "gender": "male",
     "address": {
-      "first_line": "123 Main Street",
+      "first_line": "100 Example Street",
       "second_line": null,
-      "zip_code": "85004",
+      "zip": "85004",
       "state": "AZ",
-      "city": "Phoenix"
+      "city": "Phoenix",
+      "country": "US"
     },
     "phone_number": "+16025550123",
-    "email": "john@example.com"
+    "email": "casey@example.com"
   },
   "is_primary": true
 }
@@ -63,25 +64,26 @@ When `relationship` is not `Self`, provide the financially responsible party in 
 
 Partner labs use different identifiers for insurance companies. Junction standardizes these identifiers so you can use one Junction `payor_code` across supported labs.
 
-Use [Search Payor Code](/api-reference/lab-testing/insurance/search-payor-get) to find the insurance company and use the returned `payor_code` when creating insurance. You can search by insurance company name or by a supported external provider's payor code, such as Change Healthcare or Availity.
+[Search for the payor](/api-reference/lab-testing/insurance/search-payor-get) and use its `payor_code` when creating the insurance record. The following example uses a fictional payor. Replace `EXAMPLE` with the returned code.
 
 <Note>
-  [Contact Junction Customer Support](/home/getting-support#getting-support) for assistance if the payor information you need is missing.
+  [Contact Junction Customer Support](/home/getting-support) for assistance if the payor information you need is missing.
 </Note>
 
 ```json
 [
   {
-    "payor_code": "AARPA",
-    "name": "AARP",
-    "aliases": ["AARP"],
+    "payor_code": "EXAMPLE",
+    "name": "Example Health Plan",
+    "aliases": ["Example Health"],
+    "source": "platform",
     "org_address": {
-      "first_line": "PO BOX 740819",
+      "first_line": "100 Example Street",
       "second_line": null,
       "country": "US",
-      "zip": "30374",
-      "city": "ATLANTA",
-      "state": "GA"
+      "zip": "85004",
+      "city": "Phoenix",
+      "state": "AZ"
     }
   }
 ]
@@ -133,7 +135,7 @@ Order creation checks only that diagnosis codes exist and are active. It does no
 Passing validation does not guarantee that the order meets all other ordering requirements or that an insurer will cover the tests.
 </Warning>
 
-Commercial insurance orders require at least one valid diagnosis code. Quest orders accept at most 12 diagnosis codes. Use [Search ICD Code](/api-reference/lab-testing/insurance/search-diagnosis) to find supported codes.
+Commercial insurance orders require at least one valid diagnosis code. Quest and Sonora Quest orders accept at most 12 diagnosis codes. Use [Search ICD Code](/api-reference/lab-testing/insurance/search-diagnosis) to find supported codes.
 
 Before sending a [Create Order](/api-reference/lab-testing/create-order) request that includes diagnosis codes:
 
@@ -262,7 +264,7 @@ Junction rejects a commercial insurance order when:
 - The patient's state does not support commercial insurance for the selected lab account.
 - The selected test or one of its markers is not available for commercial insurance in the patient's state.
 - `icd_codes` is missing or contains an invalid diagnosis code.
-- `icd_codes` contains more than 12 codes on a Quest order. Create Order returns `400` with `A maximum of 12 ICD codes can be submitted for Quest orders`.
+- `icd_codes` contains more than 12 codes on a Quest or Sonora Quest order. Create Order returns `400` with `A maximum of 12 ICD codes can be submitted for Quest orders`.
 - The user does not have patient demographics or a primary insurance record.
 
 ## Medicare and Medicaid location inference

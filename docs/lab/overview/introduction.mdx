@@ -1,33 +1,47 @@
 ---
-title: "Introduction"
-description: "Introduction to the Junction Lab Testing API for ordering lab tests, managing results, and integrating with physician networks and partner labs."
+title: "Start here"
+description: "Start with a sandbox order, choose how to collect a sample, and track the order through results."
 ---
 
-Junction's Lab Testing API lets you create lab orders, coordinate sample collection, monitor order progress, and retrieve results from partner laboratories through one integration.
+Use Junction to order lab tests, arrange sample collection, and receive results. To try the full workflow, [place a sandbox order](/lab/overview/quickstart).
 
 ## Core concepts
 
 - A **user** represents the patient receiving the test.
-- A **lab test** defines the markers to order, the partner laboratory, and the supported collection methods. See [Creating a Lab Test](/lab/workflow/create-test).
-- An **order** represents one lab test performed for one patient. Its status progresses from order creation through collection and results. See [Order Status and Lifecycle](/lab/workflow/lab-test-lifecycle).
-- An **order transaction** represents one patient testing journey and groups the initial order with related orders, such as redraws. See [Order Transactions](/lab/workflow/order-transactions).
-- A **lab account** defines the laboratory configuration and supported billing types used to place an order. See [Lab Accounts](/lab/overview/lab-accounts).
-- A **result** is available as structured data and, when provided by the laboratory, a PDF report. See [Results Overview](/lab/results/overview).
+- A **lab test** defines the markers to order, the partner laboratory, and the supported collection methods. See [Create a saved panel](/lab/workflow/create-test).
+- An **order** specifies the tests for one patient. [Track the order](/lab/workflow/lab-test-lifecycle) as it moves through collection and testing.
+- An **order transaction** groups related orders, including redraws. [Store the transaction ID](/lab/overview/orders-and-results#identifiers-to-store) alongside each order ID.
+- A **lab account** defines the laboratory configuration and supported billing types used to place an order. See [Lab accounts and physicians](/lab/overview/lab-accounts).
+- A **result** is available as structured data and, when provided by the laboratory, a PDF report. See [Receive results and updates](/lab/results/overview).
 
 ## Integration workflow
 
-1. Choose how the patient's sample will be collected. Compare the available [testing modalities](/lab/overview/testing-modalities).
-2. Determine which laboratory, tests, billing types, and physician workflow your program requires. See [Configuring Lab Orders](/lab/workflow/ordering), [Lab Accounts](/lab/overview/lab-accounts), and [Order and Follow-up Physician](/lab/overview/physicians).
-3. Create the patient and place an order by following the [Quickstart](/lab/overview/quickstart) guide.
-4. Follow the end-to-end [Orders and Results](/lab/overview/orders-and-results) guide to monitor the order, retrieve results, and handle follow-up states. If enabled, Junction can also send [patient email and SMS communications](/lab/workflow/communications).
+1. [Choose a collection method](#compare-collection-methods).
+2. [Choose tests](/lab/workflow/ordering), check [account and billing options](/lab/overview/lab-accounts), and [confirm order requirements](/lab/workflow/order-requirements).
+3. [Create a patient and place an order](/lab/overview/quickstart).
+4. [Track the order and retrieve results](/lab/overview/orders-and-results). To notify patients, [configure email and SMS](/lab/workflow/communications).
 
-## Agent integrations
+<a id="at-home-test-kits" />
+<a id="mobile-phlebotomy" />
+<a id="walk-in-tests" />
+<a id="on-site-collection" />
 
-If you're building an AI assistant or agent, the [Patient MCP Server](/lab/patient-connector/overview) lets it take a patient from choosing a panel through payment, booking and results over the Model Context Protocol, without a custom integration against the Lab Testing API.
+## Compare collection methods
+
+| Method | Who collects the sample? | What happens next? |
+| --- | --- | --- |
+| [At-home test kits](/lab/testkits/overview) | The patient | The patient mails the sample to the lab. |
+| [Mobile phlebotomy](/lab/at-home-phlebotomy/overview) | A phlebotomist at the patient's address | Book or request a visit. The phlebotomist delivers the sample. |
+| [Walk-in visits](/lab/walk-in/overview) | Lab staff at a patient service center | The patient visits after the requisition is ready. Appointments are optional where supported. |
+| [On-site collection](/lab/on-site-collection/overview) | Your collection staff | Your team arranges collection and transport. |
+
+## Patient MCP & Lab Report Parser
+
+Use the [Patient MCP Server](/lab/patient-connector/overview) to let patients choose a panel, pay, book a visit, and retrieve results in an AI assistant. To extract results from an existing report, use [Lab Report Parser](/lab/report-parsing/lab-report-parser).
 
 ## Sandbox and production
 
-Use the sandbox environment to create test orders, simulate lifecycle transitions, verify webhook handling, and test patient communications. See [Testing in Sandbox](/lab/overview/sandbox).
+Use the sandbox environment to create test orders, simulate lifecycle transitions, verify webhook handling, and test patient communications. See [Test in sandbox](/lab/overview/sandbox).
 
 Sandbox and production have separate API keys and Team configuration. Before placing production orders, confirm that your production Team has the required lab tests, lab accounts, billing types, physician workflow, collection coverage, and communications settings.
 

@@ -1,71 +1,62 @@
 ---
-title: "Scheduled Orders"
+title: "Schedule or activate an order"
 description: "Schedule lab test orders for future fulfillment dates using the activate_by parameter for follow-up testing workflows."
 ---
 
-Junction provides a way to schedule your orders for a future date, both via the API and via the Junction Dashboard. A scheduled order is
-one that will only be fulfilled in the future, so it won't be created in the Partner Laboratories until the defined date. This is useful for
-defining follow-up orders after placing an initial Lab Order for a patient.
+Schedule a future order when the patient needs a later test. Junction records the order now and queues it for processing on the activation date.
 
+
+<a id="scheduled-orders" />
 
 ## Ordering through the API
 
-To place a scheduled order through the API, you should use the [Create Order endpoint](/api-reference/lab-testing/create-order),
-passing the `activate_by` date parameter. The `activate_by` parameter defines when that order is scheduled for,
-and it will move from the `ordered` to the `requisition_created` status when the date arrives.
+To schedule an order, send a future date as `activate_by` on [Create Order](/api-reference/lab-testing/create-order). Use the format `YYYY-MM-DD`. Processing starts on that date. Wait for the order update before assuming the requisition is ready.
 
-If you want to query all placed orders, you may use the [Get Orders endpoint](/api-reference/lab-testing/get-orders), passing an `order_activation_types` query parameter, which accepts the following values `["current", "scheduled"]`.
-- If the parameter is not provided, every order is returned.
+To [list orders](/api-reference/lab-testing/get-orders), use the `order_activation_types` filter.
+
+- Omit the filter to include both current and scheduled orders.
 - If `current` is provided, orders with a `null` `activate_by` date or with `activate_by` set on or before the current date are returned.
 - If `scheduled` is provided, orders with an `activate_by` date greater than the current date are returned.
 
-Placing a scheduled order for January 6, 2025 would look like this:
+This example uses a team that relies on Junction's ordering physician. Replace the IDs, patient details, and date. Use an active walk-in test and a future date.
 
 ```json Placing a Scheduled Order request
 {
-  "user_id": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
+  "user_id": "00000000-0000-4000-8000-000000000001",
   "patient_details": {
-    "dob": "2022-07-06T22:20:26.796Z",
-    "gender": "male | female",
-    "email": "test@test.com"
+    "first_name": "Casey",
+    "last_name": "Example",
+    "dob": "1988-04-12",
+    "gender": "male",
+    "phone_number": "+16025550123",
+    "email": "casey@example.com"
   },
   "patient_address": {
-    "receiver_name": "John Doe",
-    "street": "Hazel Road",
-    "street_number": "102",
-    "city": "San Francisco",
-    "state": "CA",
-    "zip": "91789",
-    "country": "U.S.",
-    "phone_number": "+14158180852"
+    "first_line": "100 Example Street",
+    "city": "Phoenix",
+    "state": "AZ",
+    "zip": "85004",
+    "country": "US"
   },
-  "lab_test_id": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
-  "physician": {
-    "first_name": "John",
-    "last_name": "Doe",
-    "email": "john@doe.com",
-    "npi": "123456789",
-    "licensed_states": ["CA", "NY"],
-    "created_at": "2022-07-06T22:20:26.796Z",
-    "updated_at": "2022-07-06T22:20:26.796Z"
+  "order_set": {
+    "lab_test_ids": ["00000000-0000-4000-8000-000000000002"]
   },
-  "activate_by": "2025-01-06"
+  "collection_method": "walk_in_test",
+  "billing_type": "client_bill",
+  "activate_by": "2027-01-15"
 }
 ```
 
+
+## Change the activation date
+
+For an eligible scheduled order, [update the order](/api-reference/lab-testing/patch-order) with `activate_by` set to today or a future date. Set `activate_by` to `null` to start processing immediately. You can't defer an order that you created for immediate processing.
 
 ## Ordering through the Junction Dashboard
 
 To place a scheduled order through the Dashboard, go to **Lab Testing → Orders**, click **Order Test**, and follow the ordering workflow until you reach the **Review and confirm** step.
 
-Under **Processing**, select **Future order** and pick a **Processing date**. The order requisition will be created on that date. Then click **Create future order**.
+Under **Processing**, select **Future order** and pick a **Processing date**. Click **Create future order**. Processing starts on the selected date. Check the order status before telling the patient their requisition is ready.
 
-<Frame caption="Scheduling a future order.">
-    <img src="/img/order_lab_testing_selection.png"/>
-</Frame>
 
 To see your scheduled orders, go to **Lab Testing → Orders**, click **Filter**, and choose **Activation Type** → `Scheduled`. Choose `Current` to see all other orders. Each scheduled order shows its activation date.
-
-<Frame caption="Filtering the orders list by activation type.">
-    <img src="/img/order_list_filter.png"/>
-</Frame>

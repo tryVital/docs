@@ -1,0 +1,72 @@
+---
+title: "Order an at-home blood draw"
+description: "Order eligible test codes, a saved panel, or both for a home visit. Check coverage and the 14-tube limit before booking."
+---
+
+You can order eligible markers for an at-home blood draw without a saved lab test. Quest, Labcorp and BioReference support this option. Set `collection_method` to `at_home_phlebotomy`.
+
+**Keep each draw to 14 tubes or fewer.** Junction estimates the total for all tests in the visit, including add-ons.
+
+An estimate of **15 tubes or more** exceeds the limit. If the order fails this check, the API returns `400 Bad Request`. Junction doesn't create the order or send it for manual review. Revise the test selection and submit a new request.
+
+## Before you order
+
+1. [Check coverage](/api-reference/lab-testing/area-info) for the patient's ZIP code. Confirm that `phlebotomy.is_served` is `true`.
+2. Include the full street address, US phone number, and email address. For patients under 18, [check the requirements for minors](/lab/workflow/order-requirements#minors).
+3. Select a [billing type](/lab/overview/lab-accounts#billing-types) that the lab account supports in the patient's state. You can't use `patient_bill` for a home visit.
+
+## Find eligible markers
+
+Choose active, orderable markers from one lab. Each needs a test code and collection data. Unless you use a [delegated account](/lab/overview/lab-accounts#delegated-status), each must support à la carte ordering.
+
+For example, [List Lab Markers](/api-reference/lab-testing/biomarkers) can list Quest markers available à la carte.
+
+```http
+GET /v3/lab_tests/markers?lab_slug=quest&a_la_carte_enabled=true
+```
+
+If you choose a specific lab account, use the same `lab_account_id` for the lookup and the order.
+
+Check each marker's `restrictions` for home visits, even if `a_la_carte_enabled` is `true`.
+
+| `restrictions` | Meaning |
+| --- | --- |
+| Contains `at_home_phlebotomy_unavailable` | Exclude this marker from the home visit. |
+| `[]` | Junction found no catalog restriction for this account. |
+| `null` | Junction hasn't checked this marker for restrictions. |
+
+When you place the order, Junction checks the patient's age, state, and billing type. Some markers have additional restrictions when you order them alone.
+
+## Place the order
+
+| Selection | Fields to send |
+| --- | --- |
+| Individual markers | Use `order_set.add_on.provider_ids` for lab codes or `order_set.add_on.marker_ids` for Junction IDs. Omit `lab_test_id` and `order_set.lab_test_ids`. |
+| Saved panel | Send the [active panel ID](/lab/workflow/create-test#approval-status) in `order_set.lab_test_ids`. If the panel is `pending_approval`, wait for approval. |
+| Panel and add-ons | Include the panel and eligible markers in the same `order_set`. The estimate covers the whole visit. |
+
+For a codes-only order, include these fields in [Create Order](/api-reference/lab-testing/create-order). Replace `<test_code>` with a `provider_id` from Get Markers. Keep any leading zeros. Include each additional code in the same list.
+
+```json
+{
+	"collection_method": "at_home_phlebotomy",
+	"order_set": {
+		"add_on": {
+			"provider_ids": ["<test_code>"]
+		}
+	}
+}
+```
+
+Include the [required order details](/lab/workflow/order-requirements) and [answers to any lab questions](/lab/workflow/aoe). After the order succeeds, [book or request the visit](/lab/at-home-phlebotomy/service-tiers). Creating the order doesn't book an appointment.
+
+## If an at-home request fails
+
+| Response | What to do |
+| --- | --- |
+| `400` for an estimate of 15 tubes or more | Reduce the selection to 14 tubes or fewer. Junction hasn't created an order. Use a new `X-Idempotency-Key` for the changed request. |
+| `400` for an ineligible marker | Remove the restricted test or choose an eligible alternative. |
+| `400` for a missing estimate | Check the codes. If collection data is missing, contact support with the lab and test codes. |
+| `503` with `Collection guidance is temporarily unavailable` | Wait briefly and [retry the unchanged request with the same key](/lab/overview/idempotency). |
+
+The estimate checks eligibility. A [collection guide](/lab/workflow/collection-instructions) is a separate PDF for the person drawing the sample.

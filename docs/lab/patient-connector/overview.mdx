@@ -1,106 +1,42 @@
 ---
 title: "Patient MCP Server"
-description: "Add lab testing to your AI assistant or agent. Patients find a panel, pay, book a visit and get their results in the conversation, through Junction's Model Context Protocol server."
+description: "Use Junction's Patient MCP Server to help patients find tests, pay for an order, book a visit, and view results."
 ---
 
 import FeatureBeta from '/snippets/feature-beta.mdx';
 
 <FeatureBeta />
 
-Junction's Patient MCP server lets your agent take a patient through the whole lab testing journey without leaving the conversation: finding the right panel, paying, booking a visit at a patient service center, tracking the order and reading the results. It speaks the [Model Context Protocol](https://modelcontextprotocol.io) (MCP), so you can add lab testing to your product without building your own ordering, payment, scheduling and results stack.
-
-It's built for:
-
-- **AI assistant platforms** that want to offer lab testing to their users.
-- **Health and wellness apps** whose agent orders and explains tests for their members.
-- **Agentic systems** that run lab testing as one step in a wider care or coaching workflow.
-
-Your agent owns the conversation. Junction handles the lab network, physician oversight, payment, scheduling and results.
-
-## What your agent can do
-
-<CardGroup cols={2}>
-  <Card title="Find and price panels" icon="magnifying-glass">
-    Search the panels you offer, with each one's markers, fasting needs, expected turnaround and price for the patient's state.
-  </Card>
-  <Card title="Take payment" icon="credit-card">
-    Open a checkout with itemized pricing that meets each state's disclosure rules. Patients pay on a hosted Stripe page, or in the conversation with Stripe Link.
-  </Card>
-  <Card title="Book the visit" icon="calendar">
-    Find slots at nearby Quest and Labcorp patient service centers, then book, move or cancel them. Patients can also walk in with their requisition.
-  </Card>
-  <Card title="Track the order" icon="list-check">
-    Report where each order stands and flag anything that needs the patient's attention, such as a redraw or a refund.
-  </Card>
-  <Card title="Share results" icon="file-medical">
-    Return structured results marker by marker, with reference ranges and flags, alongside the lab's PDF report.
-  </Card>
-  <Card title="Support patients" icon="headset">
-    Point patients to the right support contact, and manage their account and data deletion.
-  </Card>
-</CardGroup>
-
-## Two ways to integrate
-
-<Tabs>
-  <Tab title="Embedded in your agent">
-    Your backend calls the MCP server with your team's API key, and your agent calls Junction as one of its own tools or skills. You keep full control of the agent experience and of your users.
-
-    - **Anonymous browsing.** Panel search, pricing and appointment availability need no patient account, so users can explore before they share anything.
-    - **Your own user IDs.** User-scoped calls name the patient by your own identifier. You never have to store Junction IDs.
-    - **User lifecycle through MCP.** Create a patient when they're ready to order, and delete them when they leave, with MCP tools.
-
-    Best for platforms that run their own agent harness and want lab testing built into their product.
-  </Tab>
-  <Tab title="Connector">
-    Your platform connects to a Junction MCP server provisioned for your team. Each patient signs in through OAuth and approves the connection, and your agent then acts only for that patient.
-
-    - **Standard MCP authorization.** OAuth 2.0 with PKCE and Client ID Metadata Documents, per the [MCP authorization specification](https://modelcontextprotocol.io/specification/latest/basic/authorization).
-    - **Built-in guidance.** The server ships a patient journey guide as an MCP resource, so any MCP-capable agent knows how to explain prices, statuses, alerts and results.
-
-    Best for assistant platforms that offer third-party connectors.
-  </Tab>
-</Tabs>
-
-In both models, every order runs on the same Junction infrastructure, and a sandbox lets you build and test end to end before any order reaches a real lab.
-
-## What Junction handles
-
-- **Patient consent.** Before their first order, Junction collects the patient's details, terms acceptance and HIPAA authorization through a secure hosted link, so you don't hold that consent yourself.
-- **Payment.** Card details never pass through your agent. Receipts are itemized, and retries are idempotent, so a patient is never charged twice.
-- **Physician oversight and lab ordering.** Junction handles ordering through its physician network and labs.
-- **Patient updates.** Junction keeps patients informed about appointments and results by email and SMS, alongside what your agent tells them.
-- **Safe results.** Results come with fixed disclaimer wording. Junction's guidance tells your agent to report them as the lab gives them, without interpreting them, and to point the patient to a clinician.
-
-## Agent experience
-
-Junction provides guidance on how an agent should take a patient through ordering, booking and results, including how to explain each order status, alert and error. Connector integrations read it as an MCP resource. Embedded integrations get it to include in their own prompts or skills.
-
-Whichever model you use, your agent should:
-
-- Show the price and get the patient's agreement before checkout, and confirm before it pays, books, moves or cancels anything.
-- Show disclaimers returned with results and documents word for word.
-- Report results without interpreting them or giving medical advice.
-- Tell a patient who describes a possible emergency to call 911 or go to the nearest emergency room, before anything else.
+The Patient MCP Server connects your assistant to Junction's lab testing tools through the Model Context Protocol (MCP).
 
 ## Getting access
 
-The Patient MCP server is in closed beta. Contact your Junction account team to enable it. We'll work with you to configure:
+Patient MCP is in closed beta in the US. Contact your Junction account team to enable access, choose panels and pricing, and configure sandbox and production. Junction will share your server details, tool reference, and patient support contact.
 
-- the integration model that fits your product
-- the panels your patients can order, and their pricing
-- the support contact your agent gives patients
-- sandbox and production access
+## Two ways to integrate
 
-Once you're enabled, we'll share the full tool reference, the agent guidance and server details for your integration.
-
-## At a glance
-
-| | |
+| Integration | How it works |
 | --- | --- |
-| Protocol | [Model Context Protocol](https://modelcontextprotocol.io), Streamable HTTP |
-| Authentication | Team API key, acting on behalf of your users, or patient OAuth 2.0 with PKCE |
-| Regions | US |
-| Payment | Hosted Stripe checkout, or Stripe Link in the conversation |
-| Collection | Visits at Quest and Labcorp patient service centers, including Sonora Quest in Arizona |
-| Results | Structured results with reference ranges and flags, plus the lab's PDF report |
+| Embedded in your agent | Your backend authenticates with a team API key. Identify the patient with the user ID from your system. Keep the API key on your server. |
+| Connector | Each patient signs in with OAuth 2.0 and PKCE. Your assistant connects to the MCP server configured for your team. |
+
+Both options use Streamable HTTP. The connector supports [MCP authorization](https://modelcontextprotocol.io/specification/latest/basic/authorization) and includes guidance for the patient workflow.
+
+## What your agent can do
+
+1. Show the available panels, markers, preparation instructions, expected turnaround time, and price.
+2. Ask the patient to confirm the price. Open checkout so the patient can review the details and pay.
+3. Find and book an available time at a supported Quest or Labcorp patient service center. Confirm changes with the patient before rescheduling or cancelling.
+4. Check the order for updates, including whether the patient needs another draw.
+5. Share the returned results, reference ranges, flags, and lab PDF when available.
+
+## What Junction handles
+
+Junction collects the required patient details and consent, processes payment, and coordinates lab ordering and physician oversight. [Patient messages](/lab/workflow/patient-messages) depend on the enabled channels and the patient's contact details.
+
+## Agent experience
+
+- Ask the patient to confirm the price before checkout. Get their confirmation before booking, changing, or cancelling a visit.
+- Show disclaimers returned with results and documents word for word.
+- Report results without interpreting them or giving medical advice.
+- Tell a patient who describes a possible emergency to call 911 or go to the nearest emergency room, before anything else.

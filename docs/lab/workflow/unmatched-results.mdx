@@ -1,134 +1,28 @@
 ---
-title: "Unmatched Lab Results"
-description: "Review lab results that could not be automatically matched to an order, including webhooks, listing, accepting, rejecting, and escalating."
+title: "Review unmatched results"
+description: "Use webhooks to find unmatched results. Check the patient and order, then accept, reject, or escalate each match."
 ---
 
-The Unmatched Results API lets you review a lab result that could not be safely attached to an order automatically. You can accept a proposed match, reject the result, or ask the Junction operations team to review it.
-
-This guide covers:
-
-- receiving review notifications by webhook;
-- listing and retrieving unmatched results;
-- accepting, rejecting, or escalating a result; and
-- understanding the available match cases.
+When Junction can't confidently match a lab result to an order, your team can review it. Accept a verified match, reject the result, or ask Junction to review it.
 
 ## Recommended integration flow
 
-1. Subscribe your webhook endpoint to `labtest.match_review.created`.
-2. When the webhook arrives, store its `data.id` as the unmatched-result ID.
-3. Fetch the full item with `GET /v3/unmatched_result/{id}`.
-4. Present the result, patient context, and candidate orders to a reviewer.
-5. Display only the actions listed in `allowed_actions`.
-6. Call the accept or resolve endpoint with the reviewer's decision.
-7. Use the returned resource as the source of truth for the final state and store its `order_transaction.id` to track related orders.
+1. Subscribe to [`labtest.match_review.created`](/event-catalog/labtest.match_review.created) and [`labtest.match_review.updated`](/event-catalog/labtest.match_review.updated).
+2. Use `team_id` and `data.id` to identify the review. These events are team-scoped. The webhook omits top-level `user_id` and `client_user_id`.
+3. Fetch the current review with `GET /v3/unmatched_result/{raw_result_id}`. Use `data.id` for `raw_result_id`. Show only the actions in `allowed_actions`.
+4. Ask a reviewer to check the patient, result, and candidate orders.
+5. [Accept a match](#accept-a-match) to attach the result to an order. [Resolve the item](#reject-or-escalate-a-result) to reject it or ask Junction to review it.
+6. After acceptance, store the ID of the returned order. After resolution, read the returned review status.
 
 You can also poll the list endpoint to reconcile missed or delayed webhook deliveries.
 
-## Test your integration in Sandbox
+## Test your integration in sandbox
 
-The unmatched-result testing API creates realistic review items in Junction Sandbox. It creates the required Sandbox orders, or uses orders that you provide, generates a central-lab result, and sends it through the normal matching and review flow. You do not need to create HL7, upload a result, or configure a lab account.
-
-After a test run succeeds, use its `raw_result_id` with the normal unmatched-results API to test your polling, webhook, review, accept, reject, and escalation flows.
-
-<Note>
-  The testing API is available only in Sandbox and returns `404 Not Found` in production. It also requires the unmatched-result testing feature to be enabled for your Sandbox team. Contact your Junction representative to enable it.
-</Note>
-
-Test fixtures:
-
-- support Labcorp, Quest, Sonora Quest, and BioReference panels;
-- produce the same decision codes described in [Available decision cases](#available-decision-cases);
-- emit the normal `labtest.match_review.created` and `labtest.match_review.updated` webhooks; and
-- persist in Sandbox. There is no cleanup or cancellation endpoint.
-
-Enabling the testing API in Sandbox does not enable automatic unmatched-result routing in production. Production uses a separate feature configuration.
-
-### Run a test
-
-1. Call [the case catalog](/api-reference/lab-testing/unmatched-results/list-unmatched-result-test-cases) and choose a case.
-2. Choose `managed` orders for Junction-created fixtures or `provided` orders to use existing Sandbox orders.
-3. [Create a test run](/api-reference/lab-testing/unmatched-results/create-unmatched-result-test) with a stable `X-Idempotency-Key`.
-4. [Poll the run](/api-reference/lab-testing/unmatched-results/get-unmatched-result-test) until its status is `succeeded` or `failed`.
-5. On success, retrieve the generated item with `GET /v3/unmatched_result/{raw_result_id}` and process it through the normal accept or resolve endpoints.
-6. Reconcile the API state with the normal match-review webhooks.
-
-The case catalog is the source of truth for each case's required order roles, target statuses, and lab constraints. Do not hard-code these requirements.
-
-This request creates a completed-order match with Junction-managed orders:
-
-```bash
-curl --fail-with-body --request POST \
-  --url 'https://api.sandbox.us.junction.com/v3/unmatched_result_test' \
-  --header "x-vital-api-key: $JUNCTION_API_KEY" \
-  --header 'X-Idempotency-Key: match-completed-001' \
-  --header 'content-type: application/json' \
-  --data '{
-    "case": "match_completed",
-    "order_source": "managed",
-    "result_status": "final"
-  }'
-```
-
-The API returns `202 Accepted` with a run ID:
-
-```json
-{
-  "run_id": "bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb",
-  "status": "queued"
-}
-```
-
-Poll the run using that ID:
-
-```bash
-curl --fail-with-body \
-  --url 'https://api.sandbox.us.junction.com/v3/unmatched_result_test/bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb' \
-  --header "x-vital-api-key: $JUNCTION_API_KEY"
-```
-
-When the run succeeds, the response includes the generated `raw_result_id` and any orders that Junction created:
-
-```json
-{
-  "run_id": "bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb",
-  "status": "succeeded",
-  "stage": "succeeded",
-  "case": "match_completed",
-  "order_source": "managed",
-  "result_status": "final",
-  "orders": {
-    "provenance": {
-      "order_id": "11111111-1111-1111-1111-111111111111",
-      "user_id": "22222222-2222-2222-2222-222222222222",
-      "order_transaction_id": "33333333-3333-3333-3333-333333333333"
-    }
-  },
-  "raw_result_id": "44444444-4444-4444-4444-444444444444",
-  "error": null,
-  "created_at": "2026-07-20T10:00:00Z",
-  "updated_at": "2026-07-20T10:00:08Z",
-  "started_at": "2026-07-20T10:00:01Z",
-  "completed_at": "2026-07-20T10:00:08Z"
-}
-```
-
-Managed mode is available for every case except `wrong_collection`. That case requires a provided mobile phlebotomy order. In `provided` mode, the `orders` object must contain exactly the role names returned by the case catalog, and the orders must belong to the authenticated Sandbox team.
-
-If Junction finds more than one eligible central-lab panel, include `lab_test_id` in the create request. For `wrong_lab`, use `wrong_lab_test_id` in managed mode to select the panel for the order at the other central lab.
-
-Keep the idempotency key stable when retrying after a client timeout. Reusing the same key and request returns the existing run; reusing it with a different request returns `409 Conflict`.
+[Create an unmatched result in sandbox](/lab/overview/sandbox#test-an-unmatched-result). Use the returned `raw_result_id` to test your decision flow.
 
 ## Webhook
 
-### Event type
-
-```text
-labtest.match_review.created
-```
-
-The event is sent when an unmatched result first becomes available for customer review. An item that is only awaiting internal operations review does not emit this event.
-
-The webhook is a notification, not the complete review record. Fetch `data.id` from the API before displaying or resolving the item.
+Subscribe to [match review created](/event-catalog/labtest.match_review.created) and [match review updated](/event-catalog/labtest.match_review.updated). These events belong to the team. Use `data.id` to [fetch the current item](/api-reference/lab-testing/unmatched-results/get-unmatched-result) before showing a decision to a reviewer.
 
 Example payload:
 
@@ -136,8 +30,6 @@ Example payload:
 {
   "event_type": "labtest.match_review.created",
   "team_id": "44444444-4444-4444-4444-444444444444",
-  "user_id": "11111111-1111-1111-1111-111111111111",
-  "client_user_id": "customer-patient-123",
   "data": {
     "id": "6c3a56b7-c3ef-4edb-889a-6c4c874bcf00",
     "status": "pending_customer_review",
@@ -147,7 +39,7 @@ Example payload:
 }
 ```
 
-Configure this event on your existing webhook destination; it does not require a separate callback URL. Verify each delivery using the signing secret for that destination, return a successful response promptly, and process repeated deliveries idempotently.
+Use the same webhook destination for both events.
 
 ## API endpoints
 
@@ -165,21 +57,9 @@ curl --request GET \
   --header "x-vital-api-key: $JUNCTION_API_KEY"
 ```
 
-Query parameters:
+Start with `status=pending_customer_review`. To request another page, pass the returned `next_cursor` unchanged. See [List Unmatched Results](/api-reference/lab-testing/unmatched-results/list-unmatched-results) for filters.
 
-| Parameter | Type | Description |
-| --- | --- | --- |
-| `limit` | integer | Page size. Defaults to `50`. |
-| `next_cursor` | string | Opaque cursor returned by the previous page. |
-| `status` | string | `pending_customer_review`, `pending_ops_review`, or `resolved`. |
-| `decision_code` | string | One of the decision codes listed below. |
-| `lab_slug` | string | Lab identifier, such as `labcorp` or `quest`. |
-| `created_at_start` | date | Result receipt date on or after this UTC date, formatted `YYYY-MM-DD`. |
-| `created_at_end` | date | Result receipt date on or before this UTC date, formatted `YYYY-MM-DD`. |
-
-Without a `status` filter, the endpoint returns actionable customer items and items that you escalated with `unsure`. Resolved items are excluded by default.
-
-Response:
+The response includes a total and the next cursor.
 
 ```json
 {
@@ -234,11 +114,11 @@ Response:
       "reviewed_at": null
     }
   ],
+  "total": 1,
   "next_cursor": null
 }
 ```
 
-Pass `next_cursor` unchanged into the next request. Do not parse or construct cursor values in your application.
 
 ### Get one unmatched result
 
@@ -275,7 +155,7 @@ Candidate confidence and reason codes are review aids; they do not replace human
 POST /v3/unmatched_result/{raw_result_id}/accept
 ```
 
-Use `accept` only when it appears in `allowed_actions`.
+Choose `accept` only when it appears in `allowed_actions`. Check the patient, lab, and collection method first. If the lab or collection method differs, acceptance can cancel the selected order and create a replacement.
 
 Request fields:
 
@@ -284,6 +164,7 @@ Request fields:
 | `order_id` | No | Existing Junction order that should receive the result. |
 | `user_id` | No | Junction user who should own a replacement order when an existing order is not selected. |
 | `note` | No | Review context for audit and support. |
+| `use_result_demographics` | No | Defaults to `false`. Set to `true` only when you intend to update the order's patient details from the lab result. |
 
 If both `user_id` and `order_id` are supplied, the order must belong to that user. Send an empty object only when accepting the system's unambiguous default target. For ambiguous demographic or no-match cases, explicitly select an `order_id` or `user_id`.
 
@@ -300,7 +181,7 @@ curl --request POST \
   }'
 ```
 
-The response is the standard lab order object. Depending on the decision case, acceptance may use the selected order or create/recreate an appropriate order. Always persist the order ID returned by this endpoint instead of assuming it is the same as a candidate order ID.
+Accept returns an order. Save its returned `id`, even if you supplied an `order_id`. If present, use `order_transaction.id` on the returned order to track related orders.
 
 ### Track related orders with an order transaction
 
@@ -362,7 +243,7 @@ Available actions:
 | Action | Outcome |
 | --- | --- |
 | `reject` | Marks the review item as resolved without attaching the result to an order. |
-| `unsure` | Sends the item to the Junction operations team for review. |
+| `unsure` | Sends the item to Junction for review. |
 
 Example escalation:
 
@@ -377,15 +258,16 @@ curl --request POST \
   }'
 ```
 
-The response is the updated unmatched result. After `unsure`, its status is `pending_ops_review` and `allowed_actions` is empty. After `reject`, its status is `resolved` and `allowed_actions` is empty.
+Resolve returns the updated review item. After `reject`, the status is `resolved`. After `unsure`, the status is `pending_ops_review`. Neither response offers another immediate action.
 
 ## Review statuses
 
-| Status | Meaning |
+| Review status | Meaning |
 | --- | --- |
-| `pending_customer_review` | The result is waiting for your decision. |
-| `pending_ops_review` | You selected `unsure` and Junction operations is reviewing the result. |
-| `resolved` | A reviewer rejected the result or otherwise completed the review. |
+| `pending_customer_review` | Waiting for your team. |
+| `pending_customer_review:in_progress` | Your team has started reviewing the item. |
+| `pending_ops_review` | Junction is reviewing an escalated item. |
+| `resolved` | The review has concluded. |
 
 ## Available decision cases
 
@@ -409,7 +291,7 @@ Each candidate may include one or more machine-readable reasons:
 | Category | Reason codes |
 | --- | --- |
 | Identity | `sample_id_match`, `demographic_match`, `demographic_mismatch`, `same_user` |
-| Lab | `possible_wrong_lab`, `same_lab` |
+| Lab | `possible_wrong_lab`, `same_lab`, `lab_account_mismatch` |
 | Order state | `matched_completed_order`, `matched_cancelled_order`, `invalid_collection_state` |
 | Test contents | `marker_overlap_exact`, `marker_overlap_partial`, `marker_overlap_none` |
 
@@ -426,11 +308,11 @@ Because another reviewer may act on an item first, re-fetch the item after a fai
 ## Integration checklist
 
 - Enable the unmatched-results review queue for the correct environment and team.
-- Subscribe the existing webhook destination to `labtest.match_review.created`.
+- Subscribe to `labtest.match_review.created` and `labtest.match_review.updated`.
 - Verify webhook signatures and handle repeated deliveries safely.
 - Fetch the full item from the API after receiving a webhook.
 - Use `allowed_actions` to control available review actions.
 - Require an explicit patient/order selection for ambiguous cases.
-- Store the order and `order_transaction.id` returned by `accept`.
+- Save the order ID and any `order_transaction.id` from the order returned by `accept`.
 - Group related orders by transaction ID while retaining each individual order ID.
 - Reconcile outstanding items periodically with the list endpoint.

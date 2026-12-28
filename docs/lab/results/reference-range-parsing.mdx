@@ -1,5 +1,5 @@
 ---
-title: "Reference Range"
+title: "Parse reference ranges"
 description: "Parse the reference_range string field in lab results to determine boundary inclusivity and build custom result interpretation logic."
 ---
 <Note>
@@ -65,22 +65,19 @@ The parsed information, combined with `min_range_value` and `max_range_value`, d
 
 ## Example Implementation
 
-Here's an example implementation showing how to parse the `reference_range` field:
-
-<Note>
-This example uses Python's `re` module for regular expression matching.
-</Note>
+This Python 3.10 example checks a few common formats. Keep the original range. If a value is absent or unrecognized, the function returns `None`.
 
 ```python
 import re
 
-def parse_reference_range(reference_range_string):
-    # Pattern 1: Handle comparison operators: <5, <=10.5, >3, >=7.25
-    comparison_match = re.match(r"([<>]=?)(\d+(\.\d+)?)", reference_range_string)
+def parse_reference_range(reference_range_string: str | None) -> dict[str, float | bool | None] | None:
+    if not reference_range_string:
+        return None
+    comparison_match = re.fullmatch(r"([<>]=?)(\d+(\.\d+)?)", reference_range_string.strip())
     if comparison_match:
         comparison_operator, boundary_value, _ = comparison_match.groups()
         boundary_value_float = float(boundary_value)
-        
+
         if comparison_operator in ["<", "<="]:
             # Upper bound: < or <=
             return {
@@ -97,9 +94,9 @@ def parse_reference_range(reference_range_string):
                 "lower_included": comparison_operator == ">=",  # >= is inclusive, > is exclusive
                 "upper_included": False,
             }
-    
+
     # Pattern 2: Handle range notation: 1-10, 3.5-7.8
-    range_match = re.match(r"(\d+(\.\d+)?)-(\d+(\.\d+)?)", reference_range_string)
+    range_match = re.fullmatch(r"(\d+(\.\d+)?)-(\d+(\.\d+)?)", reference_range_string.strip())
     if range_match:
         lower_bound_str, _, upper_bound_str, _ = range_match.groups()
         return {
@@ -108,13 +105,13 @@ def parse_reference_range(reference_range_string):
             "lower_included": True,  # Range notation is always inclusive on both sides
             "upper_included": True,
         }
-    
+
     # Pattern 3: Handle alternative comparison syntax: < OR = 9.9, > OR = 2
-    alternative_match = re.match(r"([<>]) OR = (\d+(\.\d+)?)", reference_range_string, re.IGNORECASE)
+    alternative_match = re.fullmatch(r"([<>]) OR = (\d+(\.\d+)?)", reference_range_string.strip(), re.IGNORECASE)
     if alternative_match:
         comparison_operator, boundary_value, _ = alternative_match.groups()
         boundary_value_float = float(boundary_value)
-        
+
         if comparison_operator == "<":
             # < OR = means <= (inclusive upper bound)
             return {
@@ -131,86 +128,18 @@ def parse_reference_range(reference_range_string):
                 "lower_included": True,
                 "upper_included": False,
             }
-    
-    # If no pattern matches, return empty bounds
-    return {
-        "lower_bound": None,
-        "upper_bound": None,
-        "lower_included": False,
-        "upper_included": False,
-    }
+
+    return None
 ```
 
-<Warning>
-This code should be used as a starting point and not directly used in production. It demonstrates parsing logic for the formats shown in this documentation, but may not handle all edge cases or variations that labs might use. For example, it does not cover signed ranges (e.g., `-5.0 - +2.0`) or other format variations. You should thoroughly test and extend this implementation based on your specific needs.
-</Warning>
+## Parsing examples
 
-## Parsing Examples
+| Example | Boundary in this example |
+| --- | --- |
+| `<5.7` | Below 5.7, excluding 5.7 |
+| `<=5.7` | Up to and including 5.7 |
+| `2.6-24.9` | From 2.6 through 24.9, inclusive |
+| `>3.0` | Above 3.0, excluding 3.0 |
+| `< OR = 9.9` | Up to and including 9.9 |
 
-Here are examples of what the above parsing function returns for different `reference_range` formats:
-
-### Example 1: Exclusive Upper Bound
-
-```python
-reference_range_string = "<5.7"
-parsed = parse_reference_range(reference_range_string)
-# Returns: {
-#     "lower_bound": None,
-#     "upper_bound": 5.7,
-#     "lower_included": False,
-#     "upper_included": False  # < means exclusive
-# }
-```
-
-### Example 2: Inclusive Upper Bound
-
-```python
-reference_range_string = "<=5.7"
-parsed = parse_reference_range(reference_range_string)
-# Returns: {
-#     "lower_bound": None,
-#     "upper_bound": 5.7,
-#     "lower_included": False,
-#     "upper_included": True  # <= means inclusive
-# }
-```
-
-### Example 3: Range with Both Bounds
-
-```python
-reference_range_string = "2.6-24.9"
-parsed = parse_reference_range(reference_range_string)
-# Returns: {
-#     "lower_bound": 2.6,
-#     "upper_bound": 24.9,
-#     "lower_included": True,  # Range notation is inclusive
-#     "upper_included": True
-# }
-```
-
-### Example 4: Lower Bound Only
-
-```python
-reference_range_string = ">3.0"
-parsed = parse_reference_range(reference_range_string)
-# Returns: {
-#     "lower_bound": 3.0,
-#     "upper_bound": None,
-#     "lower_included": False,  # > means exclusive
-#     "upper_included": False
-# }
-```
-
-### Example 5: Alternative Syntax
-
-```python
-reference_range_string = "< OR = 9.9"
-parsed = parse_reference_range(reference_range_string)
-# Returns: {
-#     "lower_bound": None,
-#     "upper_bound": 9.9,
-#     "lower_included": False,
-#     "upper_included": True  # < OR = means <= (inclusive)
-# }
-```
-
+Keep the original `reference_range`. If it is missing or the format is unfamiliar, leave the bounds unknown.

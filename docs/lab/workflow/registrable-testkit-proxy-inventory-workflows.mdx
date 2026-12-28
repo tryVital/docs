@@ -1,75 +1,25 @@
 ---
-title: "Proxy Ordering Registrable Test Kits"
-description: "Recommended proxy-ordering and inventory workflows for registrable test kits."
+title: "Assign kits from inventory"
+description: "Assign an unregistered kit to a patient, whether someone ordered it for them or it came from clinic stock."
 ---
 
-Junction's registrable test kit flow supports ordering kits before the final patient registration step. These are also called unregistered test kits because registration happens after the kit is ordered.
+Decide who owns the kit now and who should receive the results. [Register the kit](/lab/workflow/order-registrable-testkit) for the patient who provided the sample.
 
-The initial [`POST /v3/order/testkit`](/api-reference/lab-testing/create-unregistered-order) request still requires a `user_id`. That endpoint creates a user-bound single-kit order. A [test kit fulfillment](/lab/testkits/fulfillments) is different: Junction creates a child order without a user for each unregistered kit, and assigns the patient when the kit is registered.
+| Situation | At order time | When registering the kit |
+| --- | --- | --- |
+| You know the patient | Create a [single-kit order](/api-reference/lab-testing/create-unregistered-order) with the patient's `user_id`. | Omit `user_id` to keep the same patient. |
+| Someone orders a kit for another person | A single-kit order requires a `user_id`. | Supply the final patient's `user_id` if it differs. That user must already exist on the same team. |
+| A clinic needs unassigned stock | Create a [bulk fulfillment](/lab/testkits/fulfillments). Each kit has its own order and sample ID. | Supply the patient's `user_id` when assigning the kit. |
 
-When the kit is registered with [`POST /v3/order/testkit/register`](/api-reference/lab-testing/register-order), you can provide a different `user_id`. If that user exists on the same team as the order, Junction rebinds the order to that user during registration. If `user_id` is omitted, the order stays bound to the user from the original order request.
+Use the patient associated with the order after registration to decide who can see results. Never give the purchaser access based only on their original order.
 
-This workflow guide outlines recommended implementation patterns for two flows where the patient may not be the person or system initiating the order:
+## Someone orders a kit for another person
 
-- A user orders a registrable test kit on behalf of another person.
-- A clinic receives registrable test kits through a test kit fulfillment for on-hand inventory.
+Save the kit's `sample_id` and order ID. Once you know the patient, [create or find the user](/api-reference/user/create-user) and pass their `user_id` with the sample ID when [registering](/api-reference/lab-testing/register-order). Check the registered order before sharing results.
 
-These are general recommendations. Your implementation may need to adjust these patterns based on your specific user model, inventory workflow, registration workflow, and result display/retrieval requirements.
-
-<Note>
-  The `user_id` on a single-kit create request is the current order owner. The `user_id` on the registration request is the final patient and result owner when it is supplied. Registration-time rebinding only works for an existing user on the same team as the order. A fulfillment child order has no current user before registration.
-</Note>
-
-## Relevant API requests
-
-These flows use the following Junction API requests:
-
-- Use [`POST /v2/user`](/api-reference/user/create-user) to create a Junction user when the intended patient or single-kit proxy user does not already exist in Junction.
-- Use [`GET /v2/user/{user_id}`](/api-reference/user/get-user) when you already have the Junction `user_id` and need to retrieve that user.
-- Use [`GET /v2/user/resolve/{client_user_id}`](/api-reference/user/resolve-user) when you have your own `client_user_id` and need to look up the corresponding Junction user.
-- Use [`POST /v3/order/testkit`](/api-reference/lab-testing/create-unregistered-order) to create a registrable test kit order.
-- Use [`POST /v3/order/testkit/register`](/api-reference/lab-testing/register-order) to register the kit when the final patient information is available.
-
-<Note>
-  In the flows below, "create or resolve a user" means: first look up the existing Junction user using `GET /v2/user/{user_id}` if you already store the Junction `user_id`, or `GET /v2/user/resolve/{client_user_id}` if you store your own user identifier. If no Junction user exists, create one with `POST /v2/user`.
-</Note>
-
-## Scenario 1: User A orders a test kit for User B
-
-### Example
-
-User A places an unregistered test kit order for User B. User B is the intended patient and will register the kit using their own demographic information.
-
-### Recommended flow
-
-Junction does not model this as a separate proxy-ordering concept. This remains a standard [registrable test kit order](/lab/workflow/order-registrable-testkit). Your application decides whether to bind the order to the final patient at order time or registration time.
-
-If User B is known before the kit is ordered, create the Junction order directly for User B:
-
-1. User A starts the order in your application.
-2. Your application determines that the intended patient and result owner is User B.
-3. Create or resolve User B in Junction.
-4. Place the registrable testkit order with [`POST /v3/order/testkit`](/api-reference/lab-testing/create-unregistered-order) using User B's Junction `user_id`.
-5. Register the kit with [`POST /v3/order/testkit/register`](/api-reference/lab-testing/register-order). You can omit `user_id` because the order is already bound to User B.
-6. Order and results are associated with User B.
-
-### If the final patient is not known yet
-
-User A may order one kit before the final patient is known. In that case, use registration-time rebinding:
-
-1. Create or resolve a stock, household, account, or orderer Junction user for the initial order.
-2. Place the registrable testkit order with that user's `user_id`.
-3. When User B is known, create or resolve User B in Junction.
-4. Register the kit for that Junction order with User B's Junction `user_id` and User B's patient information.
-5. Junction rebinds the order to User B during registration.
-
-## Scenario 2: Registrable kits for inventory
-
-### Example
+## Assign kits from clinic inventory
 
 Your clinic wants to order 100 registrable test kits and keep them in inventory before the final patients are known. For example, a location may need kits available to hand to patients later.
-
-### Recommended flow
 
 Order the kits in one [test kit fulfillment](/lab/testkits/fulfillments) with [`POST /v3/testkit_fulfillment`](/api-reference/lab-testing/testkit-fulfillment/create-testkit-fulfillment) rather than creating placeholder or stock users. Each physical kit has an unassigned child order with `user_id: null` until registration.
 

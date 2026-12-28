@@ -1,0 +1,106 @@
+---
+title: "Which patient messages are sent?"
+description: "Look up what triggers a text or email for each collection method and what can prevent delivery."
+---
+
+import FeatureBeta from '/snippets/feature-beta.mdx';
+
+Use this guide to check which messages a patient can receive. [Configure notifications](/lab/workflow/communications) for your team and check the order's overrides, the patient's contact details, and any opt-outs. Preview the current templates under **Team settings** in **Communication**.
+
+Order and appointment [webhooks](/event-catalog/labtest.order.updated) go to your integration. They don't confirm message delivery.
+
+## At-home test kits
+
+Kit updates can use SMS or email, depending on the event and your team's settings. For a results-ready email, enable email under **Results** and include the patient's email address.
+
+| Trigger | Patient update |
+| --- | --- |
+| `ordered`, `transit_customer`, or `out_for_delivery` | Kit order or shipping update by text. If shipping emails are available and enabled, the patient can also receive email. |
+| `delivered_to_lab` | A text confirms that the lab has the sample. |
+| `completed` | Results-ready notification by the enabled channels. |
+| `cancelled` | Kit cancellation text. |
+
+### Test kit fulfillments
+
+For [bulk kit shipments](/lab/testkits/fulfillments), Junction sends one shipping text per applicable fulfillment update to `shipping_details.phone_number`. These updates are `ordered`, `transit_customer`, `out_for_delivery`, and `cancelled`. Individual kits don't send duplicate shipping texts for those updates. Each order still has its own webhooks.
+
+### Collection reminders
+
+If SMS reminders and the patient portal are enabled, the patient can receive reminders two and seven days after delivery. Reminders stop when the return shipment or lab processing begins.
+
+## Mobile phlebotomy
+
+| Trigger | Patient update |
+| --- | --- |
+| Order created or cancelled | A text about the order. |
+| `requisition_created` | A booking link by text or email. An email can include the requisition. |
+| Appointment pending | A request acknowledgment. A date and time may still be unset. |
+| Appointment confirmed | The visit time and a link to manage the booking. |
+| Appointment cancelled | A cancellation message with a link to rebook when available. |
+| Draw completed | A text about delivery to the lab. |
+| Results ready | A notification through the enabled results channels. |
+
+Check the SMS and email settings for each appointment event. If your team [books before the requisition is ready](/lab/at-home-phlebotomy/order-appointment-lifecycle#scheduling-appointments-before-a-requisition-has-been-created), appointment messages can arrive first. Check the appointment status to confirm a visit.
+
+## Walk-in
+
+| Trigger | Patient update |
+| --- | --- |
+| Order created or cancelled | A text about the order. |
+| `requisition_created` | Visit instructions by SMS or email. |
+| Appointment confirmed or cancelled | An appointment update. Check which channels your team has enabled. |
+| `redraw_available` | A notice that the patient needs another collection. |
+| Results ready | A notification through the enabled results channels. |
+
+### Requisition-ready communication
+
+The email can include the lab, collection instructions, a booking link, and the requisition PDF when available.
+
+When the [patient portal](https://support.junction.com/articles/7021490417-patient-portal-product-guide?lang=en) (shown as **Patient experience** in the Dashboard) is enabled, the SMS and email actions open the patient's order in the portal. Otherwise, the email action opens the partner laboratory's appointment-booking page.
+
+<a id="user-portal-links" />
+
+### Links to the patient portal
+
+When the patient portal is enabled for your Team, Junction creates a time-limited link to the order when the requisition is created. You can turn the portal on yourself with the **Patient experience** toggle in **Team settings**.
+
+The patient can use the link to find a Patient Service Center, review their order and appointment details, and manage appointments:
+
+- **Quest and Labcorp:** patients book, reschedule and cancel appointments directly in the portal.
+- **BioReference:** the portal links to BioReference's website for booking.
+
+Because the link is pre-authorized, anyone with access to it may be able to open the patient's portal. Treat it as sensitive patient information and do not place it in logs or share it with anyone other than the patient.
+
+<Note>
+  The automated link is scoped to the relevant order. You do not need to call the [Create Portal URL endpoint](/api-reference/user/create-portal-url) for Junction-managed communications.
+</Note>
+
+### Appointment communications
+
+An appointment confirmation or cancellation describes the [visit](/lab/walk-in/psc-appointment-scheduling). Track the [order](/lab/walk-in/order-lifecycle) separately.
+
+#### Closed Patient Service Centers
+
+If a Patient Service Center closes, Junction cancels confirmed upcoming appointments there once a day (9am UTC) and texts the patient that the lab is closed, with a link to rebook at another location. The link opens the patient portal when it is enabled for your Team, and otherwise the laboratory's booking page. This applies to Quest, Sonora Quest and Labcorp appointments.
+
+These cancellations arrive through the existing `labtest.appointment.updated` webhook with `cancellation_reason: site_closed`. See [Walk-in webhooks](/lab/walk-in/order-lifecycle#junction-initiated-cancellations).
+
+### Appointment reminders
+
+Enable reminders under **Team settings**, **General**, **Patient communications**. With SMS reminders and the patient portal enabled, patients can receive booking reminders after 24 hours, 72 hours, and seven days. Booking reminders stop once Junction receives a scheduled appointment event.
+
+Visit reminders can go out 24 hours and two hours before the appointment. If the patient books after a reminder time has passed, Junction skips that reminder.
+
+### Scheduling before requisition creation
+
+If your team books before the requisition is ready, appointment updates and the requisition-ready message can arrive at different times. Check the appointment's status for confirmation and the order's `requisition_created` event for the requisition.
+
+### Redraw communications
+
+If an order becomes eligible for a [redraw](/lab/workflow/redraws), the patient can receive an SMS or email. Check that a new requisition is available before directing the patient back to the lab.
+
+## On-site collection
+
+<FeatureBeta />
+
+Patients can receive order, cancellation, and draw updates by text. The requisition-ready email can include the PDF and collection instructions. Results-ready notifications use the channels enabled under **Results**.

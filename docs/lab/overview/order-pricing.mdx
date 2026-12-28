@@ -1,25 +1,24 @@
 ---
-title: "Order Pricing"
+title: "Estimate pricing"
 description: "Stay on top of the latest marker and panel prices, and generate cost estimations for your order sets."
 ---
 
 ## Pricing APIs
 
-Pricing data are included only on request. You can opt in via `include_pricing=true` in the request URL query.
+Use `include_pricing=true` to request catalog prices. To ask explicitly for the platform rate, use `pricing=platform`. On the paginated lab test endpoint, requesting catalog pricing with a customer-owned `lab_account_id` can return `400`.
 
 | Catalog endpoints | Response |
 | --- | --- |
 | [Get Available Biomarkers](/api-reference/lab-testing/biomarkers)<br />`GET /v3/lab_tests/markers?include_pricing=true` | `pricing.data` is keyed by Junction marker ID. |
 | [Get Available Tests](/api-reference/lab-testing/tests-paginated)<br />`GET /v3/lab_test?include_pricing=true` | `pricing.data` is keyed by lab test ID. Each entry contains the panel's `pricing` and, when applicable, a `marker_breakdown`. |
 
-You can also generate cost estimation for order sets given a wider set of ordering parameters, including but not limited to billing type, priority (STAT) and US State.
+For a specific selection, [estimate the order price](/api-reference/lab-testing/estimate-order-set-pricing).
 
 | Endpoint | Response |
 | --- | --- |
-| [Estimate order set pricing](/api-reference/lab-testing/estimate-order-set-pricing)<br />`POST /v3/lab_test/estimate_order_set_pricing` | `data` contains one estimate for each submitted order set, in request order, with aggregate and component pricing. |
+| [Estimate order set pricing](/api-reference/lab-testing/estimate-order-set-pricing) | `data` contains the estimates for the submitted order sets. |
 
-By default, all Pricing APIs assume the use of Junction platform [lab accounts](/lab/overview/lab-accounts) and so the Junction lab compendium pricing would apply. To estimate order sets when
-using alternative [lab accounts](/lab/overview/lab-accounts), you must explicitly pass the respective `lab_account_id` to the API endpoints. 
+Send `order_sets`, `modality`, and `us_state` to `POST /v3/lab_test/estimate_order_set_pricing`. The optional `billing` field defaults to `client_bill`. When choosing an account, put `lab_account_id` inside the relevant `order_sets[]` entry. The estimator has no STAT input.
 
 <Note>
 All pricing objects are **estimates** provided as is, and do not constitute a quote. The final charge can vary based on service conditions and order details.
@@ -62,7 +61,8 @@ When the subject has multiple conditional prices, the pricing object will includ
         "us_state": {
           "any_of": ["CA", "NY"]
         }
-      }
+      },
+      "keys": ["us_state"]
     },
     {
       "delta_amount_minor": {
@@ -71,7 +71,8 @@ When the subject has multiple conditional prices, the pricing object will includ
       },
       "conditions": {
         "reflex": {}
-      }
+      },
+      "keys": ["reflex"]
     }
   ]
 }

@@ -1,29 +1,23 @@
 ---
-title: "Importing an Order"
-description: "Import externally-placed lab orders into Junction for centralized tracking and result delivery using the correct sample or requisition ID."
+title: "Import an existing order"
+description: "Track an order placed outside Junction by importing it with the lab's sample or requisition ID."
 ---
 
 import FeatureBeta from '/snippets/feature-beta.mdx';
 
 <FeatureBeta />
 
-If you want to track orders with Junction that weren't originally placed with Junction, you can import an order.
+Import an order placed directly with the lab to receive results in Junction.
 
 <Warning>
-  It's crucial that imported orders are created with the correct sample ID. This is the **requisition number** or **control number** for Labcorp orders, or the **lab reference ID** for Quest orders. If in doubt, contact your Junction Customer Success Manager to confirm what you should supply for the sample ID.
-
-  The sample ID must also uniquely identify the order. If you supply an ID that clashes with an existing order, that will result in a validation error.
+  The sample ID must be unique. For Labcorp, use the requisition or control number. For Quest, use the lab reference ID. Confirm the identifier before importing the order.
 </Warning>
 
-An imported order can be cancelled, receive results, and function similarly to orders originally placed with Junction, but with one important exception: a requisition will not be created. This means you cannot use the [endpoint to retrieve the requisition](/api-reference/lab-testing/requisition-pdf) for an imported order since Junction does not have access to it.
-
-After an order is successfully imported, it will be in the `requisition_bypassed` state (for example, an imported testkit order would have a `received.testkit.requisition_bypassed` status). This status supports transitioning to the same states that `requisition_created` does.
-
-<Info>
-  Since import skips the regular order creation flow, no communications are sent to patients about the order being created, but communications are sent for subsequent events that might occur (order completion, for example).
-</Info>
+An import uses the lab's existing requisition. Junction records `requisition_bypassed` and doesn't create another requisition or send an order creation message. Later events can trigger [patient messages](/lab/workflow/patient-messages).
 
 ### Example
+
+Use the lab test ID, sample ID, and ordering physician's details for the original [walk-in order](/api-reference/lab-testing/import-order).
 
 <CodeGroup>
 
@@ -41,14 +35,14 @@ data = client.lab_tests.import_order(
     billing_type=Billing.CLIENT_BILL,
     order_set=OrderSetRequest(lab_test_ids=["<lab_test_id>"]),
     collection_method=LabTestCollectionMethod.WALK_IN_TEST,
-    physician=PhysicianCreateRequest(first_name="Jane", last_name="Doe", npi=""),
+    physician=PhysicianCreateRequest(first_name="Jane", last_name="Doe", npi="<physician_npi>"),
     patient_details=PatientDetailsWithValidation(
         first_name="John",
         last_name="Doe",
-        dob="2020-01-01",
+        dob="1990-01-01",
         gender=Gender.MALE,
-        phone_number="+1123456789",
-        email="email@email.com",
+        phone_number="+16025550123",
+        email="john@example.com",
     ),
     patient_address=PatientAddress(
         receiver_name="John Doe",
@@ -56,9 +50,8 @@ data = client.lab_tests.import_order(
         second_line="Apt. 208",
         city="San Francisco",
         state="CA",
-        zip="91189",
+        zip="94105",
         country="US",
-        phone_number="+1123456789",
     ),
     sample_id="1234567890",
 )
@@ -77,14 +70,14 @@ const data = await client.labTests.importOrder({
     billingType: "client_bill",
     orderSet: { labTestIds: ["<lab_test_id>"] },
     collectionMethod: "walk_in_test",
-    physician: { firstName: "Jane", lastName: "Doe", npi: "" },
+    physician: { firstName: "Jane", lastName: "Doe", npi: "<physician_npi>" },
     patientDetails: {
         firstName: "John",
         lastName: "Doe",
-        dob: "2020-01-01",
+        dob: "1990-01-01",
         gender: "male",
-        phoneNumber: "+1123456789",
-        email: "email@email.com",
+        phoneNumber: "+16025550123",
+        email: "john@example.com",
     },
     patientAddress: {
         receiverName: "John Doe",
@@ -92,9 +85,8 @@ const data = await client.labTests.importOrder({
         secondLine: "Apt. 208",
         city: "San Francisco",
         state: "CA",
-        zip: "91189",
+        zip: "94105",
         country: "US",
-        phoneNumber: "+1123456789",
     },
     sampleId: "1234567890",
 });
@@ -129,24 +121,24 @@ var data = client.labTests().importOrder(
         .patientDetails(PatientDetailsWithValidation.builder()
             .firstName("John")
             .lastName("Doe")
-            .dob("2020-01-01")
+            .dob("1990-01-01")
             .gender(Gender.MALE)
-            .phoneNumber("+1123456789")
-            .email("email@email.com")
+            .phoneNumber("+16025550123")
+            .email("john@example.com")
             .build())
         .patientAddress(PatientAddress.builder()
             .receiverName("John Doe")
             .firstLine("123 Main St.")
             .city("San Francisco")
             .state("CA")
-            .zip("91189")
+            .zip("94105")
             .country("US")
             .build())
         .sampleId("1234567890")
         .physician(PhysicianCreateRequest.builder()
             .firstName("Jane")
             .lastName("Doe")
-            .npi("")
+            .npi("<physician_npi>")
             .build())
         .build()
 );
@@ -154,11 +146,12 @@ var data = client.labTests().importOrder(
 
 ```go Go
 import (
+    "fmt"
     "context"
 
-    junction "github.com/junction-api/junction-go"
-    "github.com/junction-api/junction-go/client"
-    "github.com/junction-api/junction-go/option"
+    junction "github.com/junction-api/junction-go/v3"
+    "github.com/junction-api/junction-go/v3/client"
+    "github.com/junction-api/junction-go/v3/option"
 )
 
 c := client.NewClient(
@@ -174,22 +167,22 @@ response, err := c.LabTests.ImportOrder(context.TODO(), &junction.ImportOrderBod
     Physician: &junction.PhysicianCreateRequest{
         FirstName: "Jane",
         LastName:  "Doe",
-        Npi:       "",
+        Npi:       "<physician_npi>",
     },
     PatientDetails: &junction.PatientDetailsWithValidation{
         FirstName:   "John",
         LastName:    "Doe",
-        Dob:         "2020-01-01",
+        Dob:         "1990-01-01",
         Gender:      junction.GenderMale,
-        PhoneNumber: "+1123456789",
-        Email:       "email@email.com",
+        PhoneNumber: "+16025550123",
+        Email:       "john@example.com",
     },
     PatientAddress: &junction.PatientAddress{
         ReceiverName: "John Doe",
         FirstLine:    "123 Main St.",
         City:         "San Francisco",
         State:        "CA",
-        Zip:          "91189",
+        Zip:          "94105",
         Country:      "US",
     },
     SampleId: "1234567890",
@@ -197,7 +190,7 @@ response, err := c.LabTests.ImportOrder(context.TODO(), &junction.ImportOrderBod
 if err != nil {
     return err
 }
-fmt.Printf("Received data %s\n", response)
+fmt.Printf("Order status: %s\n", response.Order.LastEvent.Status)
 ```
 
 </CodeGroup>

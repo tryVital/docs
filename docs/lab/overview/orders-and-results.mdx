@@ -1,9 +1,9 @@
 ---
-title: "Orders and Results"
+title: "Orders, transactions and results"
 description: "Plan an end-to-end lab testing integration, from configuring and creating orders through monitoring progress and retrieving results."
 ---
 
-An order represents one unit of laboratory work for a patient. An [order transaction](/lab/workflow/order-transactions) represents the broader testing journey and groups the initial order with any related orders. Use this guide to understand how those objects progress from order creation to results.
+An order identifies one patient's lab work. An order transaction groups the initial order with related orders, such as redraws. Each order has its own ID, events, and results.
 
 For a runnable sandbox example, start with the [Quickstart](/lab/overview/quickstart).
 
@@ -11,25 +11,25 @@ For a runnable sandbox example, start with the [Quickstart](/lab/overview/quicks
 
 <Steps>
   <Step title="Configure the ordering workflow">
-    Choose a [testing modality](/lab/overview/testing-modalities), then decide which [tests and markers](/lab/workflow/ordering) the order should include. Confirm the required [lab account and billing type](/lab/overview/lab-accounts), [physician workflow](/lab/overview/physicians), and [patient information](/lab/workflow/order-requirements) before creating a production order.
+    Choose a [testing modality](/lab/overview/introduction#compare-collection-methods), then decide which [tests and markers](/lab/workflow/ordering) the order should include. Confirm the required [lab account and billing type](/lab/overview/lab-accounts), [physician workflow](/lab/overview/lab-accounts#delegated-status), and [patient information](/lab/workflow/order-requirements) before creating a production order.
   </Step>
   <Step title="Create the patient and order">
     Create or identify the Junction user representing the patient, then call [Create Order](/api-reference/lab-testing/create-order). Use an [idempotency key](/lab/overview/idempotency) so a safe retry does not create a duplicate order.
 
-    Creating an initial order also creates its order transaction. Store the returned `order.id` and `order_transaction.id`. Use the order transaction ID as the stable grouping key for the testing journey and retain each order ID for order-specific operations.
+    Save `order.id` from the response. If `order.order_transaction` is present, save `order.order_transaction.id` too.
   </Step>
   <Step title="Monitor the order and transaction">
     Subscribe to `labtest.order.updated` and the result events required by your workflow. Treat webhooks as notifications that data changed, then retrieve the current order before making a final workflow decision.
 
-    Use `order.status` and `order.events` to track the operational progress of an individual order. Use `order_transaction.status` to determine whether the broader testing journey is still active, completed, or cancelled. If a related order is created, keep it grouped under the same transaction ID. See [Order Status and Lifecycle](/lab/workflow/lab-test-lifecycle), [Order Transactions](/lab/workflow/order-transactions), and the guide for the order's [testing modality](/lab/overview/testing-modalities).
+    Read `order.last_event.status` for the latest order event. Track related orders with [Get Order Transaction](/api-reference/lab-testing/order-transactions/get-order-transaction).
   </Step>
   <Step title="Retrieve results">
-    When the order transaction reaches `completed`, call [Get Order Transaction Results](/api-reference/lab-testing/results/get-order-transaction-results) to retrieve the complete structured result across its orders. Retrieve the [order transaction results PDF](/api-reference/lab-testing/results/get-order-transaction-results-pdf) when the combined laboratory report is required and available.
+    Call [Get Order Results](/api-reference/lab-testing/results/get-results) for each order. Results can arrive in stages. If your team has access to [combined results](/api-reference/lab-testing/results/get-order-transaction-results), use the transaction ID to retrieve them.
 
-    Use [Get Order Results](/api-reference/lab-testing/results/get-results) and the [order result PDF](/api-reference/lab-testing/results/get-results-pdf) when you specifically need results for one order. Some results are available while an order is still in progress. If your workflow uses them, handle [partial results](/lab/workflow/partials) separately and do not present them as final. See [Results Overview](/lab/results/overview) for the recommended retrieval flow.
+    If the lab provides a PDF, [request a temporary download link](/lab/results/result-formats#pdf-results).
   </Step>
   <Step title="Handle follow-up states">
-    Plan for [critical results](/lab/results/critical-results), [redraws](/lab/workflow/redraws), and [unmatched results](/lab/workflow/unmatched-results) when those workflows apply to your integration. If Junction's physician network supports the order, [physician follow-up](/lab/results/follow-up) may apply to abnormal results.
+    Plan for [critical results](/lab/results/critical-results), [redraws](/lab/workflow/redraws), and [unmatched results](/lab/workflow/unmatched-results) when those workflows apply to your integration. If Junction's physician network supports the order, [physician follow-up](/lab/results/critical-results#who-follows-up) may apply to abnormal results.
   </Step>
 </Steps>
 
@@ -38,12 +38,12 @@ For a runnable sandbox example, start with the [Quickstart](/lab/overview/quicks
 | Object | Purpose |
 | --- | --- |
 | User | Represents the patient in Junction and can have multiple orders. |
-| Order transaction | Represents one testing journey and groups its initial and related orders. See [Order Transactions](/lab/workflow/order-transactions) for its statuses and endpoints. |
+| Order transaction | Groups related orders so you can track progress across redraws. |
 | Order | Represents one unit of laboratory work with its own collection method, status, events, and results. |
 | Appointment | Represents an optional scheduled collection. Its lifecycle is separate from the order lifecycle. |
 | Result | Contains the laboratory findings for an order. Order-transaction result endpoints combine findings from related orders. |
 
-For example, a supported redraw creates another order in the original order transaction. The initial and redraw orders retain separate statuses and results, while the transaction provides their combined result.
+If your team uses separate [redraw orders](/lab/workflow/redraws), a redraw creates another order in the same transaction. The initial and redraw orders retain separate statuses and results, while the transaction provides their combined result.
 
 ## Identifiers to store
 
@@ -51,20 +51,28 @@ For example, a supported redraw creates another order in the original order tran
 | --- | --- |
 | `user.id` | Identifies the patient in Junction. |
 | `order.id` | Identifies one lab order and is used to retrieve its status and results. |
-| `order_transaction.id` | Groups the initial and related orders and is used to retrieve combined results. |
+| `order.order_transaction.id` | Groups related orders when present in the Create Order response. Keep each order's own ID. |
 | `sample_id` | Identifies the order or specimen at the partner laboratory after the requisition is created. |
 
 The `sample_id` may not be available when the order is first created. Store it when it appears on the order. Store your own patient and request identifiers alongside the Junction identifiers so webhook processing and operational support can reconcile records across systems.
 
+<a id="transaction-statuses" />
+<a id="relationship-to-orders" />
+<a id="api-endpoints" />
+
 ## Order, transaction, and result status
 
-Order, transaction, and result statuses answer different questions:
+Read `last_event.status` on an order for the latest event. Check `metadata.status` in [Get Order Results](/api-reference/lab-testing/results/get-results) to distinguish partial and final reports.
 
-- `order.status` describes the operational state of one order, such as `received`, `collecting_sample`, `sample_with_lab`, or `completed`.
-- `order_transaction.status` describes whether the full testing journey is `active`, `completed`, or `cancelled`.
-- `result.status` describes whether the laboratory findings are `partial` or `final`.
+| Transaction status | Meaning |
+| --- | --- |
+| `active` | At least one order is in progress. |
+| `completed` | The transaction has finished. Check for missing results, especially if a redraw was cancelled. Corrections can still arrive. |
+| `cancelled` | All the orders were cancelled. |
 
-A partial result can be available while an order and its transaction are still active. When the transaction reaches `completed`, retrieve the combined transaction result rather than treating an order webhook as the result payload.
+[Get Order Transaction](/api-reference/lab-testing/order-transactions/get-order-transaction) returns `orders[].last_status`. The transaction embedded in an order uses `order_transaction.orders[].low_level_status`.
+
+A transaction can still be active when an order has results. Check each final report for [missing results](/lab/results/result-formats#result-status).
 
 ## Integration requirements
 

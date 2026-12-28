@@ -1,66 +1,51 @@
 ---
-title: "Order Status and Lifecycle"
-description: "Understand the namespaced status system for lab test orders with high-level and modality-specific low-level status transitions."
+title: "Order and event statuses"
+description: "Read the current state of a lab order and trace its event history for each collection method."
 ---
 
-## Introduction
-
-We encapsulate our lab test modalities in the `order` object. This is the main object you will interact with, as it contains all the information related to that lab test. An order has a high-level status which represents where the order is throughout its lifecycle, e.g., received/delivered/completed/cancelled, etc.
-
-The high-level status is the same across test modalities. On top of that, each modality has its own sub-statuses to represent lifecycle stages specific to that modality. For example, test-kits involve shipping of the box, so we have a whole set of statuses to track the shipment.
-
-<Warning>
-**Please note**: To ensure future compatibility, we ask that you avoid exhaustive matching on enum values such as an order's status. We may introduce new statuses (and other enum values) over time, and code that assumes all current values are exhaustive could break or fail to compile with SDK upgrades.
-
-To stay compatible and benefit from future enhancements, treat unknown values gracefully—for example, by using default cases or limiting checks to only the values your integration depends on.
-</Warning>
+Read `order.last_event.status` for the current state. Use `order.events` to see how the order got there. The top-level `order.status` field is deprecated.
 
 ## Statuses
 
-Statuses are namespaced with the following format:
+An event status has three parts. For example, in `collecting_sample.testkit.transit_customer`:
 
-`[HIGH-LEVEL STATUS].[TEST MODALITY].[LOW-LEVEL STATUS]`
+- `collecting_sample` is the stage of the order.
+- `testkit` is the collection method.
+- `transit_customer` means the kit is on its way to the patient.
 
-As an example, the status `collecting_sample.at_home_phlebotomy.appointment_scheduled` means the patient has scheduled a mobile phlebotomy appointment.
+<Warning>
+  Junction can add new statuses. Handle unfamiliar values without dropping the order or treating it as complete.
+</Warning>
 
 ### High-level statuses
 
-The high-level statuses of an order are represented by `order.status`:
+| Stage | What it means |
+| --- | --- |
+| `received` | Junction has received the order. |
+| `collecting_sample` | The patient is arranging a draw or the kit is in transit or with the patient. |
+| `sample_with_lab` | The sample is being processed. Partial results may be available. |
+| `completed` | Final or corrected results are available. Check for [missing results](/lab/results/result-formats#missing-results). |
+| `cancelled` | The order has been cancelled. |
+| `failed` | Processing has stopped. Check the event for the reason. |
 
-- `received`: we received the order, stored it into our system, and started processing it.
-- `collecting_sample`: these track collecting the sample from the patient. For test kits, these track kit shipment. For mobile phlebotomy and walk-in tests, these track appointment scheduling and management.
-- `sample_with_lab`: the lab received the sample and is currently analyzing it.
-- `completed`: the order is complete and the results are ready.
-- `cancelled`: the order has been cancelled, by you or the patient.
-- `failed`: we failed to process the order.
+This excerpt shows a kit on its way to the patient.
 
-Modality-specific sub-statuses are encapsulated in the `order.events` list. These include a list of all the events for that test:
-
-```json Test kit order status
+```json
 {
-        ...,
-        "status": "cancelled",
-        "events": [
-            {
-                "id": 1,
-                "created_at": "2022-01-01T00:00:00Z",
-                "status": "received.testkit.ordered",
-            },
-            {
-                "id": 2,
-                "created_at": "2022-01-01T00:00:00Z",
-                "status": "received.testkit.requisition_created",
-            },
-            {
-                "id": 3,
-                "created_at": "2022-01-01T00:00:00Z",
-                "status": "collecting_sample.testkit.transit_customer"
-            },
-        ],
+  "last_event": {
+    "id": 3,
+    "created_at": "2027-01-12T16:00:00Z",
+    "status": "collecting_sample.testkit.transit_customer"
+  },
+  "events": [
+    { "id": 1, "created_at": "2027-01-12T12:00:00Z", "status": "received.testkit.ordered" },
+    { "id": 2, "created_at": "2027-01-12T12:30:00Z", "status": "received.testkit.requisition_created" },
+    { "id": 3, "created_at": "2027-01-12T16:00:00Z", "status": "collecting_sample.testkit.transit_customer" }
+  ]
 }
 ```
 
-Below is a full list of all the available statuses by test modality. The names should be self-descriptive. Please do not hesitate to contact us if you need any additional clarification!
+The following lists show common statuses for each collection method. An order can skip steps.
 
 ### Test-kit statuses
 

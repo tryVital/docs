@@ -1,31 +1,31 @@
 ---
-title: "Collection Instructions"
-description: "Use specimen collection guides to prepare, handle, and transport samples for lab orders."
+title: "Get collection instructions"
+description: "Find collection guides for eligible home and on-site draws. Check which tests the PDF covers."
 ---
+
+An at-home order may require a [draw estimate](/lab/at-home-phlebotomy/ordering) before Junction accepts it. A collection guide is a separate PDF for the person collecting the sample. Eligible home and on-site orders can have a guide.
+
+## Downloading and using the guide
+
+If your team has access to collection instructions, send `POST /v3/order/{order_id}/create_collection_instruction_url`. Download the PDF from `file_url` before `expires_at`. If the link expires, request a new one.
+
+For an eligible order, requesting the guide can generate one if it hasn't been saved. If you receive `404`, no guide is available for that request. [Check the order](/api-reference/lab-testing/get-order) separately. A missing guide alone doesn't mean the order failed.
+
+For a saved panel, use `POST /v3/lab_test/{lab_test_id}/create_collection_instruction_url`. Use the order's guide for the patient's actual draw, including any add-ons.
 
 ## Labcorp
 
-When enabled for your team, Junction uses Labcorp AccuDraw to generate a specimen collection guide PDF for Labcorp orders using `at_home_phlebotomy` or `on_site_collection` modalities. This guide is separate from the requisition and is intended for phlebotomists or clinical staff collecting and preparing the specimens. [Contact Junction support](/home/getting-support) to enable collection instructions and PDF access.
-
 ### What the guide contains
 
-Junction generates the guide from the order's Labcorp test codes and selected lab account (see [Lab Accounts](/lab/overview/lab-accounts)), so the handling and shipping instructions reflect the account used for that order. Based on the instructions returned by AccuDraw, the PDF includes:
+The guide uses the Labcorp account and test codes on the order. It can include the following details.
 
 - Required collection containers and quantities, with tube images when available.
 - The collection sequence, container sizes, expected sample yields, and special draw instructions.
 - Transport containers, storage temperatures, processing volumes, and shipping details, including destination labs when supplied.
 - The Labcorp account and test codes and names covered by the guide.
 
-If AccuDraw returns instructions for only some tests, the PDF is labeled as a partial guide and lists the uncovered tests with guidance from Labcorp.
+If Labcorp supplies instructions for only some tests, the PDF identifies itself as a partial guide and lists the uncovered tests. Check the lab's instructions for those tests before collection.
 
 ### When instructions are generated
 
-After the order is created, Junction attempts to generate and save the guide before submitting the requisition to Labcorp. For orders with a future `activate_by` date, generation is deferred until the order is due for submission. These guides are not automatically generated for sandbox orders or testkit orders.
-
-A failure to generate the guide does not prevent requisition submission. A successfully created order or requisition therefore does not guarantee that collection instructions are available.
-
-### Downloading and using the guide
-
-Retrieve the saved PDF with [Get Collection Instructions PDF for Order](/api-reference/lab-testing/order-collection-instructions-pdf): `GET /v3/order/{order_id}/collection_instruction_pdf`. The endpoint returns `application/pdf` when the guide is available and `404` when the order has no saved guide. Downloading does not generate or regenerate instructions.
-
-For at-home phlebotomy appointments, Junction attaches the saved guide to the provider's appointment when available. Booking does not call AccuDraw again and can continue if the guide is unavailable.
+Junction attempts to save the guide before submitting the requisition to Labcorp. For scheduled orders, this happens on activation. A successfully submitted requisition doesn't guarantee that the guide is available.

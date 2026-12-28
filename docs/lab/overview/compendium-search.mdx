@@ -1,25 +1,18 @@
 ---
-title: "Compendium Search"
+title: "Find a test or test code"
 description: "Search the lab test compendium to find canonical tests and crosswalk them to available lab-specific test candidates."
 ---
-`POST /v3/compendium/search` searches the compendium in two modes:
-- `canonical`: find and rank canonical tests only.
-- `crosswalk`: select one canonical test, then map it into per-lab candidates.
-
+Use [compendium search](/api-reference/lab-testing/compendium/search) to find a test by name and compare lab-specific codes. Your team needs access to this feature. If you already know a lab's test code, [map it to another lab](/api-reference/lab-testing/compendium/convert).
 
 ## Request body
 
-```json
-{
-  "mode": "canonical | crosswalk",
-  "query": "string (optional in crosswalk, required in canonical)",
-  "loinc_set_hash": "string (crosswalk only)",
-  "labs": ["labcorp", "quest", "bioreference", "sonora_quest"],
-  "include_related": true,
-  "limit": 3
-}
-```
+| What you know | Mode | What to send | What to read |
+| --- | --- | --- | --- |
+| A test name | `canonical` | `query` | Check `canonical_candidates` for the test you mean. |
+| A name and the labs you want to compare | `crosswalk` | `query` and optionally `labs` | Check `selected_canonical` before using `per_lab`. |
+| The exact test from a previous search | `crosswalk` | Its `loinc_set_hash` and optionally `labs` | Check `per_lab` for each lab's candidates. |
 
+You can include `cpt_codes` to help narrow the search. If you send codes, supply at least one non-empty string.
 ### Validation rules
 
 #### Canonical mode
@@ -36,119 +29,15 @@ If validation fails, the API returns HTTP `422`.
 
 ## Search modes
 
-### 1) `canonical`
+In `canonical` mode, the response ranks tests across labs. `selected_canonical` is the top match, or `null` if there is none. If the name is ambiguous, let the user choose from `canonical_candidates`.
 
-Purpose: return ranked canonical tests only.
+In `crosswalk` mode, a text query uses the top match. To choose a specific test, send its `loinc_set_hash` instead. A lab can have several candidates or none.
 
-Behavior:
-- Returns:
-  - `selected_canonical`: top candidate (or `null`).
-  - `canonical_candidates`: ranked list (up to `limit`).
-- `per_lab` and `related` are empty in this mode.
+## Check that you can order the test
 
-### 2) `crosswalk`
+Check the lab, test code, and expected results against your team's [marker catalog](/api-reference/lab-testing/biomarkers). A search match alone doesn't establish availability for your account or collection method. For a home visit, [check the markers' eligibility](/lab/at-home-phlebotomy/ordering#find-eligible-markers) as well.
 
-Purpose: choose one canonical test and expand it across labs.
-
-Entry points:
-- By text query: pick best canonical from query.
-- By `loinc_set_hash`: load canonical directly by hash.
-
-Behavior:
-- If no canonical is found, response has:
-  - `selected_canonical = null`
-  - `canonical_candidates = []`
-  - no per-lab candidates.
-- If canonical is found, returns:
-  - one `selected_canonical` and same item in `canonical_candidates`
-  - `per_lab`: candidates grouped by lab slug
-  - `related`: related canonical tests (if `include_related=true`)
-
-## Canonical tests
-
-"Canonical tests" are normalized, cross-lab test concepts.
-
-They are used to:
-- normalize query intent (`display_name`, `aliases`, `loinc_codes`, etc.)
-- create one canonical anchor (`selected_canonical`)
-- crosswalk into concrete provider/lab tests (`per_lab`)
-
-Canonical ranking combines match quality and popularity score. The selected labs filter which per-lab candidates are returned in crosswalk mode.
-
-## Output schema
-
-```json
-{
-  "mode": "canonical | crosswalk",
-  "selected_canonical": {
-    "loinc_set_hash": "string",
-    "display_name": "string",
-    "aliases": ["string"],
-    "loinc_codes": ["string"],
-    "provider_ids": ["string"],
-    "loinc_components": ["string"],
-    "loinc_groups": ["string"],
-    "popularity_score": 0.0,
-    "confidence": 0.0
-  },
-  "canonical_candidates": [
-    {
-      "loinc_set_hash": "string",
-      "display_name": "string",
-      "aliases": ["string"],
-      "loinc_codes": ["string"],
-      "provider_ids": ["string"],
-      "loinc_components": ["string"],
-      "loinc_groups": ["string"],
-      "popularity_score": 0.0,
-      "confidence": 0.0
-    }
-  ],
-  "per_lab": {
-    "quest": [
-      {
-        "marker_id": 0,
-        "lab_id": 7,
-        "lab_slug": "quest",
-        "name": "string",
-        "result_names": ["string"],
-        "provider_id": "string",
-        "loinc_set_hash": "string",
-        "loinc_codes": ["string"],
-        "loinc_components": ["string"],
-        "loinc_groups": ["string"],
-        "relation": "exact | subset | superset | overlap | suggested",
-        "confidence": 0.0,
-        "reason_codes": ["EXACT_LOINC_SET | SUBSET | SUPERSET | OVERLAP | NAME_MATCH | SYNONYM_MATCH"],
-        "marker_popularity_score": 0.0
-      }
-    ]
-  },
-  "related": [
-    {
-      "canonical": {
-        "loinc_set_hash": "string",
-        "display_name": "string",
-        "aliases": ["string"],
-        "loinc_codes": ["string"],
-        "provider_ids": ["string"],
-        "loinc_components": ["string"],
-        "loinc_groups": ["string"],
-        "popularity_score": 0.0,
-        "confidence": 0.0
-      },
-      "relation": "exact | subset | superset | overlap | suggested",
-      "confidence": 0.0,
-      "reason_codes": ["EXACT_LOINC_SET | SUBSET | SUPERSET | OVERLAP | NAME_MATCH | SYNONYM_MATCH"]
-    }
-  ]
-}
-```
-
-Notes:
-- `confidence` is model/service-generated and relative to result quality.
-- Omitting `labs` defaults to all supported labs (`labcorp`, `quest`, `bioreference`, `sonora_quest`).
-
+See [Search the Compendium](/api-reference/lab-testing/compendium/search) for the complete response.
 ## Example requests
 
 ### Canonical mode
@@ -195,4 +84,4 @@ curl -X POST "$BASE_URL/v3/compendium/search" \
   }'
 ```
 
-For endpoint schema and try-it behavior, see the API reference page: [Compendium Search](/api-reference/lab-testing/compendium/search).
+Replace the example hash with the `loinc_set_hash` from your selected candidate.

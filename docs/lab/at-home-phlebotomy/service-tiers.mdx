@@ -1,56 +1,29 @@
 ---
-title: "Phlebotomy Service Tiers"
-description: "Compare the two phlebotomy service tiers: Appointment Ready for synchronous scheduling and Appointment Request for asynchronous assignment."
+title: "Book or request a home visit"
+description: "Check the patient's address, then book a time or request a home visit and wait for confirmation."
 ---
 
-Junction offers multiple Tiers of phlebotomy services, with different coverage capabilities:
-
-- **Appointment Ready:** An appointment is booked in Junction using the patient's address and the appointment's date and time. The scheduling is completely synchronous and fully controlled by Junction's customers through our API.
-- **Appointment Request:** An appointment is requested through the Junction system using the patient's address. A phlebotomist will eventually assign themselves to the appointment and define the appointment's date and time with the patient.
-
-The following Providers are available for each Tier:
-
-|  | Getlabs | Phlebfinders (Beta) |
-| :--- | :---: | :---: |
-| Appointment Ready | X |  |
-| Appointment Request |  | X |
-
-<Info>`appointment-request` appointments will start in the `pending` status, and won't have any time or date information.</Info>
+[Check coverage](/api-reference/lab-testing/area-info) for the patient's ZIP code. If `phlebotomy.is_served` is `true`, inspect `phlebotomy.providers[].service_types`. Offer only the options returned for that location.
 
 ## Appointment scheduling flow
 
-<Frame caption="Phlebotomy Flow.">
-    <img src="/img/phlebotomy-flow.png"/>
-</Frame>
-
-<br />
-
-The recommended high-level flow for selecting an appointment at Junction is:
-
-- Place a Mobile Phlebotomy order with the [`POST /v3/order`](/api-reference/lab-testing/create-order) endpoint.
-- Wait for the `Requisition Ready` status updates through our Webhooks.
-- Fetch Provider data via the [`GET /v3/order/area/info`](/api-reference/lab-testing/area-info) endpoint. The response payload should look like this:
+[Create the at-home order](/lab/at-home-phlebotomy/ordering) before booking or requesting a visit. These excerpts show the `service_types` field from two separate entries in `phlebotomy.providers`.
 
 ```json
-{
-  "zip_code": "85004",
-  "phlebotomy": {
-    "is_served": true,
-    "providers": [
-      {
-        "name": "getlabs",
-        "tier": ["appointment-ready"]
-      },
-      {
-        "name": "phlebfinders",
-        "tier": ["appointment-request"]
-      }
-    ]
-  }
-}
+[
+  { "service_types": ["appointment-ready"] },
+  { "service_types": ["appointment-request"] }
+]
 ```
 
-- Select the Provider that best fits your needs.
-    - If you use the [`POST /v3/order/{order_id}/phlebotomy/appointment/book`](/api-reference/lab-testing-at-home-phlebotomy/appointment-booking) endpoint, an `appointment-ready` provider is chosen on your behalf.
-    - If you use the [`POST /v3/order/{order_id}/phlebotomy/appointment/request`](/api-reference/lab-testing-at-home-phlebotomy/appointment-request) endpoint, you must select a provider that offers an `appointment-request` tier.
-- Wait for the `Appointment Webhooks` and `Order Webhooks` described in the [Webhooks](/lab/at-home-phlebotomy/webhooks) section.
+### Book a time
+
+For `appointment-ready`, [check availability](/api-reference/lab-testing/at-home-phlebotomy/appointment-availability) with the patient's address. Let the patient choose an available slot, then [book the visit](/api-reference/lab-testing/at-home-phlebotomy/appointment-booking). Junction selects a provider for the booking.
+
+### Request a visit
+
+For `appointment-request`, [request a visit](/api-reference/lab-testing/at-home-phlebotomy/appointment-request). Send the selected entry's `name` as `provider`. A new request starts as `pending` without a confirmed date or time.
+
+## Confirm the visit
+
+[Track the appointment](/lab/at-home-phlebotomy/order-appointment-lifecycle#home-visit-webhooks). Wait for `confirmed` before telling the patient the visit is booked. If neither service type is available, don't offer a booking.

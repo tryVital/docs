@@ -1,18 +1,20 @@
 ---
-title: "Schedule PSC Appointments"
-description: "Find appointment availability and book, retrieve, reschedule, or cancel supported Quest/LabCorp PSC appointments."
+title: "Book or change a PSC visit"
+description: "Find appointment availability and book, retrieve, reschedule, or cancel supported Quest/Labcorp PSC appointments."
 ---
 
-Junction can schedule walk-in appointments at supported Quest and LabCorp Patient Service Centers. Appointment scheduling is optional; patients can generally complete a walk-in order without booking an appointment.
+Junction can schedule walk-in appointments at supported Quest and Labcorp Patient Service Centers. Appointment scheduling is optional; patients can generally complete a walk-in order without booking an appointment.
 
 ## Before scheduling
 
-- Create a walk-in order for a supported Quest/LabCorp laboratory.
+Send availability filters as query parameters on [POST availability](/api-reference/lab-testing/psc-scheduling/appointment-psc-availability). Include `order_id` when rescheduling or searching for an order paid at checkout. If a time is no longer available when you book, refresh the list and ask the patient to choose again.
+
+- Create a walk-in order for a supported Quest/Labcorp laboratory.
 - Use [Area Info and PSC Info](/lab/overview/locations) to find locations with the `appointment_scheduling_via_junction` capability.
-- Wait for the order to reach `requisition_created` unless [scheduling before requisition creation](/lab/walk-in/order-lifecycle#scheduling-appointments-before-a-requisition-has-been-created) is enabled for your Team.
+- Wait for the order to reach `requisition_created` unless [scheduling before requisition creation](/lab/walk-in/psc-appointment-scheduling-opt-ins#booking-before-a-requisition-is-ready) is enabled for your Team.
 
 <Note>
-  Arizona Quest locations are operated by Sonora Quest and require the [Arizona Scheduling](/lab/walk-in/order-lifecycle#arizona-scheduling) feature.
+  Arizona Quest locations are operated by Sonora Quest and require the [Arizona Scheduling](/lab/walk-in/psc-appointment-scheduling-opt-ins#arizona-appointments) feature.
 </Note>
 
 ## Scheduling workflow
@@ -47,11 +49,11 @@ Junction can schedule walk-in appointments at supported Quest and LabCorp Patien
 
 ## Provider appointment ID
 
-The `external_id` is the appointment identifier assigned by the laboratory provider. Make it available to the patient because the PSC may use it to locate the appointment. Junction includes it in supported [appointment SMS communications](/lab/workflow/communications#appointment-communications).
+The `external_id` is the appointment identifier assigned by the laboratory provider. Make it available to the patient because the PSC may use it to locate the appointment. Junction includes it in supported [appointment SMS communications](/lab/workflow/patient-messages#appointment-communications).
 
 ## Related guides
 
 - [Advanced PSC Scheduling Options](/lab/walk-in/psc-appointment-scheduling-opt-ins)
 - [PSC Appointment Errors and Troubleshooting](/lab/walk-in/psc-appointment-errors)
 - [Walk-in Order and Appointment Lifecycle](/lab/walk-in/order-lifecycle)
-- [Walk-in Webhooks](/lab/walk-in/webhooks)
+- [Walk-in webhooks](/lab/walk-in/order-lifecycle#walk-in-webhooks)

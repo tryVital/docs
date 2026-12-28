@@ -1,7 +1,6 @@
 ---
-title: "Ordering Multiple Registrable Test Kits"
-sidebarTitle: "Test Kit Fulfillments"
-description: "Order many registrable test kits for one destination with a single request, track their shared delivery, and register each kit when its patient is known."
+title: "Fulfill kits in bulk"
+description: "Request a shipment of test kits, follow each parcel, and assign individual kits to patients."
 ---
 
 <Note>
@@ -22,8 +21,8 @@ The single-kit APIs and lifecycle are unchanged.
 
 ### Current limits
 
-- One destination and one test kit per fulfillment.
-- Up to 100 kits per request. This safety limit may change.
+- One destination and one kit type per fulfillment.
+- The default maximum is 100 kits per request. Check your team's limit before submitting a larger batch.
 - API only. Fulfillments cannot be created from the Junction Dashboard.
 - Each kit is returned and processed individually.
 
@@ -160,7 +159,7 @@ In this example, one of two parcels has been delivered and the other is still in
           "status": "with_customer",
           "outbound_tracking_number": "1Z999AA10123456784",
           "outbound_tracking_url": "https://carrier.example/track/1Z999AA10123456784",
-          "outbound_courier": "ups",
+          "outbound_courier": "Example Courier",
           "delivered_at": "2026-12-03T15:42:00Z"
         },
         {
@@ -168,7 +167,7 @@ In this example, one of two parcels has been delivered and the other is still in
           "status": "transit_customer",
           "outbound_tracking_number": "1Z999AA10123456791",
           "outbound_tracking_url": "https://carrier.example/track/1Z999AA10123456791",
-          "outbound_courier": "ups",
+          "outbound_courier": "Example Courier",
           "delivered_at": null
         }
       ]
@@ -232,7 +231,7 @@ Registration assigns the existing child order to the patient. It does not create
 
 ## Cancel a fulfillment
 
-Cancel all kits at once with [`POST /v3/testkit_fulfillment/{testkit_fulfillment_id}/cancel`](/api-reference/lab-testing/testkit-fulfillment/cancel-testkit-fulfillment). See [Cancelling an Order](/lab/workflow/cancelling-an-order#test-kit-fulfillments) for when cancellation is possible and how its outcome is reported.
+Cancel all kits at once with [`POST /v3/testkit_fulfillment/{testkit_fulfillment_id}/cancel`](/api-reference/lab-testing/testkit-fulfillment/cancel-testkit-fulfillment). See [Cancel an order or visit](/lab/workflow/cancelling-an-order#test-kit-fulfillments) for when cancellation is possible and how its outcome is reported.
 
 ## Webhooks
 
@@ -265,7 +264,7 @@ Retries and provider updates that do not change the fulfillment do not send anot
             "status": "with_customer",
             "outbound_tracking_number": "1Z999AA10123456784",
             "outbound_tracking_url": "https://carrier.example/track/1Z999AA10123456784",
-            "outbound_courier": "ups",
+            "outbound_courier": "Example Courier",
             "delivered_at": "2026-12-03T15:42:00Z"
           },
           {
@@ -273,7 +272,7 @@ Retries and provider updates that do not change the fulfillment do not send anot
             "status": "transit_customer",
             "outbound_tracking_number": "1Z999AA10123456791",
             "outbound_tracking_url": "https://carrier.example/track/1Z999AA10123456791",
-            "outbound_courier": "ups",
+            "outbound_courier": "Example Courier",
             "delivered_at": null
           }
         ]
@@ -285,10 +284,10 @@ Retries and provider updates that do not change the fulfillment do not send anot
 }
 ```
 
-Every child order also sends the standard [`labtest.order.created`](/event-catalog/labtest.order.created) and [`labtest.order.updated`](/event-catalog/labtest.order.updated) events, so expect one `labtest.order.created` per kit. Before registration these events are sent to your team rather than a user. See [Test kit webhooks](/lab/testkits/webhooks#unregistered-test-kits-before-patient-assignment).
+Every child order also sends the standard [`labtest.order.created`](/event-catalog/labtest.order.created) and [`labtest.order.updated`](/event-catalog/labtest.order.updated) events, so expect one `labtest.order.created` per kit. Before registration these events are sent to your team rather than a user. See [Test kit webhooks](/lab/testkits/order-lifecycle#unregistered-test-kits-before-patient-assignment).
 
 <Note>
-  Child order webhooks are always sent. Outbound SMS is different: Junction sends one SMS per fulfillment status change to the destination phone number, instead of one per kit. See [Patient Communications](/lab/workflow/communications#test-kit-fulfillments).
+  Child order webhooks are always sent. Outbound SMS is different: Junction sends one SMS per fulfillment status change to the destination phone number, instead of one per kit. See [Patient Communications](/lab/workflow/patient-messages#test-kit-fulfillments).
 </Note>
 
 ## Failures and recovery

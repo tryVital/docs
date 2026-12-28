@@ -1,0 +1,169 @@
+---
+title: "Lab Report Parser"
+description: "Read structured results from an uploaded lab report, including values, ranges, interpretation, and LOINC matches."
+---
+
+import FeatureBeta from '/snippets/feature-beta.mdx';
+
+<FeatureBeta />
+
+Use Lab Report Parser to extract structured results from a report you already have. It accepts PDF, JPEG, and PNG files. If Junction placed the order, [retrieve its results](/api-reference/lab-testing/results/get-results) using the order ID.
+
+[Upload and track a report](/lab/report-parsing/overview) to get a parsing job ID.
+
+## Read the parsed results
+
+Once the job reaches `completed`, check that `data` is present. If it's `null`, keep the original report and job ID. Don't treat missing output as an empty set of lab results.
+
+If `data` is present, read `data.results[]`. Keep each `value` as a string and use `type` to interpret it. Metadata and range fields can be missing.
+
+| Field | Description |
+| --- | --- |
+| `metadata` | Patient and report-level metadata extracted from the document. |
+| `results` | Array of extracted lab results. Each item represents one reported marker or observation. |
+
+### Example completed job
+
+```json Response
+{
+  "id": "8eb0217f-4683-4a3c-adca-faf95ac65739",
+  "status": "completed",
+  "failure_reason": null,
+  "data": {
+    "metadata": {
+      "patient_first_name": "Jane",
+      "patient_last_name": "Doe",
+      "dob": "1990-01-01",
+      "gender": "female",
+      "lab_name": "Acme Labs",
+      "date_reported": "2025-01-01",
+      "date_collected": "2024-12-30",
+      "specimen_number": "ABC123"
+    },
+    "results": [
+      {
+        "test_name": "Glucose",
+        "value": "90",
+        "type": "numeric",
+        "units": "mg/dL",
+        "min_reference_range": 70,
+        "max_reference_range": 99,
+        "source_panel_name": "CMP",
+        "sample_type": "serum_plasma_blood",
+        "measurement_kind": "direct",
+        "sensitivity": "unknown",
+        "loinc_match_status": "auto_match",
+        "loinc_matches": [
+          {
+            "loinc_code": "2345-7",
+            "loinc_name": "Glucose [Mass/volume] in Serum or Plasma",
+            "display_name": "Glucose",
+            "aliases": [],
+            "confidence_score": 0.99
+          }
+        ],
+        "interpretation": "normal",
+        "is_above_max_range": false,
+        "is_below_min_range": false
+      }
+    ]
+  },
+  "needs_human_review": false,
+  "is_reviewed": false
+}
+```
+
+### Metadata
+
+`metadata` is extracted from the document header and surrounding report content when present.
+
+| Field | Description |
+| --- | --- |
+| `patient_first_name` | Patient first name from the report. |
+| `patient_last_name` | Patient last name from the report. |
+| `dob` | Patient date of birth extracted from the report. |
+| `gender` | Extracted patient gender normalized to `male`, `female`, or `other`. |
+| `lab_name` | Name of the lab or reporting organization. |
+| `date_reported` | Date the report was issued. |
+| `date_collected` | Date the specimen was collected. |
+| `specimen_number` | Lab specimen, accession, or sample identifier. |
+
+Not every report contains every metadata field. Treat patient names, date of birth, lab name, report dates, and specimen number as nullable. Treat unknown or unsupported gender values as `other`.
+
+Date fields are strings and are not guaranteed to use one date format. Parse them only after validating the returned value.
+
+### Result fields
+
+Each `data.results[]` item contains the extracted value and associated context.
+
+| Field | Description |
+| --- | --- |
+| `test_name` | Marker or observation name extracted from the report. |
+| `value` | Result value as a string. See [Value and Type](#value-and-type). |
+| `type` | Result shape, such as `numeric`, `range`, or `comment`. |
+| `units` | Units extracted from the report, when available. |
+| `min_reference_range` | Numeric lower bound extracted from the reference range, when available. |
+| `max_reference_range` | Numeric upper bound extracted from the reference range, when available. |
+| `source_panel_name` | Panel name associated with the result, when available. |
+| `sample_type` | Specimen type, such as `serum_plasma_blood`, `urine`, `saliva`, `stool`, `capillary_blood`, `other`, or `unknown`. |
+| `measurement_kind` | Whether the result appears to be `direct`, `calculated`, `ratio`, or `unknown`. |
+| `sensitivity` | Assay sensitivity classification: `sensitive`, `insensitive`, or `unknown`. Defaults to `unknown`. |
+| `interpretation` | Parsed or inferred interpretation. Possible values are `normal`, `abnormal`, `critical`, or `unknown`. |
+| `is_above_max_range` | Whether the result is above `max_reference_range`, when this can be determined. |
+| `is_below_min_range` | Whether the result is below `min_reference_range`, when this can be determined. |
+| `loinc_match_status` | LOINC matching state: `auto_match`, `needs_review`, or `no_match`. |
+| `loinc_matches` | Candidate LOINC matches with confidence scores. |
+
+## Value and type
+
+`data.results[].value` is always returned as a string. Do not assume it can always be parsed as a number.
+
+For `type: "numeric"`, `value` should be a number encoded as a string, such as `"5"` or `"5.0"`. For other result types, `value` can contain comparators, text, boolean-like values, durations, percentages, or ratios. Use `type` before deciding how to parse or display the value.
+
+| Type | Example `value` | Notes |
+| --- | --- | --- |
+| `numeric` | `"90"`, `"1e-3"` | Numeric result encoded as a string. Use `units` for measurement units. |
+| `range` | `"<5"`, `">=10"`, `"≤1e-3"`, `"3-7"` | May include comparators, approximate values, scientific notation, or lower-to-upper range notation. Do not parse as a plain float. |
+| `comment` | `"See note"`, `"Unable to calculate"` | Textual result or observation. |
+| `boolean` | `"true"`, `"false"`, `"yes"`, `"no"`, `"positive"`, `"negative"` | Boolean or presence-style findings can vary by report wording. |
+| `duration` | `"3h"`, `"12 min"`, `"10:00"` | Duration-like values are preserved as strings because reports can use different formats. |
+| `percentage` | `"5.4%"` | Inferred when the value includes `%`. If the value is `"5.4"` and `units` is `%`, the result may be returned as `numeric`; read `value`, `type`, and `units` together. |
+| `ratio` | `"97/100"` | Slash-form ratios are inferred when `type` is not already supplied. Other ratio-like formats, such as colon-form titers, may be returned as `comment`. |
+
+<Warning>
+  The parser output is optimized to preserve what was reported. Store the raw `value` string and derive typed values in your application only after checking `type`, `units`, and reference range fields.
+</Warning>
+
+The parser-specific `type` values are related to, but not identical to, the order result `ResultType` values documented in [Read result fields](/lab/results/result-formats#resulttype). Parser results currently include `numeric`, `range`, `comment`, `boolean`, `duration`, `percentage`, and `ratio`.
+
+When `type` is not supplied by extraction, Junction infers it from `value`. For example, `"<50"`, `"≥2000"`, and `"10-20"` are inferred as `range`; `"20%"` is inferred as `percentage`; `"97/100"` is inferred as `ratio`; and unrecognized text is inferred as `comment`.
+
+## Reference ranges and interpretation
+
+Numeric bounds and flags can be absent. Compare values only when the report supports the comparison. For a maximum of 1100, a value of `>2000` is above the maximum. A value of `>500` is inconclusive. Preserve the original value in both cases.
+
+Read `min_reference_range`, `max_reference_range`, `is_above_max_range`, and `is_below_min_range` alongside the original `value`, `type`, and `units`. Missing bounds or flags don't establish that a value is within range.
+
+## LOINC matching
+
+A result can have no LOINC match. You can still display the extracted result. Check `loinc_matches` and review uncertain matches before using a code to group results.
+
+Each entry in `loinc_matches` describes a candidate code.
+
+| Field | Description |
+| --- | --- |
+| `loinc_code` | LOINC code, such as `2345-7`. |
+| `loinc_name` | Official or normalized LOINC name. |
+| `display_name` | Display label for the match. |
+| `aliases` | Alternate names associated with the match. |
+| `confidence_score` | Relative score for this LOINC candidate. Candidates are returned in descending score order, with up to five matches per result. |
+
+`confidence_score` is a matching score for the candidate LOINC code. It is not an accuracy score for the extracted lab result, patient metadata, units, reference ranges, or interpretation. A high score means Junction's LOINC matcher found a stronger candidate for that result row than lower-scored candidates; it does not prove that the source document was parsed correctly.
+
+Use `loinc_match_status` to decide when a result needs review.
+
+| Status | Meaning |
+| --- | --- |
+| `auto_match` | Junction found a likely LOINC match. |
+| `needs_review` | Junction found possible matches, but review is recommended. |
+| `no_match` | Junction could not identify a match. |

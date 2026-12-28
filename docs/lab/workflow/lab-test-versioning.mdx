@@ -1,6 +1,6 @@
 ---
-title: "Lab Test Versioning"
-description: "Learn how Junction preserves panel marker sets across orders and how to read, update, and audit lab test versions."
+title: "Update and version a panel"
+description: "Change the markers in a saved panel, read earlier versions, and find the version used for an order."
 ---
 
 Lab test versioning lets you update a panel's biomarkers without changing orders that have already been created.
@@ -121,7 +121,7 @@ The endpoint returns up to 100 versions per request. When `next_cursor` is prese
 
 Panels managed by your organization through [lab test templates](/lab/workflow/organization-managed-lab-test-templates) can't be changed this way. The Team API rejects their update with HTTP `403`; change their markers through the [Lab Test Templates API](/api-reference/org-management/lab-test-templates/update-lab-test-template) instead.
 
-For a team-owned panel, send the panel's complete desired marker membership in `marker_ids` when [updating the lab test](/api-reference/lab-testing/patch-lab-test):
+For a team-owned panel, send either `marker_ids` (Junction IDs) or `provider_ids` (the lab's test codes) to [update the lab test](/api-reference/lab-testing/patch-lab-test). Send only one list. Include every marker you want to keep.
 
 ```bash
 curl --request PATCH \
@@ -133,7 +133,7 @@ curl --request PATCH \
   }'
 ```
 
-`marker_ids` is a replacement set, not a list of additions or removals. Include every marker that should belong to the new version.
+To replace the panel by lab code, the request body can instead be `{"provider_ids": ["001453", "001818"]}`. Use codes from the panel's lab and keep leading zeros.
 
 If the set differs from the current version, Junction creates the next version and returns it:
 

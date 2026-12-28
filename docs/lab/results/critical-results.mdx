@@ -1,16 +1,16 @@
 ---
-title: "Critical Results"
+title: "Handle critical results"
 description: "Understand how Junction categorizes lab result markers as normal, abnormal, or critical, and receive webhook alerts for critical findings."
 ---
 
-When our Lab partners return results to Junction, they may return specific interpretations for each Marker:
+Check `interpretation` on the report and on each marker.
 
 - `normal`, the marker value is inside the lab reference range.
 - `abnormal`, the marker value is outside the lab reference range.
 - `critical`, the marker value falls in the critical range for that marker, which can be life-threatening.
 - `unknown`, the lab did not provide an interpretation, for example for some text results.
 
-These values are returned in an `interpretation` field for results, both in each individual marker and the overall results object:
+This example shows the overall interpretation and two markers.
 
 ```json Results Object
 {
@@ -59,9 +59,11 @@ These values are returned in an `interpretation` field for results, both in each
 }
 ```
 
-Besides the `interpretation` field, there is also the `status` field, which can assume the values of `final` or `partial`, as critical results are reported as soon as they're available; not all tests are guaranteed to have been processed by the lab.
+## Critical result notifications
 
-For critical results, the laboratory will contact a physician, so they can provide further information to the patient. Junction's physician network handles critical-result follow-up when your lab account's [delegated status](/lab/overview/lab-accounts#delegated-status) is `not_delegated` or `order_delegated`. Otherwise, your physicians are responsible for it. After the call is made, and Junction has received the results from the laboratory, a `labtest.result.critical` event is sent. The webhook payload contains the following information:
+A [`labtest.result.critical` event](/event-catalog/labtest.result.critical) can arrive with partial or final results. It doesn't confirm that a clinician has contacted the patient.
+
+The following example shows a critical result event.
 ```json Critical Results Webhook Payload
 {
   "data": {
@@ -71,20 +73,19 @@ For critical results, the laboratory will contact a physician, so they can provi
     "sample_id": "W4123LKB3VTL",
     "status": "final",
     "interpretation": "critical",
-    "team_id": "482gh249-cd9d-4049-bb42-db5682cdf1d2",
+    "team_id": "00000000-0000-4000-8000-000000000003",
     "user_id": "db5d34d5-bf7b-4e25-b119-9asd53694f45"
   },
   "event_type": "labtest.result.critical"
 }
 ```
 
-After you receive the webhook, you can use the [`GET /order/{order_id}/result`](/api-reference/lab-testing/results/get-results) endpoint to fetch the raw results.
+After you receive the webhook, use [`GET /v3/order/{order_id}/result`](/api-reference/lab-testing/results/get-results) with `data.order_id` to fetch the latest marker results.
 
-You can test the webhook event by using the [Junction Dashboard](https://app.junction.com) Webhooks section,
-where you can register an endpoint and subscribe to the `labtest.result.critical` event.
-The following image shows what the screen should look like after you have an endpoint registered
-and have selected the `Testing` section inside the endpoint configurations.
+To test delivery, subscribe your webhook endpoint to `labtest.result.critical` in the dashboard. Open the endpoint's **Testing** section and choose **Send Example**.
 
-<img src="/img/critical-event-testing.png" width="100%" />
+## Who follows up?
 
-You can then click the `Send Example` button and should receive an HTTP call in the registered URL.
+For `not_delegated` and `order_delegated` accounts, Junction's physician network handles critical-result follow-up. For `fully_delegated` and `result_delegated` accounts, your physicians are responsible.
+
+Check [the lab account's delegation settings](/lab/overview/lab-accounts#delegated-status) before assigning follow-up.
