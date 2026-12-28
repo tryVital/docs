@@ -1,8 +1,12 @@
 ---
 openapi: "GET /v3/order/psc/appointment/cancellation-reasons"
 title: "PSC Appointment Cancellation Reasons"
-description: "Retrieve order PSC appointment cancellation-reasons via the Junction API. Requires authentication with your team API key."
+description: "List the cancellation reason IDs accepted for patient service center appointments."
 ---
+
+<Note>
+  Use an `id` from this list to [cancel a PSC appointment](/api-reference/lab-testing/psc-scheduling/appointment-psc-cancelling). For a home visit, [look up reasons for that order](/lab/workflow/cancelling-an-order#cancel-a-mobile-appointment).
+</Note>
 
 <RequestExample>
 ```bash cURL
@@ -49,11 +53,12 @@ var data = client.labTests().getPscAppointmentCancellationReason();
 
 ```go Go
 import (
+    "fmt"
     "context"
 
-    junction "github.com/junction-api/junction-go"
-    "github.com/junction-api/junction-go/client"
-    "github.com/junction-api/junction-go/option"
+    junction "github.com/junction-api/junction-go/v3"
+    "github.com/junction-api/junction-go/v3/client"
+    "github.com/junction-api/junction-go/v3/option"
 )
 
 c := client.NewClient(
@@ -65,7 +70,7 @@ response, err := c.LabTests.GetPscAppointmentCancellationReason(context.TODO())
 if err != nil {
     return err
 }
-fmt.Printf("Received data %s\n", response)
+fmt.Printf("Items returned: %d\n", len(response))
 ```
 
 </RequestExample>

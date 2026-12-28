@@ -1,15 +1,52 @@
 ---
 title: "Get Lab Accounts"
 openapi: "GET /v3/lab_test/lab_account"
-description: "Retrieve lab test lab account via the Junction API. Requires authentication with your team API key."
+description: "List available lab accounts and see which account your team can use when ordering."
 ---
+
+<Note>
+  Use a team API key. Filter by `lab_slug` to see accounts for one lab. `data` lists accounts available to your team. `customer_accounts` contains the active customer-owned subset. Use the returned `id` for `lab_account_id`. [Check which account to use](/lab/overview/lab-accounts) before placing an order.
+</Note>
 
 <RequestExample>
 
 ```bash cURL
 curl --request GET \
-     --url '{{BASE_URL}}/v3/lab_test/lab_account' \
-     --header 'x-vital-api-key: {YOUR_KEY}'
+     --url '{{BASE_URL}}/v3/lab_test/lab_account?lab_slug=quest' \
+     --header 'x-vital-api-key: YOUR_API_KEY'
 ```
 
 </RequestExample>
+
+<ResponseExample>
+
+```json Response excerpt
+{
+  "data": [
+    {
+      "id": "1dc36683-eafa-4974-923e-a3d98078a8ea",
+      "lab": "quest",
+      "owner": "platform",
+      "status": "active"
+    },
+    {
+      "id": "3ca483e4-64b8-4397-8e4d-2bd27f8d2de4",
+      "lab": "quest",
+      "owner": "customer",
+      "status": "active"
+    }
+  ],
+  "customer_accounts": [
+    {
+      "id": "3ca483e4-64b8-4397-8e4d-2bd27f8d2de4",
+      "lab": "quest",
+      "owner": "customer",
+      "status": "active"
+    }
+  ],
+  "selection_state": "implicit",
+  "selected_account_id": "3ca483e4-64b8-4397-8e4d-2bd27f8d2de4"
+}
+```
+
+</ResponseExample>

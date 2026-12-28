@@ -7,13 +7,19 @@ import FeatureBeta from '/snippets/feature-beta.mdx';
 
 <FeatureBeta />
 
+<Note>
+  This GET endpoint is deprecated. To request a temporary download link, use `POST /v3/order/{order_id}/create_collection_instruction_url`. If your team has access to [collection instructions](/lab/workflow/collection-instructions), use the order ID for the patient's actual draw. A missing guide can return `404`.
+
+  Download the file from `file_url` before `expires_at`. Keep the URL private. It works without an API key. If it expires, request a new link.
+</Note>
+
 <RequestExample>
 
 ```bash cURL
 curl --request GET \
      --url '{{BASE_URL}}/v3/order/<order_id>/collection_instruction_pdf' \
      --header 'accept: application/pdf' \
-     --header 'x-vital-api-key: {YOUR_KEY}' \
+     --header 'x-vital-api-key: YOUR_API_KEY' \
      --output file.pdf
 ```
 

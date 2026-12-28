@@ -4,14 +4,20 @@ description: "Retrieve order labels PDF via the Junction API. Requires authentic
 openapi: "GET /v3/order/{order_id}/labels/pdf"
 ---
 
+<Note>
+  This GET endpoint is deprecated. To request a temporary download link, use `POST /v3/order/{order_id}/create_labels_url`. The order must have a sample ID. Include the required `collection_date` query parameter with a date and time, such as `2027-01-15T14:30:00Z`. The optional `number_of_labels` defaults to `3`.
+
+  Download the file from `file_url` before `expires_at`. Keep the URL private. It works without an API key. If it expires, request a new link.
+</Note>
+
 <RequestExample>
 
 ```bash cURL
 curl --request GET \
-     --url '{{BASE_URL}}/v3/order/<order_id>/labels/pdf' \
+     --url '{{BASE_URL}}/v3/order/{order_id}/labels/pdf?collection_date=2027-01-15T14:30:00Z' \
      --header 'accept: application/pdf' \
-     --header 'x-vital-api-key: {YOUR_KEY}' \
-     --output file.pdf
+     --header 'x-vital-api-key: YOUR_API_KEY' \
+     --output labels.pdf
 ```
 
 

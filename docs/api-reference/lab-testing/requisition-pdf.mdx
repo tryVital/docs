@@ -4,6 +4,12 @@ description: "Retrieve order requisition PDF via the Junction API. Requires auth
 openapi: "GET /v3/order/{order_id}/requisition/pdf"
 ---
 
+<Note>
+  This GET endpoint is deprecated. To request a temporary download link, use `POST /v3/order/{order_id}/create_requisition_url`. Request the link once the requisition is ready. A missing or unavailable form can return `404`.
+
+  Download the file from `file_url` before `expires_at`. Keep the URL private. It works without an API key. If it expires, request a new link.
+</Note>
+
 <RequestExample>
 
 ```bash cURL
@@ -51,11 +57,13 @@ var data = client.labTests().getOrderRequistionPdf("<order_id>");
 
 ```go Go
 import (
+    "io"
+    "os"
     "context"
 
-    junction "github.com/junction-api/junction-go"
-    "github.com/junction-api/junction-go/client"
-    "github.com/junction-api/junction-go/option"
+    junction "github.com/junction-api/junction-go/v3"
+    "github.com/junction-api/junction-go/v3/client"
+    "github.com/junction-api/junction-go/v3/option"
 )
 
 c := client.NewClient(
@@ -69,7 +77,18 @@ response, err := c.LabTests.GetOrderRequistionPdf(context.TODO(), &junction.GetO
 if err != nil {
     return err
 }
-fmt.Printf("Received data %s\n", response)
+file, err := os.OpenFile("requisition.pdf", os.O_WRONLY|os.O_CREATE|os.O_EXCL, 0o600)
+if err != nil {
+    return err
+}
+_, copyErr := io.Copy(file, response)
+closeErr := file.Close()
+if copyErr != nil {
+    return copyErr
+}
+if closeErr != nil {
+    return closeErr
+}
 ```
 
 </RequestExample>

@@ -1,13 +1,14 @@
 ---
 title: "Register Test Kit Order"
-description: "Create or submit order testkit register via the Junction API. Requires authentication with your team API key."
+description: "Register a kit by sample ID and confirm who should receive the results."
 openapi: "POST /v3/order/testkit/register"
 ---
 
 <Note>
-Patient name fields (`first_name`, `last_name`) must follow specific validation rules due to lab restrictions. See [Patient Name Validation](/lab/workflow/order-requirements#patient-name-validation) for complete details.
-</Note>
+  Follow the [patient name requirements](/lab/workflow/order-requirements#patient-name-validation).
 
+  The registration response can still show `received.testkit.awaiting_registration` as the most recent event. Follow subsequent `labtest.order.updated` events for `received.testkit.requisition_created` and `received.testkit.registered`. See [the kit lifecycle](/lab/testkits/order-lifecycle#registrable-test-kits).
+</Note>
 
 <RequestExample>
 
@@ -21,15 +22,15 @@ client = Junction(
 )
 
 data = client.testkit.register(
-    sample_id="<sample_id>",
-    user_id="<user_id>",
+    sample_id="123123123",
+    user_id="63661a2b-2bb3-4125-bb1a-b590f64f057f",
     patient_details=PatientDetailsWithValidation(
         first_name="John",
         last_name="Doe",
         dob="1990-01-01",
         gender=Gender.MALE,
-        phone_number="+1123456789",
-        email="email@email.com",
+        phone_number="+16025550123",
+        email="john@example.com",
     ),
     patient_address=PatientAddressWithValidation(
         receiver_name="John Doe",
@@ -52,15 +53,15 @@ const client = new JunctionClient({
 });
 
 const data = await client.testkit.register({
-    sampleId: "<sample_id>",
-    userId: "<user_id>",
+    sampleId: "123123123",
+    userId: "63661a2b-2bb3-4125-bb1a-b590f64f057f",
     patientDetails: {
         firstName: "John",
         lastName: "Doe",
         dob: "1990-01-01",
         gender: "male",
-        phoneNumber: "+1123456789",
-        email: "email@email.com",
+        phoneNumber: "+16025550123",
+        email: "john@example.com",
     },
     patientAddress: {
         receiverName: "John Doe",
@@ -89,15 +90,15 @@ Junction client = Junction.builder()
 
 var data = client.testkit().register(
     RegisterTestkitRequest.builder()
-        .sampleId("<sample_id>")
+        .sampleId("123123123")
         .patientDetails(
             PatientDetailsWithValidation.builder()
                 .firstName("John")
                 .lastName("Doe")
                 .dob("1990-01-01")
                 .gender(Gender.MALE)
-                .phoneNumber("+1123456789")
-                .email("email@email.com")
+                .phoneNumber("+16025550123")
+                .email("john@example.com")
                 .build()
         )
         .patientAddress(
@@ -109,18 +110,19 @@ var data = client.testkit().register(
                 .country("US")
                 .build()
         )
-        .userId("<user_id>")
+        .userId("63661a2b-2bb3-4125-bb1a-b590f64f057f")
         .build()
 );
 ```
 
 ```go Go
 import (
+    "fmt"
     "context"
 
-    junction "github.com/junction-api/junction-go"
-    "github.com/junction-api/junction-go/client"
-    "github.com/junction-api/junction-go/option"
+    junction "github.com/junction-api/junction-go/v3"
+    "github.com/junction-api/junction-go/v3/client"
+    "github.com/junction-api/junction-go/v3/option"
 )
 
 c := client.NewClient(
@@ -129,15 +131,15 @@ c := client.NewClient(
 )
 
 response, err := c.Testkit.Register(context.TODO(), &junction.RegisterTestkitRequest{
-    SampleId: "<sample_id>",
-    UserId:   junction.String("<user_id>"),
+    SampleId: "123123123",
+    UserId:   junction.String("63661a2b-2bb3-4125-bb1a-b590f64f057f"),
     PatientDetails: &junction.PatientDetailsWithValidation{
         FirstName:   "John",
         LastName:    "Doe",
         Dob:         "1990-01-01",
         Gender:      junction.GenderMale,
-        PhoneNumber: "+1123456789",
-        Email:       "email@email.com",
+        PhoneNumber: "+16025550123",
+        Email:       "john@example.com",
     },
     PatientAddress: &junction.PatientAddressWithValidation{
         ReceiverName: junction.String("John Doe"),
@@ -152,7 +154,7 @@ response, err := c.Testkit.Register(context.TODO(), &junction.RegisterTestkitReq
 if err != nil {
     return err
 }
-fmt.Printf("Received data %s\n", response)
+fmt.Printf("Order status: %s\n", response.Order.LastEvent.Status)
 ```
 
 ```bash cURL
@@ -160,6 +162,7 @@ curl --request POST \
      --url '{{BASE_URL}}/v3/order/testkit/register' \
      --header 'Accept: application/json' \
      --header 'x-vital-api-key: YOUR_API_KEY' \
+     --header 'Content-Type: application/json' \
      --data '
 {
     "user_id":"63661a2b-2bb3-4125-bb1a-b590f64f057f",
@@ -167,30 +170,24 @@ curl --request POST \
     "patient_details":{
         "first_name": "John",
         "last_name": "Doe",
-        "dob": "2020-01-01",
+        "dob": "1990-01-01",
         "gender": "male",
-        "phone_number": "+1123456789",
-        "email": "email@email.com"
+        "phone_number": "+16025550123",
+        "email": "john@example.com"
     },
     "patient_address":{
-      "receiver_name": "John Doe",
-      "street": "123 Main St.",
-      "street_number": "Apt. 208",
+      "first_line": "123 Main St",
+      "second_line": "Apt. 1",
       "city": "San Francisco",
       "state": "CA",
-      "zip": "91189",
+      "zip": "94111",
       "country": "US"
     },
     "consents":[
       {"consentType": "terms-of-use"},
       {"consentType": "telehealth-informed-consent"},
       {"consentType": "notice-of-privacy-practices"}
-    ],
-    "physician":{
-      "first_name": "Doctor",
-      "last_name": "Doc",
-      "npi": "123123123"
-    }
+    ]
 }
 '
 ```
@@ -199,96 +196,40 @@ curl --request POST \
 
 <ResponseExample>
 
-```json Response
+```json Order excerpt after registration
 {
   "order": {
     "id": "96edc6ef-3b2c-412b-b9e5-96f361f93aec",
-    "team_id": "b080b20c-e162-4cf1-9c7d-8faee72ee08e",
-    "user_id": "9f1e094e-1641-466b-b668-d4d3300e569f",
-    "patient_details": {
-      "first_name": "John",
-      "last_name": "Doe",
-      "phone_number": "+11234567890",
-      "email": "doe@email.com",
-      "dob": "2020-01-01",
-      "gender": "male"
-    },
-    "patient_address": {
-      "receiver_name": "John Doe",
-      "first_line": "123 Main St.",
-      "second_line": "Apt. 208",
-      "city": "San Francisco",
-      "state": "CA",
-      "zip": "91189",
-      "country": "United States",
-      "phone_number": "+11234567890"
-    },
-    "shipping_details": {
-      "receiver_name": "John Doe",
-      "first_line": "123 Main St.",
-      "second_line": "Apt. 208",
-      "city": "San Francisco",
-      "state": "CA",
-      "zip": "91189",
-      "country": "United States",
-      "phone_number": "+11234567890"
-    },
-    "details": {
-      "type": "testkit",
-      "data": {
-        "id": "a655f0e4-6405-4a1d-80b7-66f06c2108a7",
-        "shipment": {
-          "id": "d55210cc-3d9f-4115-8262-5013f700c7be",
-          "outbound_tracking_number": "<outbound_tracking_number>",
-          "outbound_tracking_url": "<outbound_tracking_url>",
-          "inbound_tracking_number": "<inbound_tracking_number>",
-          "inbound_tracking_url": "<inbound_tracking_url>",
-          "outbound_courier": "usps",
-          "inbound_courier": "usps",
-          "notes": "<notes>",
-          "created_at": "2020-01-01T00:00:00.000Z",
-          "updated_at": "2020-01-01T00:00:00.000Z"
-        },
-        "created_at": "2020-01-01T00:00:00Z",
-        "updated_at": "2020-01-01T00:00:00Z"
-      }
-    },
+    "user_id": "63661a2b-2bb3-4125-bb1a-b590f64f057f",
     "lab_test": {
-      "name": "Lipids Panel",
-      "description": "Cholesterol test",
+      "id": "5b41f610-ebc5-4803-8f0c-a61c3bdc7faf",
+      "version": 1,
       "method": "testkit"
     },
-    "sample_id": "123456789",
-    "health_insurance_id": "7695cc28-f9e5-400d-95d2-ec7d9ec580df",
-    "notes": "This is a note",
-    "created_at": "2020-01-01T00:00:00Z",
-    "updated_at": "2020-01-01T00:00:00Z",
-    "status": "received",
+    "details": {
+      "type": "testkit"
+    },
+    "sample_id": "123123123",
     "events": [
       {
         "id": 1,
-        "created_at": "2022-01-01T00:00:00Z",
+        "created_at": "2027-01-12T12:00:00Z",
         "status": "received.testkit.ordered"
       },
       {
         "id": 2,
-        "created_at": "2022-01-02T00:00:00Z",
+        "created_at": "2027-01-12T13:00:00Z",
         "status": "received.testkit.awaiting_registration"
-      },
-      {
-        "id": 3,
-        "created_at": "2022-01-02T00:00:00Z",
-        "status": "received.testkit.requisition_created"
-      },
-      {
-        "id": 4,
-        "created_at": "2022-01-03T00:00:00Z",
-        "status": "received.testkit.registered"
       }
-    ]
+    ],
+    "last_event": {
+      "id": 2,
+      "created_at": "2027-01-12T13:00:00Z",
+      "status": "received.testkit.awaiting_registration"
+    }
   },
-  "status": "string",
-  "message": "string"
+  "status": "success",
+  "message": "Successfully registered testkit"
 }
 ```
 

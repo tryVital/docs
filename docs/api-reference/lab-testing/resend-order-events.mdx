@@ -1,6 +1,6 @@
 ---
 title: "Resend Order Webhooks"
-description: "Replay the latest webhook event for one or more orders via the Junction API."
+description: "Request another delivery of order webhooks for selected orders or a date range."
 openapi: "POST /v3/order/resend_events"
 ---
 
@@ -12,7 +12,7 @@ openapi: "POST /v3/order/resend_events"
 
 ```bash cURL
 curl --request POST \
-  --url https://api.sandbox.junction.com/v3/order/resend_events \
+  --url '{{BASE_URL}}/v3/order/resend_events' \
   --header 'x-vital-api-key: YOUR_API_KEY' \
   --header 'Content-Type: application/json' \
   --data '{
@@ -67,11 +67,12 @@ var data = client.order().resendEvents(
 
 ```go Go
 import (
+    "fmt"
     "context"
 
-    junction "github.com/junction-api/junction-go"
-    "github.com/junction-api/junction-go/client"
-    "github.com/junction-api/junction-go/option"
+    junction "github.com/junction-api/junction-go/v3"
+    "github.com/junction-api/junction-go/v3/client"
+    "github.com/junction-api/junction-go/v3/option"
 )
 
 c := client.NewClient(
@@ -85,7 +86,7 @@ response, err := c.Order.ResendEvents(context.TODO(), &junction.ResendWebhookBod
 if err != nil {
     return err
 }
-fmt.Printf("Received data %s\n", response)
+fmt.Printf("Items returned: %d\n", len(response.OrderIds))
 ```
 
 </RequestExample>

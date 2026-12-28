@@ -1,7 +1,7 @@
 ---
 openapi: "POST /v3/order/psc/appointment/availability"
 title: "Check PSC Appointment Availability"
-description: "Create or submit order PSC appointment availability via the Junction API. Requires authentication with your team API key."
+description: "Find available times at patient service centers by site code or ZIP code."
 ---
 
 import FeatureBeta from '/snippets/feature-beta.mdx';
@@ -10,90 +10,86 @@ import FeatureBeta from '/snippets/feature-beta.mdx';
 Availability is served from the availability cache by default where the provider supports it. Set `allow_stale` to `false` to request live availability. See [Cached availability](/lab/walk-in/psc-appointment-scheduling-opt-ins#cached-availability) for more info.
 </Tip>
 
+<Note>
+  Send search inputs as query parameters on this POST request. Include `order_id` when rescheduling or searching for a paid checkout order. Check availability again if a slot is no longer available at booking.
+</Note>
+
 <RequestExample>
 
 ```bash cURL
 curl --request POST \
-     --url '{{BASE_URL}}/v3/order/psc/appointment/availability' \
-     --header 'accept: application/json' \
-     --header 'x-vital-api-key: {YOUR_KEY}' \
-     --data '
-{
-    "lab": "quest",
-    "zip_code": "85004",
-    "radius": "25"
-}
-'
+  --url '{{BASE_URL}}/v3/order/psc/appointment/availability?lab=quest&zip_code=85004&radius=25' \
+  --header 'accept: application/json' \
+  --header 'x-vital-api-key: YOUR_API_KEY'
 ```
 </RequestExample>
 
 <ResponseExample>
+
 ```json Response
 {
-    "slots": [
+  "slots": [
+    {
+      "date": "2027-01-15",
+      "slots": [
         {
-            "location": {
-                "location": {
-                    "lng": -112.0568538,
-                    "lat": 33.4631386
-                },
-                "address": {
-                    "first_line": "1300 N 12th St",
-                    "second_line": "Ste 300",
-                    "city": "Phoenix",
-                    "state": "AZ",
-                    "zip_code": "85006",
-                },
-                "code": "23070",
-                "name": "QUEST",
-                "iana_timezone": "America/Los_Angeles"
-            },
-            "date":"2023-05-09",
-            "slots": [
-                {
-                    "booking_key": "foo123",
-                    "start": "2023-05-09T17:00:00+00:00",
-                    "end": "2023-05-09T19:00:00+00:00",
-                    "expires_at": "2023-05-09T12:39:57.827000+00:00",
-                    "price": 0.0,
-                    "is_priority": true,
-                    "num_appointments_available": 1
-                },
-                ...
-            ],
+          "booking_key": "foo123",
+          "start": "2027-01-15T14:00:00Z",
+          "end": "2027-01-15T14:20:00Z",
+          "expires_at": "2027-01-12T15:15:00Z",
+          "price": 0,
+          "is_priority": false,
+          "num_appointments_available": 1
+        }
+      ],
+      "location": {
+        "location": {
+          "lng": -112.07,
+          "lat": 33.45
         },
+        "address": {
+          "first_line": "100 Example Street",
+          "city": "Phoenix",
+          "state": "AZ",
+          "zip_code": "85004"
+        },
+        "code": "EX123",
+        "name": "Example service center",
+        "iana_timezone": "America/Phoenix"
+      }
+    },
+    {
+      "date": "2027-01-16",
+      "slots": [
         {
-            "location": {
-                "location": {
-                    "lng": -112.0568538,
-                    "lat": 33.4631386
-                },
-                "address": {
-                    "first_line": "1300 N 12th St",
-                    "second_line": "Ste 300",
-                    "city": "Phoenix",
-                    "state": "AZ",
-                    "zip_code": "85006",
-                },
-                "code": "23070",
-                "name": "QUEST"
-            },
-            "date":"2023-05-10",
-            "slots": [
-                {
-                    "booking_key": "bar456",
-                    "start": "2023-05-10T12:00:00+00:00",
-                    "end": "2023-05-10T14:00:00+00:00",
-                    "expires_at": "2023-05-09T12:39:57.852000+00:00",
-                    "price": 0.0,
-                    "is_priority": true,
-                    "num_appointments_available": 1
-                },
-                ...
-            ],
+          "booking_key": "bar456",
+          "start": "2027-01-16T14:00:00Z",
+          "end": "2027-01-16T14:20:00Z",
+          "expires_at": "2027-01-12T15:15:00Z",
+          "price": 0,
+          "is_priority": false,
+          "num_appointments_available": 1
+        }
+      ],
+      "location": {
+        "location": {
+          "lng": -112.07,
+          "lat": 33.45
         },
-    ],
-    "timezone": null
+        "address": {
+          "first_line": "100 Example Street",
+          "city": "Phoenix",
+          "state": "AZ",
+          "zip_code": "85004"
+        },
+        "code": "EX123",
+        "name": "Example service center",
+        "iana_timezone": "America/Phoenix"
+      }
+    }
+  ],
+  "timezone": "America/Phoenix"
 }
 ```
+
 </ResponseExample>

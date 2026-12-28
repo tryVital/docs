@@ -1,20 +1,21 @@
 ---
 openapi: "PATCH /v3/order/{order_id}/psc/appointment/cancel"
 title: "Cancel PSC Appointment"
-description: "Partially update order PSC appointment cancel via the Junction API. Requires authentication with your team API key."
+description: "Cancel a patient service center appointment using a reason ID."
 ---
+
+<Note>
+  Use an ID from [the PSC cancellation reasons](/api-reference/lab-testing/psc-scheduling/appointment-psc-cancellation-reasons). The patient must use the lab's email link for [Sonora Quest appointments](/lab/walk-in/psc-appointment-scheduling-opt-ins#arizona-appointments).
+</Note>
 
 <RequestExample>
 ```bash cURL
 curl --request PATCH \
-     --url '{{BASE_URL}}/v3/order/413d7205-f8a9-42ed-aa4a-edb99e481ca0/psc/appointment/cancel' \
-     --header 'accept: application/json' \
-     --header 'x-vital-api-key: YOUR_API_KEY' \
-     --data '
-{
-    "cancellation_reason_id": "7dfd7da5-ed6e-40bb-a7e4-c8003f0c10a9"
-}
-'
+  --url '{{BASE_URL}}/v3/order/{order_id}/psc/appointment/cancel' \
+  --header 'accept: application/json' \
+  --header 'x-vital-api-key: YOUR_API_KEY' \
+  --header 'Content-Type: application/json' \
+  --data '{"cancellationReasonId":"5c0257ef-6fea-4a22-b20a-3ddab573d5c9"}'
 ```
 
 ```python Python
@@ -28,7 +29,7 @@ client = Junction(
 
 data = client.lab_tests.cancel_psc_appointment(
     "<order_id>",
-    cancellation_reason_id="<cancellation_reason_id>",
+    cancellation_reason_id="5c0257ef-6fea-4a22-b20a-3ddab573d5c9",
 )
 ```
 
@@ -42,79 +43,32 @@ const client = new JunctionClient({
 
 const data = await client.labTests.cancelPscAppointment({
     orderId: "<order_id>",
-    cancellationReasonId: "<cancellation_reason_id>",
+    cancellationReasonId: "5c0257ef-6fea-4a22-b20a-3ddab573d5c9",
 });
 ```
 
-```java Java
-import com.junction.api.Junction;
-import com.junction.api.core.Environment;
-import com.junction.api.resources.labtests.requests.VitalCoreClientsLabTestGetlabsSchemaAppointmentCancelRequest;
-
-Junction client = Junction.builder()
-    .apiKey("YOUR_API_KEY")
-    .environment(Environment.SANDBOX)
-    .build();
-
-var data = client.labTests().cancelPscAppointment(
-    "<order_id>",
-    VitalCoreClientsLabTestGetlabsSchemaAppointmentCancelRequest.builder()
-        .cancellationReasonId("<cancellation_reason_id>")
-        .build()
-);
-```
-
-```go Go
-import (
-    "context"
-
-    junction "github.com/junction-api/junction-go"
-    "github.com/junction-api/junction-go/client"
-    "github.com/junction-api/junction-go/option"
-)
-
-c := client.NewClient(
-    option.WithApiKey("YOUR_API_KEY"),
-    option.WithBaseURL(junction.Environments.Sandbox),
-)
-
-response, err := c.LabTests.CancelPscAppointment(context.TODO(), &junction.VitalCoreClientsLabTestGetlabsSchemaAppointmentCancelRequest{
-    OrderId:              "<order_id>",
-    CancellationReasonId: "<cancellation_reason_id>",
-})
-if err != nil {
-    return err
-}
-fmt.Printf("Received data %s\n", response)
-```
 
 </RequestExample>
 
 <ResponseExample>
-```json Response
+
+```json Appointment excerpt
 {
-    "id": "413d7205-f8a9-42ed-aa4a-edb99e481ca0",
-    "user_id": "202b2c2f-fb4c-44dc-a4f8-621186fde227",
-    "address": {
-        "first_line": "West Lincoln Street",
-        "second_line": "",
-        "city": "Phoenix",
-        "state": "AZ",
-        "zip_code": "85004",
-        "unit": "14"
-    },
-    "location": {
-        "lng": -112.0772235,
-        "lat": 33.4421912
-    },
-    "start_at": "2023-05-17T20:00:00+00:00",
-    "end_at": "2023-05-17T22:00:00+00:00",
-    "iana_timezone": "America/Phoenix",
-    "type": "patient_service_center",
-    "provider": "quest",
-    "status": "cancelled",
-    "provider_id": "e89eb489-7382-4966-bb14-7ab4763eba6c",
-    "can_reschedule": true
+  "id": "00000000-0000-4000-8000-000000000005",
+  "order_id": "413d7205-f8a9-42ed-aa4a-edb99e481ca0",
+  "type": "patient_service_center",
+  "status": "cancelled",
+  "event_status": "cancelled",
+  "start_at": "2027-01-15T14:00:00Z",
+  "end_at": "2027-01-15T14:20:00Z",
+  "events": [
+    {
+      "created_at": "2027-01-12T15:00:00Z",
+      "status": "cancelled"
+    }
+  ],
+  "external_id": null
 }
 ```
+
 </ResponseExample>
