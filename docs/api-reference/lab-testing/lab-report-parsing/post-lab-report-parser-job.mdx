@@ -6,6 +6,10 @@ openapi: "POST /lab_report/v1/parser/job"
 
 Upload a lab report file (PDF, JPEG, or PNG) to create a parsing job. The job will extract lab results and match them to LOINC codes.
 
+<Note>
+  Use your patient's Junction user ID and the report file. For more than one image, repeat `file` for each image. See [file formats and limits](/lab/report-parsing/overview#file-formats-and-limits).
+</Note>
+
 <RequestExample>
 
 ```bash cURL
@@ -13,9 +17,8 @@ curl --request POST \
      --url '{{BASE_URL}}/lab_report/v1/parser/job' \
      --header 'accept: application/json' \
      --header 'x-vital-api-key: YOUR_API_KEY' \
-     --header 'Content-Type: multipart/form-data' \
-     --form 'file=@/path/to/lab_report.pdf' \
-     --form 'user_id=<user_id>' \
+     --form 'file=@/path/to/lab_report.pdf;type=application/pdf' \
+     --form 'user_id=63661a2b-2bb3-4125-bb1a-b590f64f057f' \
      --form 'needs_human_review=false'
 ```
 
@@ -74,12 +77,14 @@ var data = client.labReport().parserCreateJob(
 
 ```go Go
 import (
+    "fmt"
     "context"
+    "io"
     "os"
 
-    junction "github.com/junction-api/junction-go"
-    "github.com/junction-api/junction-go/client"
-    "github.com/junction-api/junction-go/option"
+    junction "github.com/junction-api/junction-go/v3"
+    "github.com/junction-api/junction-go/v3/client"
+    "github.com/junction-api/junction-go/v3/option"
 )
 
 c := client.NewClient(
@@ -87,7 +92,10 @@ c := client.NewClient(
     option.WithBaseURL(junction.Environments.Sandbox),
 )
 
-file, _ := os.Open("lab_report.pdf")
+file, err := os.Open("lab_report.pdf")
+if err != nil {
+    return err
+}
 defer file.Close()
 
 response, err := c.LabReport.ParserCreateJob(context.TODO(), &junction.CreateLabReportParserJobBody{
@@ -108,7 +116,7 @@ fmt.Printf("Job ID: %s\n", response.Id)
 ```json Response
 {
   "id": "550e8400-e29b-41d4-a716-446655440000",
-  "status": "started",
+  "status": "upload_pending",
   "failure_reason": null,
   "data": null,
   "needs_human_review": false,

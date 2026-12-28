@@ -4,13 +4,20 @@ description: "Retrieve order transaction result PDF via the Junction API. Requir
 openapi: "GET /v3/order_transaction/{transaction_id}/result/pdf"
 ---
 
+<Note>
+  This GET endpoint is deprecated. To request a temporary download link, use `POST /v3/order_transaction/{transaction_id}/create_result_url`. Combined results must be enabled for your team. Use the transaction ID. If no PDFs are available to merge, the request can return `404`.
+
+  Download the file from `file_url` before `expires_at`. Keep the URL private. It works without an API key. If it expires, request a new link.
+</Note>
+
 <RequestExample>
 
 ```bash cURL
 curl --request GET \
      --url '{{BASE_URL}}/v3/order_transaction/<transaction_id>/result/pdf' \
-     --header 'accept: application/json' \
-     --header 'x-vital-api-key: YOUR_API_KEY'
+     --header 'accept: application/pdf' \
+     --header 'x-vital-api-key: YOUR_API_KEY' \
+     --output results.pdf
 ```
 
 ```python Python
@@ -50,11 +57,13 @@ var data = client.orderTransaction().getTransactionResultPdf("<transaction_id>")
 
 ```go Go
 import (
+    "io"
+    "os"
     "context"
 
-    junction "github.com/junction-api/junction-go"
-    "github.com/junction-api/junction-go/client"
-    "github.com/junction-api/junction-go/option"
+    junction "github.com/junction-api/junction-go/v3"
+    "github.com/junction-api/junction-go/v3/client"
+    "github.com/junction-api/junction-go/v3/option"
 )
 
 c := client.NewClient(
@@ -68,15 +77,18 @@ response, err := c.OrderTransaction.GetTransactionResultPdf(context.TODO(), &jun
 if err != nil {
     return err
 }
-fmt.Printf("Received data %s\n", response)
+file, err := os.OpenFile("results.pdf", os.O_WRONLY|os.O_CREATE|os.O_EXCL, 0o600)
+if err != nil {
+    return err
+}
+_, copyErr := io.Copy(file, response)
+closeErr := file.Close()
+if copyErr != nil {
+    return copyErr
+}
+if closeErr != nil {
+    return closeErr
+}
 ```
 
 </RequestExample>
-
-<ResponseExample>
-
-```json Response
-"PDF with results"
-```
-
-</ResponseExample>

@@ -1,8 +1,12 @@
 ---
 title: "List Lab Markers"
-description: "Retrieve lab tests markers via the Junction API. Requires authentication with your team API key."
+description: "Find markers by name or lab and check whether they can be ordered individually."
 openapi: "GET /v3/lab_tests/markers"
 ---
+
+<Note>
+  Use `id` for a Junction marker and `provider_id` for the lab's code. Filter by the lab, check `is_orderable` and `a_la_carte_enabled`, and review required questions before [ordering individual markers](/lab/workflow/ordering#choose-markers-à-la-carte). Read `page` and `pages` to find remaining results.
+</Note>
 
 <RequestExample>
 
@@ -50,11 +54,12 @@ var data = client.labTests().getMarkers();
 
 ```go Go
 import (
+    "fmt"
     "context"
 
-    junction "github.com/junction-api/junction-go"
-    "github.com/junction-api/junction-go/client"
-    "github.com/junction-api/junction-go/option"
+    junction "github.com/junction-api/junction-go/v3"
+    "github.com/junction-api/junction-go/v3/client"
+    "github.com/junction-api/junction-go/v3/option"
 )
 
 c := client.NewClient(
@@ -66,7 +71,7 @@ response, err := c.LabTests.GetMarkers(context.TODO(), &junction.GetMarkersLabTe
 if err != nil {
     return err
 }
-fmt.Printf("Received data %s\n", response)
+fmt.Printf("Items returned: %d\n", len(response.Markers))
 ```
 
 </RequestExample>
@@ -76,65 +81,71 @@ fmt.Printf("Received data %s\n", response)
 ```json Response
 {
   "markers": [
-      {
-          "id": 202,
-          "name": "Acetylcholine Receptor (AChR) Antibodies, Complete Profile with Reflex to MuSK Antibodies",
-          "slug": "acetylcholine-receptor-achr-antibodies-complete-profile-with-reflex-to-musk-antibodies",
-          "description": "Acetylcholine Receptor (AChR) Antibodies, Complete Profile with Reflex to MuSK Antibodies",
+    {
+      "id": 202,
+      "name": "Acetylcholine Receptor (AChR) Antibodies, Complete Profile with Reflex to MuSK Antibodies",
+      "slug": "acetylcholine-receptor-achr-antibodies-complete-profile-with-reflex-to-musk-antibodies",
+      "description": "Acetylcholine Receptor (AChR) Antibodies, Complete Profile with Reflex to MuSK Antibodies",
+      "lab_id": 6,
+      "provider_id": "165605",
+      "type": "biomarker",
+      "unit": null,
+      "price": "N/A",
+      "expected_results": [
+        {
+          "id": 2938,
+          "name": "AChR Blocking Abs, Serum",
+          "slug": "achr-blocking-abs-serum",
           "lab_id": 6,
-          "provider_id": "165605",
-          "type": "biomarker",
-          "unit": null,
-          "price": "N/A",
-          "expected_results": [
-              {
-                  "id": 2938,
-                  "name": "AChR Blocking Abs, Serum",
-                  "slug": "achr-blocking-abs-serum",
-                  "lab_id": 6,
-                  "provider_id": "085927",
-                  "loinc": {
-                      "id": 3514,
-                      "name": "Acetylcholine receptor blocking Ab Qn (S)",
-                      "slug": "acetylcholine-receptor-blocking-ab-qn-s",
-                      "code": "11561-8",
-                      "unit": "%{inhibition}"
-                  }
-              },
-              {
-                  "id": 2939,
-                  "name": "AChR Binding Abs, Serum",
-                  "slug": "achr-binding-abs-serum",
-                  "lab_id": 6,
-                  "provider_id": "085904",
-                  "loinc": {
-                      "id": 3174,
-                      "name": "Acetylcholine receptor binding Ab (S) [Moles/Vol]",
-                      "slug": "acetylcholine-receptor-binding-ab-s-moles-vol",
-                      "code": "11034-6",
-                      "unit": "nmol/L"
-                  }
-              },
-              {
-                  "id": 2940,
-                  "name": "AChR-modulating Ab",
-                  "slug": "achr-modulating-ab",
-                  "lab_id": 6,
-                  "provider_id": "505199",
-                  "loinc": {
-                      "id": 61121,
-                      "name": "Acetylcholine receptor modulation Ab FC Ql (S)",
-                      "slug": "acetylcholine-receptor-modulation-ab-fc-ql-s",
-                      "code": "99062-2",
-                      "unit": null
-                  }
-              }
-          ]
-      }
+          "provider_id": "085927",
+          "loinc": {
+            "id": 3514,
+            "name": "Acetylcholine receptor blocking Ab Qn (S)",
+            "slug": "acetylcholine-receptor-blocking-ab-qn-s",
+            "code": "11561-8",
+            "unit": "%{inhibition}"
+          },
+          "required": true
+        },
+        {
+          "id": 2939,
+          "name": "AChR Binding Abs, Serum",
+          "slug": "achr-binding-abs-serum",
+          "lab_id": 6,
+          "provider_id": "085904",
+          "loinc": {
+            "id": 3174,
+            "name": "Acetylcholine receptor binding Ab (S) [Moles/Vol]",
+            "slug": "acetylcholine-receptor-binding-ab-s-moles-vol",
+            "code": "11034-6",
+            "unit": "nmol/L"
+          },
+          "required": true
+        },
+        {
+          "id": 2940,
+          "name": "AChR-modulating Ab",
+          "slug": "achr-modulating-ab",
+          "lab_id": 6,
+          "provider_id": "505199",
+          "loinc": {
+            "id": 61121,
+            "name": "Acetylcholine receptor modulation Ab FC Ql (S)",
+            "slug": "acetylcholine-receptor-modulation-ab-fc-ql-s",
+            "code": "99062-2",
+            "unit": null
+          },
+          "required": true
+        }
+      ],
+      "a_la_carte_enabled": true,
+      "is_orderable": true
+    }
   ],
-  "total": 2,
+  "total": 1,
   "page": 1,
-  "size": 2
+  "size": 20,
+  "pages": 1
 }
 ```
 

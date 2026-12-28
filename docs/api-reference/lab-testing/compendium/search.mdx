@@ -1,8 +1,42 @@
 ---
 title: "Search the Compendium"
-description: "Create or submit compendium search via the Junction API. Requires authentication with your team API key."
+description: "Find tests by name and compare lab-specific codes."
 openapi: "POST /v3/compendium/search"
 ---
 import FeatureBeta from '/snippets/feature-beta.mdx';
 
 <FeatureBeta />
+
+Your team needs compendium access. Use `canonical` for ranked tests and `crosswalk` for lab-specific codes. For an exact selection, send the returned `loinc_set_hash` instead of `query`. [Check that the test is orderable](/lab/overview/compendium-search#check-that-you-can-order-the-test) before placing an order.
+
+<RequestExample>
+
+```bash Canonical
+curl --request POST \
+  --url '{{BASE_URL}}/v3/compendium/search' \
+  --header 'x-vital-api-key: YOUR_API_KEY' \
+  --header 'Content-Type: application/json' \
+  --data '{
+  "mode": "canonical",
+  "query": "Lipid panel",
+  "limit": 3
+}'
+```
+
+```bash Crosswalk
+curl --request POST \
+  --url '{{BASE_URL}}/v3/compendium/search' \
+  --header 'x-vital-api-key: YOUR_API_KEY' \
+  --header 'Content-Type: application/json' \
+  --data '{
+  "mode": "crosswalk",
+  "query": "Lipid panel",
+  "labs": [
+    "quest",
+    "labcorp"
+  ],
+  "limit": 3
+}'
+```
+
+</RequestExample>

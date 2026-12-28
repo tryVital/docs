@@ -50,11 +50,12 @@ var data = client.labTests().getLabs();
 
 ```go Go
 import (
+    "fmt"
     "context"
 
-    junction "github.com/junction-api/junction-go"
-    "github.com/junction-api/junction-go/client"
-    "github.com/junction-api/junction-go/option"
+    junction "github.com/junction-api/junction-go/v3"
+    "github.com/junction-api/junction-go/v3/client"
+    "github.com/junction-api/junction-go/v3/option"
 )
 
 c := client.NewClient(
@@ -66,7 +67,7 @@ response, err := c.LabTests.GetLabs(context.TODO())
 if err != nil {
     return err
 }
-fmt.Printf("Received data %s\n", response)
+fmt.Printf("Items returned: %d\n", len(response))
 ```
 
 </RequestExample>

@@ -9,3 +9,30 @@ Returns the estimated price and component-level breakdown for each supplied orde
 <Note>
   All amounts are in the smallest denomination of the response currency. For USD, `base_amount_minor: 1500` means $15.00. Estimates can change when conditional charges, such as reflex testing or critical care, apply.
 </Note>
+
+<Note>
+  Use a panel ID available to your team. [Read the estimate](/lab/overview/order-pricing) before confirming the price with the patient.
+</Note>
+
+<RequestExample>
+
+```bash cURL
+curl --request POST \
+  --url '{{BASE_URL}}/v3/lab_test/estimate_order_set_pricing' \
+  --header 'x-vital-api-key: YOUR_API_KEY' \
+  --header 'Content-Type: application/json' \
+  --data '{
+  "modality": "walk_in_test",
+  "us_state": "AZ",
+  "billing": "client_bill",
+  "order_sets": [
+    {
+      "lab_test_ids": [
+        "5b41f610-ebc5-4803-8f0c-a61c3bdc7faf"
+      ]
+    }
+  ]
+}'
+```
+
+</RequestExample>

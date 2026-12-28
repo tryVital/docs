@@ -6,6 +6,10 @@ openapi: "GET /v3/lab_tests/{lab_test_id}/version"
 
 Returns the marker set recorded for each version of a lab test, ordered as a paginated history.
 
+<Note>
+  When `next_cursor` has a value, pass it unchanged as the next request's `next_cursor`. Stop when it is `null`. Use a returned `version` with [Get Lab Test](/api-reference/lab-testing/get-lab-test) or [Get Markers for Lab Test](/api-reference/lab-testing/lab-test-markers).
+</Note>
+
 <RequestExample>
 
 ```bash cURL
@@ -16,3 +20,31 @@ curl --request GET \
 ```
 
 </RequestExample>
+
+<ResponseExample>
+
+```json Last page
+{
+  "data": [
+    {
+      "version": 3,
+      "created_at": "2027-01-12T12:00:00Z",
+      "markers": [
+        {
+          "id": 6859,
+          "name": "17-Hydroxyprogesterone",
+          "provider_id": "17180"
+        },
+        {
+          "id": 8213,
+          "name": "17-Hydroxypregnenolone",
+          "provider_id": "8352"
+        }
+      ]
+    }
+  ],
+  "next_cursor": null
+}
+```
+
+</ResponseExample>

@@ -1,10 +1,12 @@
 ---
 title: "Get Available Tests (Deprecated)"
-description: "Retrieve lab tests via the Junction API. Requires authentication with your team API key."
+description: "List available lab tests using the deprecated endpoint."
 openapi: "GET /v3/lab_tests"
 ---
 
-> **Deprecated:** This endpoint is deprecated. Please use the paginated version `/v3/lab_test` instead.
+<Warning>
+  This endpoint is deprecated. Use [Get Available Tests](/api-reference/lab-testing/tests-paginated) at `GET /v3/lab_test`. Set `lab_test_limit` to control page size and pass the returned `next_cursor` for the next page.
+</Warning>
 
 <RequestExample>
 
@@ -45,11 +47,12 @@ var data = client.labTests().get();
 
 ```go Go
 import (
+    "fmt"
     "context"
 
-    junction "github.com/junction-api/junction-go"
-    "github.com/junction-api/junction-go/client"
-    "github.com/junction-api/junction-go/option"
+    junction "github.com/junction-api/junction-go/v3"
+    "github.com/junction-api/junction-go/v3/client"
+    "github.com/junction-api/junction-go/v3/option"
 )
 
 c := client.NewClient(
@@ -61,38 +64,20 @@ response, err := c.LabTests.Get(context.TODO(), &junction.GetLabTestsRequest{})
 if err != nil {
     return err
 }
-fmt.Printf("Received data %s\n", response)
+fmt.Printf("Items returned: %d\n", len(response))
 ```
 
 </RequestExample>
 
 <ResponseExample>
 
-```json Response
+```json Response excerpt
 [
   {
-    "lab_test": {
-      "name": "Lipids Panel",
-      "description": "Cholesterol test",
-      "sample_type": "dried blood spot",
-      "method": "testkit",
-      "price": 10,
-      "is_active": true,
-      "lab": {
-        "slug": "USSL",
-        "name": "US Specialty Lab",
-        "first_line_address": "123 Main St",
-        "city": "New York",
-        "zipcode": "10001"
-      },
-      "markers": [
-        {
-          "name": "Thyroid Stimulating Hormone",
-          "slug": "tsh",
-          "description": ""
-        }
-      ]
-    }
+    "id": "5b41f610-ebc5-4803-8f0c-a61c3bdc7faf",
+    "name": "Example panel",
+    "method": "walk_in_test",
+    "status": "active"
   }
 ]
 ```

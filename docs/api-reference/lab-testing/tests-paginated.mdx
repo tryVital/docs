@@ -1,8 +1,12 @@
 ---
 title: "Get Available Tests"
-description: "Retrieve lab test via the Junction API. Requires authentication with your team API key."
+description: "List lab tests available to your team, one page at a time."
 openapi: "GET /v3/lab_test"
 ---
+
+<Note>
+  Each item in `data` is a lab test. Read `data[].id` and check `status` before ordering. Set `lab_test_limit` to choose a page size. When `next_cursor` has a value, pass it unchanged as the `next_cursor` query parameter. Stop when it is `null`.
+</Note>
 
 <RequestExample>
 
@@ -43,11 +47,12 @@ var data = client.labTests().getPaginated();
 
 ```go Go
 import (
+    "fmt"
     "context"
 
-    junction "github.com/junction-api/junction-go"
-    "github.com/junction-api/junction-go/client"
-    "github.com/junction-api/junction-go/option"
+    junction "github.com/junction-api/junction-go/v3"
+    "github.com/junction-api/junction-go/v3/client"
+    "github.com/junction-api/junction-go/v3/option"
 )
 
 c := client.NewClient(
@@ -59,39 +64,20 @@ response, err := c.LabTests.GetPaginated(context.TODO(), &junction.GetPaginatedL
 if err != nil {
     return err
 }
-fmt.Printf("Received data %s\n", response)
+fmt.Printf("Items returned: %d\n", len(response.Data))
 ```
 
 </RequestExample>
 
 <ResponseExample>
 
-```json Response
+```json Response excerpt
 {
   "data": [
     {
-      "lab_test": {
-        "name": "Lipids Panel",
-        "description": "Cholesterol test",
-        "sample_type": "dried blood spot",
-        "method": "testkit",
-        "price": 10,
-        "is_active": true,
-        "lab": {
-          "slug": "USSL",
-          "name": "US Specialty Lab",
-          "first_line_address": "123 Main St",
-          "city": "New York",
-          "zipcode": "10001"
-        },
-        "markers": [
-          {
-            "name": "Thyroid Stimulating Hormone",
-            "slug": "tsh",
-            "description": ""
-          }
-        ]
-      }
+      "id": "5b41f610-ebc5-4803-8f0c-a61c3bdc7faf",
+      "name": "Example panel",
+      "status": "active"
     }
   ],
   "next_cursor": null
