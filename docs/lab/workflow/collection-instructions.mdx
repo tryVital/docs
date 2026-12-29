@@ -9,29 +9,29 @@ Guides are available for eligible `at_home_phlebotomy` and `on_site_collection` 
 
 ## Downloading and Using the Guide
 
-If your team has access to collection instructions, send `POST /v3/order/{order_id}/create_collection_instruction_url`. Download the PDF from `file_url` before `expires_at`. If the link expires, request a new one.
+For a patient's draw, use the order ID to [request the order's guide](/api-reference/lab-testing/create-order-collection-instruction-url). It reflects the tests on the order, including add-ons.
 
-In sandbox, Junction skips automatic guide generation when you place an order or book an appointment. In either environment, requesting a guide for an eligible order can generate one if it hasn't been saved.
+To review a saved panel before ordering, [request the panel's guide](/api-reference/lab-testing/create-lab-test-collection-instruction-url) with the lab test ID. If you only need the estimated tube count, [get the panel's collection requirements](/api-reference/lab-testing/lab-test-collection-instructions).
 
-If you receive `404`, no guide is available for that request. [Check the order](/api-reference/lab-testing/get-order) separately. A missing guide alone doesn't mean the order failed.
+Both PDF endpoints return a temporary link. Download the PDF from `file_url` before `expires_at`. If the link expires, request a new one.
 
-For a saved panel, use `POST /v3/lab_test/{lab_test_id}/create_collection_instruction_url`. Use the order's guide for the patient's actual draw, including any add-ons.
+<a id="labcorp" />
 
-## Labcorp
+## What the Guide Contains
 
-### What the Guide Contains
+**Collection instructions can vary by lab.** The guide may include the following details.
 
-Junction generates the guide from the order's Labcorp test codes and selected [lab account](/lab/overview/lab-accounts), so the handling and shipping instructions reflect the account used for that order. The PDF can include the following details.
+- Test codes and names, the [lab account](/lab/overview/lab-accounts), and the destination lab.
+- Collection containers, quantities, sizes, and tube images.
+- Draw sequence, expected sample yields, and special collection instructions.
+- Processing volumes, transport containers, storage temperatures, and shipping instructions.
 
-- Required collection containers and quantities, with tube images when available.
-- The collection sequence, container sizes, expected sample yields, and special draw instructions.
-- Transport containers, storage temperatures, processing volumes, and shipping details, including destination labs when supplied.
-- The Labcorp account and test codes and names covered by the guide.
+Before collection, compare the guide with the tests on the order. If the PDF is marked as a partial guide, check which tests it excludes and get the missing instructions from the lab.
 
-If Labcorp supplies instructions for only some tests, the PDF identifies itself as a partial guide and lists the uncovered tests. Check the lab's instructions for those tests before collection.
+## When Instructions Are Generated
 
-### When Instructions Are Generated
+In production, Junction tries to generate a guide for eligible orders. For [scheduled orders](/lab/workflow/scheduled-orders), the guide may become available only after activation.
 
-In production, Junction tries to generate and save the guide before submitting the requisition to Labcorp. For orders with a future `activate_by` date, generation is deferred until the order is due for submission.
+In sandbox, Junction skips automatic generation when you place an order or book an appointment.
 
-A failure to generate the guide does not prevent requisition submission. A successfully created order or requisition therefore does not guarantee that collection instructions are available.
+In either environment, requesting an eligible order's guide can generate it if it hasn't been saved. If the request returns `404`, [check the order status](/api-reference/lab-testing/get-order) separately. A missing guide alone doesn't mean the order failed.

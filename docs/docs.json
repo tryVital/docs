@@ -232,10 +232,6 @@
                   "api-reference/lab-testing/get-orders",
                   "api-reference/lab-testing/get-order",
                   "api-reference/lab-testing/get-order-tracking",
-                  "api-reference/lab-testing/requisition-pdf",
-                  "api-reference/lab-testing/abn-pdf",
-                  "api-reference/lab-testing/labels-pdf",
-                  "api-reference/lab-testing/order-collection-instructions-pdf",
                   "api-reference/lab-testing/create-order",
                   "api-reference/lab-testing/cancel-order",
                   "api-reference/lab-testing/create-unregistered-order",
@@ -243,6 +239,10 @@
                   "api-reference/lab-testing/import-order",
                   "api-reference/lab-testing/simulate-order",
                   "api-reference/lab-testing/resend-order-events",
+                  "api-reference/lab-testing/create-requisition-url",
+                  "api-reference/lab-testing/create-abn-url",
+                  "api-reference/lab-testing/create-labels-url",
+                  "api-reference/lab-testing/create-order-collection-instruction-url",
                   "api-reference/lab-testing/patch-order",
                   "api-reference/lab-testing/update-order-draw-completed"
                 ]
@@ -250,10 +250,10 @@
               {
                 "group": "Testkit Fulfillments",
                 "pages": [
-                  "api-reference/lab-testing/testkit-fulfillment/create-testkit-fulfillment",
                   "api-reference/lab-testing/testkit-fulfillment/list-testkit-fulfillments",
                   "api-reference/lab-testing/testkit-fulfillment/get-testkit-fulfillment",
                   "api-reference/lab-testing/testkit-fulfillment/list-testkit-fulfillment-orders",
+                  "api-reference/lab-testing/testkit-fulfillment/create-testkit-fulfillment",
                   "api-reference/lab-testing/testkit-fulfillment/cancel-testkit-fulfillment"
                 ]
               },
@@ -286,7 +286,7 @@
               {
                 "group": "Mobile Phlebotomy",
                 "pages": [
-                  "api-reference/lab-testing/at-home-phlebotomy/appointment-cancellation-reasons",
+                  "api-reference/lab-testing/at-home-phlebotomy/get-appointment-cancellation-reasons",
                   "api-reference/lab-testing/at-home-phlebotomy/get-appointment",
                   "api-reference/lab-testing/at-home-phlebotomy/appointment-availability",
                   "api-reference/lab-testing/at-home-phlebotomy/appointment-booking",
@@ -309,7 +309,6 @@
               {
                 "group": "Tests",
                 "pages": [
-                  "api-reference/lab-testing/tests",
                   "api-reference/lab-testing/tests-paginated",
                   "api-reference/lab-testing/get-lab-test",
                   "api-reference/lab-testing/lab-test-version-history",
@@ -317,10 +316,10 @@
                   "api-reference/lab-testing/labs",
                   "api-reference/lab-testing/lab-test-markers",
                   "api-reference/lab-testing/lab-test-collection-instructions",
-                  "api-reference/lab-testing/lab-test-collection-instructions-pdf",
                   "api-reference/lab-testing/post-test",
                   "api-reference/lab-testing/order-set-marker",
                   "api-reference/lab-testing/estimate-order-set-pricing",
+                  "api-reference/lab-testing/create-lab-test-collection-instruction-url",
                   "api-reference/lab-testing/patch-lab-test"
                 ]
               },
@@ -328,10 +327,10 @@
                 "group": "Results",
                 "pages": [
                   "api-reference/lab-testing/results/get-results",
-                  "api-reference/lab-testing/results/get-results-pdf",
                   "api-reference/lab-testing/results/get-results-metadata",
                   "api-reference/lab-testing/results/get-order-transaction-results",
-                  "api-reference/lab-testing/results/get-order-transaction-results-pdf"
+                  "api-reference/lab-testing/results/create-result-url",
+                  "api-reference/lab-testing/results/create-order-transaction-result-url"
                 ]
               },
               {
@@ -2058,6 +2057,42 @@
     {
       "source": "/api-reference/horizon-ai/aggregation/query-one",
       "destination": "/api-reference/sense/query-one"
+    },
+    {
+      "source": "/api-reference/lab-testing/at-home-phlebotomy/appointment-cancellation-reasons",
+      "destination": "/api-reference/lab-testing/at-home-phlebotomy/get-appointment-cancellation-reasons"
+    },
+    {
+      "source": "/api-reference/lab-testing/tests",
+      "destination": "/api-reference/lab-testing/tests-paginated"
+    },
+    {
+      "source": "/api-reference/lab-testing/requisition-pdf",
+      "destination": "/api-reference/lab-testing/create-requisition-url"
+    },
+    {
+      "source": "/api-reference/lab-testing/abn-pdf",
+      "destination": "/api-reference/lab-testing/create-abn-url"
+    },
+    {
+      "source": "/api-reference/lab-testing/labels-pdf",
+      "destination": "/api-reference/lab-testing/create-labels-url"
+    },
+    {
+      "source": "/api-reference/lab-testing/order-collection-instructions-pdf",
+      "destination": "/api-reference/lab-testing/create-order-collection-instruction-url"
+    },
+    {
+      "source": "/api-reference/lab-testing/lab-test-collection-instructions-pdf",
+      "destination": "/api-reference/lab-testing/create-lab-test-collection-instruction-url"
+    },
+    {
+      "source": "/api-reference/lab-testing/results/get-results-pdf",
+      "destination": "/api-reference/lab-testing/results/create-result-url"
+    },
+    {
+      "source": "/api-reference/lab-testing/results/get-order-transaction-results-pdf",
+      "destination": "/api-reference/lab-testing/results/create-order-transaction-result-url"
     },
     {
       "source": "/api-reference/lab-testing/psc-schedulling/:slug*",

@@ -1,0 +1,87 @@
+---
+title: "Create Collection Instructions Link for a Lab Test"
+description: "Request a temporary link to the collection guide PDF for a saved panel."
+openapi: "POST /v3/lab_test/{lab_test_id}/create_collection_instruction_url"
+---
+
+import FeatureBeta from '/snippets/feature-beta.mdx';
+import LabPdfDownload from '/snippets/lab-pdf-download.mdx';
+
+<FeatureBeta />
+
+Use the lab test ID to review a saved panel. For a patient's draw, [request the order's guide](/api-reference/lab-testing/create-order-collection-instruction-url) so the instructions reflect any add-on tests. A panel without a saved guide can return `404`.
+
+<LabPdfDownload />
+
+<RequestExample>
+
+```bash cURL
+curl --request POST \
+     --url '{{BASE_URL}}/v3/lab_test/<lab_test_id>/create_collection_instruction_url' \
+     --header 'accept: application/json' \
+     --header 'x-vital-api-key: YOUR_API_KEY'
+```
+
+```python Python
+from junction import Junction
+from junction.environment import JunctionEnvironment
+
+client = Junction(
+    api_key="YOUR_API_KEY",
+    environment=JunctionEnvironment.SANDBOX,
+)
+
+link = client.lab_tests.create_lab_test_collection_instruction_url(lab_test_id="<lab_test_id>")
+```
+
+```typescript TypeScript
+import { JunctionClient, JunctionEnvironment } from "@junction-api/sdk";
+
+const client = new JunctionClient({
+    apiKey: "YOUR_API_KEY",
+    environment: JunctionEnvironment.Sandbox,
+});
+
+const link = await client.labTests.createLabTestCollectionInstructionUrl({
+    labTestId: "<lab_test_id>",
+});
+```
+
+```java Java
+import com.junction.api.Junction;
+import com.junction.api.core.Environment;
+
+Junction client = Junction.builder()
+    .apiKey("YOUR_API_KEY")
+    .environment(Environment.SANDBOX)
+    .build();
+
+var link = client.labTests().createLabTestCollectionInstructionUrl("<lab_test_id>");
+```
+
+```go Go
+import (
+    "context"
+    "fmt"
+
+    junction "github.com/junction-api/junction-go/v3"
+    "github.com/junction-api/junction-go/v3/client"
+    "github.com/junction-api/junction-go/v3/option"
+)
+
+c := client.NewClient(
+    option.WithApiKey("YOUR_API_KEY"),
+    option.WithBaseURL(junction.Environments.Sandbox),
+)
+
+request := &junction.CreateLabTestCollectionInstructionUrlLabTestsRequest{
+    LabTestId: "<lab_test_id>",
+}
+link, err := c.LabTests.CreateLabTestCollectionInstructionUrl(context.TODO(), request)
+if err != nil {
+    return err
+}
+fmt.Println("Link expires at", link.ExpiresAt)
+```
+
+</RequestExample>

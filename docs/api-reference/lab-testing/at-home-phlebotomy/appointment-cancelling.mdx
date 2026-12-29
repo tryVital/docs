@@ -5,7 +5,7 @@ openapi: "PATCH /v3/order/{order_id}/phlebotomy/appointment/cancel"
 ---
 
 <Note>
-  [Look up the order's cancellation reasons](/lab/workflow/cancelling-an-order#cancel-a-mobile-phlebotomy-appointment) with `GET /v3/order/{order_id}/phlebotomy/appointment/cancellation_reason`. These examples assume the patient chose `scheduled_time_no_longer_works`. Use the code they selected from the returned list. If you use the [legacy ID](/api-reference/lab-testing/at-home-phlebotomy/appointment-cancellation-reasons), send `cancellation_reason_id` instead. Sending both fields returns `422`.
+  [Look up the order's cancellation reasons](/api-reference/lab-testing/at-home-phlebotomy/get-appointment-cancellation-reasons). Pass the selected `code` as `cancellation_reason`. These examples assume the patient chose `scheduled_time_no_longer_works`. Sending both `cancellation_reason` and `cancellation_reason_id` returns `422`.
 </Note>
 
 <RequestExample>

@@ -11,12 +11,12 @@ Send an authenticated request for the report you need.
 
 | Report | Request |
 | --- | --- |
-| One order | `POST /v3/order/{order_id}/create_result_url` |
-| Related orders, if enabled for your team | `POST /v3/order_transaction/{transaction_id}/create_result_url` |
+| One order | [`POST /v3/order/{order_id}/create_result_url`](/api-reference/lab-testing/results/create-result-url) |
+| Related orders, if enabled for your team | [`POST /v3/order_transaction/{transaction_id}/create_result_url`](/api-reference/lab-testing/results/create-order-transaction-result-url) |
 
 For example, to request a link for one order, replace `<order_id>` with the order's ID.
 
-```bash Get Order Results PDF
+```bash Create Order Results PDF Link
 curl --request POST \
      --url '{{BASE_URL}}/v3/order/<order_id>/create_result_url' \
      --header 'accept: application/json' \
