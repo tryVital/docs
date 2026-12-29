@@ -1,11 +1,11 @@
 ---
-title: "Cancel Phlebotomy Appointment"
-description: "Cancel a home draw appointment and keep the lab order open."
+title: "Cancel Mobile Phlebotomy Appointment"
+description: "Cancel a Mobile Phlebotomy appointment and keep the lab order open."
 openapi: "PATCH /v3/order/{order_id}/phlebotomy/appointment/cancel"
 ---
 
 <Note>
-  [Look up the order's cancellation reasons](/lab/workflow/cancelling-an-order#cancel-a-mobile-appointment) with `GET /v3/order/{order_id}/phlebotomy/appointment/cancellation_reason`. These examples assume the patient chose `scheduled_time_no_longer_works`. Use the code they selected from the returned list. If you use the [legacy ID](/api-reference/lab-testing/at-home-phlebotomy/appointment-cancellation-reasons), send `cancellation_reason_id` instead. Sending both fields returns `422`.
+  [Look up the order's cancellation reasons](/lab/workflow/cancelling-an-order#cancel-a-mobile-phlebotomy-appointment) with `GET /v3/order/{order_id}/phlebotomy/appointment/cancellation_reason`. These examples assume the patient chose `scheduled_time_no_longer_works`. Use the code they selected from the returned list. If you use the [legacy ID](/api-reference/lab-testing/at-home-phlebotomy/appointment-cancellation-reasons), send `cancellation_reason_id` instead. Sending both fields returns `422`.
 </Note>
 
 <RequestExample>
@@ -134,7 +134,7 @@ fmt.Printf("Status: %s\n", response.Status)
 
 <ResponseExample>
 
-```json Appointment excerpt
+```json Appointment Excerpt
 {
   "id": "00000000-0000-4000-8000-000000000005",
   "order_id": "413d7205-f8a9-42ed-aa4a-edb99e481ca0",

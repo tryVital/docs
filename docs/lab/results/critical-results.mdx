@@ -1,32 +1,31 @@
 ---
-title: "Handle critical results"
+title: "Critical Results"
 description: "Understand how Junction categorizes lab result markers as normal, abnormal, or critical, and receive webhook alerts for critical findings."
 ---
 
-Check `interpretation` on the report and on each marker.
+The lab can report an overall interpretation in `metadata.interpretation` and a separate `interpretation` for each marker.
 
-- `normal`, the marker value is inside the lab reference range.
-- `abnormal`, the marker value is outside the lab reference range.
-- `critical`, the marker value falls in the critical range for that marker, which can be life-threatening.
-- `unknown`, the lab did not provide an interpretation, for example for some text results.
+- `normal` means the result is within the expected range or matches the expected finding.
+- `abnormal` means the result is outside the expected range or differs from the expected finding.
+- `critical` means the lab flagged a potentially life-threatening result. It can be a numeric value or a [coded result](/lab/results/galleri-results).
+- `unknown` means no interpretation is available, as can happen with text results.
 
 This example shows the overall interpretation and two markers.
 
 ```json Results Object
 {
   "metadata": {
-    "age": 19,
-    "dob": "18/08/1993",
-    "clia_number": "12331231",
-    "patient": "Bob Smith",
-    "provider": "Dr. Jack Smith",
-    "laboratory": "LabCorp",
-    "date_reported": "2020-01-01",
-    "date_collected": "2022-02-02",
-    "specimen_number": "123131",
-    "date_received": "2022-01-01",
+    "age": "37",
+    "dob": "1990-01-01",
+    "patient": "John Doe",
+    "laboratory": "Labcorp",
+    "date_collected": "2027-01-15",
+    "date_received": "2027-01-15",
+    "date_reported": "2027-01-17",
+    "specimen_number": "EXAMPLE123",
     "status": "final",
-    "interpretation": "critical"
+    "interpretation": "critical",
+    "clia_#": null
   },
   "results": [
     {
@@ -34,17 +33,19 @@ This example shows the overall interpretation and two markers.
       "slug": "hemoglobin",
       "unit": "g/dL",
       "notes": null,
-      "value": 100.2,
+      "value": 5.2,
       "timestamp": null,
       "max_range_value": 17.7,
       "min_range_value": 13.0,
-      "is_above_max_range": true,
-      "is_below_min_range": false,
-      "interpretation": "critical"
+      "is_above_max_range": false,
+      "is_below_min_range": true,
+      "interpretation": "critical",
+      "result": "5.2",
+      "type": "numeric"
     },
     {
       "name": "Sodium",
-      "slug": "unknown",
+      "slug": "sodium",
       "unit": "mmol/L",
       "notes": null,
       "value": 136,
@@ -53,39 +54,48 @@ This example shows the overall interpretation and two markers.
       "min_range_value": 134,
       "is_above_max_range": false,
       "is_below_min_range": false,
-      "interpretation": "normal"
+      "interpretation": "normal",
+      "result": "136",
+      "type": "numeric"
     }
   ]
 }
 ```
 
-## Critical result notifications
+## Critical Result Notifications
 
 A [`labtest.result.critical` event](/event-catalog/labtest.result.critical) can arrive with partial or final results. It doesn't confirm that a clinician has contacted the patient.
 
 The following example shows a critical result event.
 ```json Critical Results Webhook Payload
 {
+  "event_type": "labtest.result.critical",
+  "team_id": "00000000-0000-4000-8000-000000000003",
+  "user_id": "00000000-0000-4000-8000-000000000001",
+  "client_user_id": "00000000-0000-4000-8000-000000000002",
   "data": {
-    "created_at": "2023-09-04T19:02:33.042533+00:00",
-    "updated_at": "2023-09-04T19:02:47.106778+00:00",
+    "created_at": "2027-01-17T09:30:00Z",
+    "updated_at": "2027-01-17T09:35:00Z",
     "order_id": "93ae03a7-626f-4cf4-802b-1fb6b3c339c7",
-    "sample_id": "W4123LKB3VTL",
+    "sample_id": "EXAMPLE123",
     "status": "final",
     "interpretation": "critical",
     "team_id": "00000000-0000-4000-8000-000000000003",
-    "user_id": "db5d34d5-bf7b-4e25-b119-9asd53694f45"
-  },
-  "event_type": "labtest.result.critical"
+    "user_id": "00000000-0000-4000-8000-000000000001"
+  }
 }
 ```
 
 After you receive the webhook, use [`GET /v3/order/{order_id}/result`](/api-reference/lab-testing/results/get-results) with `data.order_id` to fetch the latest marker results.
 
-To test delivery, subscribe your webhook endpoint to `labtest.result.critical` in the dashboard. Open the endpoint's **Testing** section and choose **Send Example**.
+To test delivery, subscribe your webhook endpoint to `labtest.result.critical` in the [Junction dashboard](https://app.junction.com). Open the endpoint's **Testing** section and choose **Send Example**.
 
-## Who follows up?
+<a id="who-follows-up" />
+
+## Who Follows Up on Critical Results?
 
 For `not_delegated` and `order_delegated` accounts, Junction's physician network handles critical-result follow-up. For `fully_delegated` and `result_delegated` accounts, your physicians are responsible.
+
+When Junction's physician network handles follow-up, a physician reviews abnormal results and decides whether the patient needs a call.
 
 Check [the lab account's delegation settings](/lab/overview/lab-accounts#delegated-status) before assigning follow-up.

@@ -1,11 +1,11 @@
 ---
-title: "Read result fields"
+title: "Read Result Fields"
 description: "Retrieve lab test results in two formats: raw PDF reports from partner labs and structured JSON data through the Junction API."
 ---
 
 Retrieve the structured result for each order. If the lab supplies a PDF, you can also download its report.
 
-## PDF results
+## PDF Results
 
 Send an authenticated request for the report you need.
 
@@ -14,15 +14,24 @@ Send an authenticated request for the report you need.
 | One order | `POST /v3/order/{order_id}/create_result_url` |
 | Related orders, if enabled for your team | `POST /v3/order_transaction/{transaction_id}/create_result_url` |
 
+For example, to request a link for one order, replace `<order_id>` with the order's ID.
+
+```bash Get Order Results PDF
+curl --request POST \
+     --url '{{BASE_URL}}/v3/order/<order_id>/create_result_url' \
+     --header 'accept: application/json' \
+     --header 'x-vital-api-key: YOUR_API_KEY'
+```
+
 Download the PDF from `file_url` before `expires_at`. Treat this URL as sensitive. It works without an API key. Request a new link if it expires.
 
 Some labs supply a PDF only when the final report is ready. If there's no PDF yet, check [the structured results](/api-reference/lab-testing/results/get-results).
 
-## JSON results
+## JSON Results
 
 Use [Get Order Results](/api-reference/lab-testing/results/get-results) to retrieve the latest structured results. Check that `results` is an array before iterating over markers. Older responses can contain an object.
 
-### Result status
+### Result Status
 
 Read `metadata.status` independently of the order status.
 
@@ -33,9 +42,39 @@ Read `metadata.status` independently of the order status.
 
 Read `result` as a string and use `type` to decide how to display it. The deprecated `value` field can be `null` or a placeholder for a non-numeric result.
 
+<Accordion title="BiomarkerResult Fields">
+
+The following field list uses Python type notation. Optional values can be absent or `null`.
+
+```text
+name: str
+slug: str
+value: float | None  # deprecated
+result: str
+type: ResultType
+unit: str | None
+timestamp: datetime | None
+notes: str | None
+reference_range: str | None
+min_range_value: float | None
+max_range_value: float | None
+is_above_max_range: bool | None
+is_below_min_range: bool | None
+interpretation: str
+source_interpretation: str
+loinc: str | None
+loinc_slug: str | None
+provider_id: str | None
+source_markers: list[ParentBiomarkerData] | None
+performing_laboratory: str | None
+source_sample_id: str | None
+```
+
+</Accordion>
+
 #### ResultType
 
-| `type` | Example `result` | How to read it |
+| `type` | Example `result` | How to Read It |
 | --- | --- | --- |
 | `numeric` | `"1.2"` | Parse as a number if needed. Preserve the reported unit. |
 | `range` | `"<1.2"` | Keep the comparison or interval. The boundary isn't a measured value. |
@@ -44,17 +83,39 @@ Read `result` as a string and use `type` to decide how to display it. The deprec
 
 #### Interpretation
 
-Use the returned `interpretation` when available. Handle `normal`, `abnormal`, `critical`, `unknown`, and unfamiliar values. For `critical`, follow your [critical results workflow](/lab/results/critical-results). To display the laboratory's range, preserve `reference_range` and [check the boundary notation](/lab/results/reference-range-parsing).
+The `interpretation` field describes the lab's assessment of a result.
+
+1. `normal` indicates a result within normal parameters.
+2. `abnormal` indicates a result outside normal parameters.
+3. If you receive `critical`, follow your [critical results workflow](/lab/results/critical-results).
+4. `unknown` means the lab didn't provide an interpretation, as can happen with text results.
+
+Preserve the lab's `reference_range` and [check the boundary notation](/lab/results/reference-range-parsing) when displaying ranges.
 
 #### Standardization - LOINC
 
-Different labs can use different names or slugs for the same result. When available, `loinc` identifies the observation and `loinc_slug` supplies its standardized slug. Both can be `null`. Keep the lab's original result name and code if no mapping is available.
+It's possible to test the same biomarkers across different laboratories. For these to match, we use the [LOINC](https://loinc.org/) standard.
 
-#### Expected results
+When available, `loinc` identifies the observation and `loinc_slug` supplies its standardized slug. The same biomarker can have different `slug` values across laboratories.
 
-Check `markers[].expected_results` when [retrieving a panel's markers](/api-reference/lab-testing/lab-test-markers). One ordered marker can produce several results. Use `required` to determine which results count toward marker completion.
+| Lab | Slug | LOINC | LOINC Slug |
+| --- | --- | --- | --- |
+| Labcorp | hdl-cholesterol | 2085-9 | cholesterol-in-hdl-mass-vol |
+| Another lab | hdl | 2085-9 | cholesterol-in-hdl-mass-vol |
 
-This excerpt shows one expected result.
+<Warning>
+  A lab may omit the LOINC code, or Junction may be unable to map a result. Both `loinc` and `loinc_slug` can be `null`. Keep the lab's original result name and code when no mapping is available.
+</Warning>
+
+#### Expected Results
+
+A marker can represent one biomarker or a panel of several biomarkers. Check the markers in your `lab_test` to see which results to expect.
+
+For example, a single `Lipid Panel` marker can return several results. Each entry in `expected_results` describes one possible result. Check `required` to see which results count toward marker completion.
+
+<Accordion title="Lipid Panel Example">
+
+This marker excerpt shows the expected results for a lipid panel.
 
 ```json
 {
@@ -73,23 +134,102 @@ This excerpt shows one expected result.
         "unit": "mg/dL"
       },
       "required": true
+    },
+    {
+      "id": 1109,
+      "name": "Cholesterol, Total",
+      "slug": "cholesterol-total",
+      "lab_id": 6,
+      "provider_id": "001065",
+      "loinc": {
+        "id": 11940,
+        "name": "Cholesterol [Mass/Vol]",
+        "slug": "cholesterol-mass-vol",
+        "code": "2093-3",
+        "unit": "mg/dL"
+      },
+      "required": true
+    },
+    {
+      "id": 1110,
+      "name": "HDL Cholesterol",
+      "slug": "hdl-cholesterol",
+      "lab_id": 6,
+      "provider_id": "011817",
+      "loinc": {
+        "id": 11858,
+        "name": "Cholesterol in HDL [Mass/Vol]",
+        "slug": "cholesterol-in-hdl-mass-vol",
+        "code": "2085-9",
+        "unit": "mg/dL"
+      },
+      "required": true
+    },
+    {
+      "id": 1112,
+      "name": "Triglycerides",
+      "slug": "triglycerides",
+      "lab_id": 6,
+      "provider_id": "001172",
+      "loinc": {
+        "id": 16384,
+        "name": "Triglyceride [Mass/Vol]",
+        "slug": "triglyceride-mass-vol",
+        "code": "2571-8",
+        "unit": "mg/dL"
+      },
+      "required": true
+    },
+    {
+      "id": 1113,
+      "name": "LDL Chol Calc (NIH)",
+      "slug": "ldl-chol-calc-nih",
+      "lab_id": 6,
+      "provider_id": "012059",
+      "loinc": {
+        "id": 5060,
+        "name": "Cholesterol in LDL Calc [Mass/Vol]",
+        "slug": "cholesterol-in-ldl-calc-mass-vol",
+        "code": "13457-7",
+        "unit": "mg/dL"
+      },
+      "required": true
     }
   ]
 }
 ```
 
-#### Source markers
+</Accordion>
 
-Use `source_markers` to associate a result with the tests you ordered. A result can belong to multiple overlapping panels. If `source_markers` is `null`, Junction couldn't establish a mapping. Avoid inventing one based on the result name alone.
+To look up expected results, use either of these endpoints.
 
-The following excerpt shows a single reported value and the panel it came from.
+1. [`GET /v3/lab_tests/markers`](/api-reference/lab-testing/biomarkers) searches markers by lab or name.
+2. [`GET /v3/lab_tests/{lab_test_id}/markers`](/api-reference/lab-testing/lab-test-markers) lists the markers and expected results for a saved lab test.
+
+#### Source Markers
+
+A `Lipid Panel` order returns the individual results that make up the panel. Use `source_markers` to associate each result with the marker you ordered.
+
+This example shows a result from a different panel, `Testosterone Free, Profile I`.
 
 ```json
 {
   "name": "Sex Horm Binding Glob, Serum",
+  "slug": "sex-horm-binding-glob-serum",
+  "value": 30.4,
   "result": "30.4",
   "type": "numeric",
   "unit": "nmol/L",
+  "timestamp": "2027-01-17T09:08:00Z",
+  "notes": "Final",
+  "min_range_value": 24.6,
+  "max_range_value": 122,
+  "is_above_max_range": false,
+  "is_below_min_range": false,
+  "interpretation": "normal",
+  "loinc": "13967-5",
+  "loinc_slug": "sex-hormone-binding-globulin-moles-vol",
+  "provider_id": "082016",
   "source_markers": [
     {
       "marker_id": 229,
@@ -101,18 +241,40 @@ The following excerpt shows a single reported value and the panel it came from.
 }
 ```
 
-#### Missing results
+A result can have more than one source marker if two ordered panels contain the same underlying test. If `source_markers` is `null`, Junction couldn't establish a mapping. Avoid inferring a source from the result name alone.
+
+#### Missing Results
 
 A final report can still have missing results. For each item in `missing_results`, check the marker, `inferred_failure_type`, and any `note` from the lab. A missing result doesn't mean the value was zero or normal.
 
-| `inferred_failure_type` | What the lab information suggests |
+<Accordion title="MissingBiomarkerResult Fields">
+
+```text
+name: str
+slug: str
+inferred_failure_type: FailureType
+note: str | None = None
+loinc: str | None = None
+loinc_slug: str | None = None
+provider_id: str | None = None
+source_markers: list[ParentBiomarkerData] | None = None
+```
+
+</Accordion>
+
+Junction infers `inferred_failure_type` from the lab's comments. This can help you spot patterns across orders. Check the lab's note for the individual case and allow for new failure types.
+
+| `inferred_failure_type` | What the Lab Information Suggests |
 | --- | --- |
-| `quantity_not_sufficient_failure`, `insufficient_volume` | There wasn't enough sample. |
-| `collection_process_failure`, `drop_off_failure` | The issue involved collection or delivery. |
-| `internal_lab_failure`, `order_entry_failure` | The issue involved processing or order entry. |
-| `patient_condition_failure` | The sample could not be processed due to a reported patient or sample condition. |
-| `missing_result_calc_failure` | A calculation required another result that was unavailable or outside the usable range. |
-| `missing_demo_aoe_calc_failure` | A calculation required additional patient information or an answer to a lab question. |
-| `non_failure`, `unknown_failure` | Read the note for context. The absence of a value doesn't establish a processing failure. |
+| `quantity_not_sufficient_failure`, `insufficient_volume` | The sample volume was too small for the lab to run the test. |
+| `collection_process_failure` | A collection or preparation issue, such as improper centrifugation or refrigeration, may have affected the sample. |
+| `drop_off_failure` | The sample reached the lab in poor condition. Possible causes include a transport delay or a temperature issue. |
+| `internal_lab_failure` | An issue at the lab, such as a misplaced sample, prevented processing. |
+| `order_entry_failure` | The lab didn't receive the correct order for the test. |
+| `non_failure` | The lab may have omitted a duplicate test. Check the note before requesting another draw. |
+| `unknown_failure` | The lab supplied too little information to identify a cause. |
+| `patient_condition_failure` | The lab reported a patient or sample condition. Handling issues can produce similar findings. |
+| `missing_result_calc_failure` | A calculation required another result that was missing or outside the usable range. |
+| `missing_demo_aoe_calc_failure` | A calculation required patient details, such as age, or an [answer to a lab question](/lab/workflow/aoe). |
 
 Check for a [redraw](/lab/workflow/redraws) before creating another order. Some missing results can be resolved without another collection.

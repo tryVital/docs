@@ -1,25 +1,29 @@
 ---
-title: "Order and event statuses"
+title: "Order and Event Statuses"
 description: "Read the current state of a lab order and trace its event history for each collection method."
 ---
+
+## Introduction
+
+An `order` has a high-level status shared across collection methods. Each method also has its own events. For example, Testkit orders have shipping events, while walk-in and Mobile Phlebotomy orders can have appointment events.
 
 Read `order.last_event.status` for the current state. Use `order.events` to see how the order got there. The top-level `order.status` field is deprecated.
 
 ## Statuses
 
-An event status has three parts. For example, in `collecting_sample.testkit.transit_customer`:
+An event status has three parts, `[stage].[collection method].[event]`. In `collecting_sample.testkit.transit_customer` the parts have the following meanings.
 
 - `collecting_sample` is the stage of the order.
 - `testkit` is the collection method.
 - `transit_customer` means the kit is on its way to the patient.
 
 <Warning>
-  Junction can add new statuses. Handle unfamiliar values without dropping the order or treating it as complete.
+  Junction can add new statuses and other enum values. Include a default case for unfamiliar values so a new event doesn't break your integration or cause it to mark an order as complete.
 </Warning>
 
-### High-level statuses
+### High-Level Statuses
 
-| Stage | What it means |
+| Stage | What It Means |
 | --- | --- |
 | `received` | Junction has received the order. |
 | `collecting_sample` | The patient is arranging a draw or the kit is in transit or with the patient. |
@@ -47,7 +51,9 @@ This excerpt shows a kit on its way to the patient.
 
 The following lists show common statuses for each collection method. An order can skip steps.
 
-### Test-kit statuses
+<a id="test-kit-statuses" />
+
+### Testkit Statuses
 
 - `received.testkit.ordered`
 - `received.testkit.awaiting_registration`
@@ -71,7 +77,7 @@ The following lists show common statuses for each collection method. An order ca
 - `cancelled.testkit.cancelled`
 - `cancelled.testkit.do_not_process`
 
-### Walk-in visit statuses
+### Walk-In Visit Statuses
 
 - `received.walk_in_test.ordered`
 - `received.walk_in_test.requisition_created`
@@ -86,7 +92,7 @@ The following lists show common statuses for each collection method. An order ca
 - `failed.walk_in_test.sample_error`
 - `cancelled.walk_in_test.cancelled`
 
-### Mobile phlebotomy statuses
+### Mobile Phlebotomy Statuses
 
 - `received.at_home_phlebotomy.ordered`
 - `received.at_home_phlebotomy.requisition_created`
@@ -101,7 +107,7 @@ The following lists show common statuses for each collection method. An order ca
 - `failed.at_home_phlebotomy.sample_error`
 - `cancelled.at_home_phlebotomy.cancelled`
 
-### On-site collection statuses (currently in beta testing)
+### On-Site Collection Statuses (Currently in Beta Testing)
 
 - `received.on_site_collection.ordered`
 - `received.on_site_collection.requisition_created`

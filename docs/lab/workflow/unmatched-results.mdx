@@ -1,11 +1,11 @@
 ---
-title: "Review unmatched results"
+title: "Review Unmatched Results"
 description: "Use webhooks to find unmatched results. Check the patient and order, then accept, reject, or escalate each match."
 ---
 
 When Junction can't confidently match a lab result to an order, your team can review it. Accept a verified match, reject the result, or ask Junction to review it.
 
-## Recommended integration flow
+## Recommended Integration Flow
 
 1. Subscribe to [`labtest.match_review.created`](/event-catalog/labtest.match_review.created) and [`labtest.match_review.updated`](/event-catalog/labtest.match_review.updated).
 2. Use `team_id` and `data.id` to identify the review. These events are team-scoped. The webhook omits top-level `user_id` and `client_user_id`.
@@ -16,9 +16,15 @@ When Junction can't confidently match a lab result to an order, your team can re
 
 You can also poll the list endpoint to reconcile missed or delayed webhook deliveries.
 
-## Test your integration in sandbox
+## Test Your Integration in Sandbox
 
-[Create an unmatched result in sandbox](/lab/overview/sandbox#test-an-unmatched-result). Use the returned `raw_result_id` to test your decision flow.
+The [unmatched-result testing API](/lab/overview/sandbox#test-an-unmatched-result) creates review items in sandbox. It can create orders or use orders you provide. You don't need to create an HL7 message, upload a result, or configure a lab account.
+
+After a test run succeeds, use its `raw_result_id` with the normal unmatched-results API to test your polling, webhook, review, accept, reject, and escalation flows.
+
+<Note>
+  Test items persist in sandbox. There is no cleanup or cancellation endpoint. The testing API requires access for your sandbox team and returns `404 Not Found` in production.
+</Note>
 
 ## Webhook
 
@@ -41,9 +47,9 @@ Example payload:
 
 Use the same webhook destination for both events.
 
-## API endpoints
+## API Endpoints
 
-### List unmatched results
+### List Unmatched Results
 
 ```http
 GET /v3/unmatched_result
@@ -120,7 +126,7 @@ The response includes a total and the next cursor.
 ```
 
 
-### Get one unmatched result
+### Get One Unmatched Result
 
 ```http
 GET /v3/unmatched_result/{raw_result_id}
@@ -149,7 +155,7 @@ Important fields:
 
 Candidate confidence and reason codes are review aids; they do not replace human confirmation. A `provenance_order` is the order associated with the incoming sample or result history. An `order_option` is another order that may be a valid target.
 
-### Accept a match
+### Accept a Match
 
 ```http
 POST /v3/unmatched_result/{raw_result_id}/accept
@@ -183,7 +189,7 @@ curl --request POST \
 
 Accept returns an order. Save its returned `id`, even if you supplied an `order_id`. If present, use `order_transaction.id` on the returned order to track related orders.
 
-### Track related orders with an order transaction
+### Track Related Orders With an Order Transaction
 
 An order transaction groups orders that belong to the same order lifecycle. For example, an original order and an order created to replace it can have different order IDs while sharing one order transaction ID.
 
@@ -223,7 +229,7 @@ GET /v3/orders?order_transaction_id={order_transaction_id}
 
 Always take the transaction from the order returned by `accept`. If acceptance creates an order for a different patient, its transaction may differ from the candidate transaction shown before review.
 
-### Reject or escalate a result
+### Reject or Escalate a Result
 
 ```http
 POST /v3/unmatched_result/{raw_result_id}/resolve
@@ -260,20 +266,20 @@ curl --request POST \
 
 Resolve returns the updated review item. After `reject`, the status is `resolved`. After `unsure`, the status is `pending_ops_review`. Neither response offers another immediate action.
 
-## Review statuses
+## Review Statuses
 
-| Review status | Meaning |
+| Review Status | Meaning |
 | --- | --- |
 | `pending_customer_review` | Waiting for your team. |
 | `pending_customer_review:in_progress` | Your team has started reviewing the item. |
 | `pending_ops_review` | Junction is reviewing an escalated item. |
 | `resolved` | The review has concluded. |
 
-## Available decision cases
+## Available Decision Cases
 
 The `decision_code` describes why automatic matching stopped. Use the API's `reason`, candidates, and `allowed_actions` together when presenting a case.
 
-| Decision code | Meaning | What to verify |
+| Decision Code | Meaning | What to Verify |
 | --- | --- | --- |
 | `match_completed` | The sample matched an order that is already completed. | Confirm whether the new result belongs to the same patient and test. |
 | `match_cancelled` | The sample matched an order that is cancelled. | Confirm whether the result is valid and should be released through a replacement order. |
@@ -284,20 +290,20 @@ The `decision_code` describes why automatic matching stopped. Use the API's `rea
 | `match_demo` | The demographics match a patient, but not one unambiguous order. | Select the correct candidate order or patient. |
 | `no_match` | No patient or order could be matched confidently. | Select a known patient/order, reject the result, or escalate it. |
 
-### Candidate reason codes
+### Candidate Reason Codes
 
 Each candidate may include one or more machine-readable reasons:
 
-| Category | Reason codes |
+| Category | Reason Codes |
 | --- | --- |
 | Identity | `sample_id_match`, `demographic_match`, `demographic_mismatch`, `same_user` |
 | Lab | `possible_wrong_lab`, `same_lab`, `lab_account_mismatch` |
 | Order state | `matched_completed_order`, `matched_cancelled_order`, `invalid_collection_state` |
 | Test contents | `marker_overlap_exact`, `marker_overlap_partial`, `marker_overlap_none` |
 
-## Error handling
+## Error Handling
 
-| HTTP status | Meaning |
+| HTTP Status | Meaning |
 | --- | --- |
 | `400` | The unmatched-results review queue is not enabled for the authenticated team. |
 | `404` | The item, user, or order was not found for the authenticated team, or the item is no longer customer-reviewable. |
@@ -305,7 +311,7 @@ Each candidate may include one or more machine-readable reasons:
 
 Because another reviewer may act on an item first, re-fetch the item after a failed action before prompting the user to retry. Never attempt to work around a `404` by using an ID from another team.
 
-## Integration checklist
+## Integration Checklist
 
 - Enable the unmatched-results review queue for the correct environment and team.
 - Subscribe to `labtest.match_review.created` and `labtest.match_review.updated`.

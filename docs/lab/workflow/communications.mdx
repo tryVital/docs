@@ -1,25 +1,25 @@
 ---
-title: "Configure patient messages"
+title: "Configure Patient Messages"
 description: "Choose when Junction sends patient emails and text messages. Set team defaults or override them for one order."
 ---
 
-Choose which emails and text messages patients can receive. [Check the trigger and channel for each message](/lab/workflow/patient-messages). [Webhooks](/event-catalog/labtest.order.updated) notify your integration separately.
+Junction can send patients email and SMS notifications as a lab order progresses. The available channels and events depend on the order's [collection method](/lab/overview/introduction#compare-collection-methods). See [which patient messages are sent](/lab/workflow/patient-messages) for the triggers and default templates.
 
-A message can be suppressed by your team's settings, an order override, missing contact details, or an opt-out. An order status alone doesn't confirm delivery.
+[Webhooks](/webhooks/introduction) notify your integration about order and appointment changes. They don't confirm patient message delivery. A message can be suppressed by your team's settings, an order override, missing contact details or an opt-out.
 
-## Configure patient communications
+## Configure Patient Communications
 
 Choose how Junction contacts patients for each category of message. Set this in the [Junction Dashboard](https://app.junction.com/) under **Team settings → General → Patient communications**. The setting applies to all orders placed by the Team, unless an order [overrides it](#override-communications-for-one-order).
 
-| Category | API key | Messages |
+| Category | API Key | Messages |
 | --- | --- | --- |
 | Order updates | `order_updates` | Confirmations, booking links, appointment changes, shipping and cancellations |
-| Reminders | `reminders` | Test kit collection, booking and appointment reminders |
+| Reminders | `reminders` | Testkit collection, booking and appointment reminders |
 | Results | `results` | The message telling the patient their results are ready |
 
 Each category takes one channel:
 
-| Dashboard | API value | Patient communications |
+| Dashboard | API Value | Patient Communications |
 | --- | --- | --- |
 | SMS and email | `both` | Junction sends SMS and email where the message supports them |
 | SMS only | `sms` | Junction sends supported SMS only |
@@ -41,7 +41,7 @@ If the contact detail for a channel is missing, Junction skips that channel. Pro
   Per-category settings are rolling out. Until your Team has them, the Dashboard shows the **Patient emails**, **Patient SMS texts** and **SMS reminders** toggles, and API requests that set `patient_communication` or `patient_communication_override` return `403`.
 </Note>
 
-### Set communications with the API
+### Set Communications With the API
 
 Use the Org Management API to set `patient_communication` on a Team:
 
@@ -61,13 +61,13 @@ Use the Org Management API to set `patient_communication` on a Team:
 }
 ```
 
-### Organization defaults
+### Organization Defaults
 
 New Teams copy your organization's `patient_communication_defaults` when they're created, in sandbox and production. Changing the defaults doesn't change existing Teams. Read and set them with [Get Org](/api-reference/org-management/org/get-org) and [Update Org](/api-reference/org-management/org/update-org).
 
 If your organization has no defaults, new Teams use `both` for `order_updates` and `results`, and `none` for `reminders`.
 
-### Override communications for one order
+### Override Communications for One Order
 
 Pass `patient_communication_override` when you create an order with [Create Order](/api-reference/lab-testing/create-order) (`POST /v3/order`), `POST /v3/order/testkit` or [Import Order](/api-reference/lab-testing/import-order) (`POST /v3/order/import`). Categories you leave out use the Team setting.
 
@@ -84,7 +84,7 @@ Pass `patient_communication_override` when you create an order with [Create Orde
 - [Get Order](/api-reference/lab-testing/get-order) and [Get Orders](/api-reference/lab-testing/get-orders) return it, or `null` when the order has none.
 - Redraw orders copy the override from the original order.
 
-### Legacy fields
+### Legacy Fields
 
 `patient_communication` replaces these Team fields, which are deprecated:
 
@@ -102,6 +102,7 @@ They still work while you move to `patient_communication`:
 Existing Teams were moved to the new settings from their previous toggles. A Team with SMS and email on now has `both` for `order_updates` and `results`. Reminders match those channels if SMS reminders were on, and are `none` otherwise.
 
 <a id="at-home-test-kits" />
+<a id="testkits" />
 <a id="test-kit-fulfillments" />
 <a id="collection-reminders" />
 <a id="mobile-phlebotomy" />
@@ -115,17 +116,22 @@ Existing Teams were moved to the new settings from their previous toggles. A Tea
 <a id="redraw-communications" />
 <a id="on-site-collection" />
 
-## Communications support by modality
+## Communications Support by Modality
 
-See [Which patient messages are sent?](/lab/workflow/patient-messages) for test kits, home visits, walk-in visits, and on-site collections. To see the current wording, open **Team settings** and choose **Communication**.
+| Collection Method | Message and Template Examples |
+| --- | --- |
+| [Testkits](/lab/testkits/overview) | [Shipping, collection reminders and results](/lab/workflow/patient-messages#testkits) |
+| [Mobile Phlebotomy](/lab/at-home-phlebotomy/overview) | [Booking requests, appointments and draws](/lab/workflow/patient-messages#mobile-phlebotomy) |
+| [Walk-in](/lab/walk-in/overview) | [Requisitions, reminders and redraws](/lab/workflow/patient-messages#walk-in) |
+| [On-site collection](/lab/on-site-collection/overview) | [Collection instructions and draw updates](/lab/workflow/patient-messages#on-site-collection) |
 
-## Customize or replace Junction communications
+## Customize or Replace Junction Communications
 
 You can edit SMS templates yourself under **Team settings → Communication**. Choose a message, switch it from **Junction default** to **Custom**, and edit the text. Each change gets an automatic compliance check before it saves.
 
 Email templates can be branded and sent from your own domain. Go to **Team settings → Branding** to get set up.
 
-### Edit email templates
+### Edit Email Templates
 
 Edit Junction's patient emails under **Team settings → Communication → Emails**. Emails are grouped by patient journey, the same way as SMS messages. For each email, choose a message:
 
@@ -150,7 +156,7 @@ Use the Org Management API to do the same in each environment:
 | `GET /v1/org/{org_id}/team/{team_id}/{environment}/email_template` | List the editable emails, their sections, allowed placeholders, your changes and whether each one sends |
 | `PUT /v1/org/{org_id}/team/{team_id}/{environment}/email_template/{template}/language/{language}` | Save your wording for `en-US` or `es-US`. Pass `sections` as a map of section key to text |
 | `POST /v1/org/{org_id}/team/{team_id}/{environment}/email_template/{template}/reset` | Go back to Junction's wording in every language |
-| `PUT /v1/org/{org_id}/team/{team_id}/{environment}/email_template/{template}/sending` | Turn an email on or off with `{"sending": false}` |
+| `PUT /v1/org/{org_id}/team/{team_id}/{environment}/email_template/{template}/sending` | Send `{"sending": false}` to turn an email off or `{"sending": true}` to turn it back on |
 | `POST /v1/org/{org_id}/team/{team_id}/{environment}/email_template/{template}/preview` | Render an email with your wording |
 
 ```json
@@ -166,14 +172,14 @@ A save that fails a check returns `422` with the section and reason for each pro
 
 To prevent Junction from contacting patients, set every category to **Off**. You can then subscribe to the modality's webhook events and send communications from your own system:
 
-- [Walk-in webhooks](/lab/walk-in/order-lifecycle#walk-in-webhooks)
-- [Mobile phlebotomy webhooks](/lab/at-home-phlebotomy/order-appointment-lifecycle#home-visit-webhooks)
-- [At-home test kit webhooks](/lab/testkits/order-lifecycle#test-kit-webhooks)
-- [On-site collection webhooks](/lab/on-site-collection/overview#on-site-order-events)
+- [Walk-In Webhooks](/lab/walk-in/order-lifecycle#walk-in-webhooks)
+- [Mobile Phlebotomy Webhooks](/lab/at-home-phlebotomy/order-appointment-lifecycle#mobile-phlebotomy-webhooks)
+- [Testkit Webhooks](/lab/testkits/order-lifecycle#testkit-webhooks)
+- [On-Site Order Events](/lab/on-site-collection/overview#on-site-order-events)
 
 Your integration is responsible for deciding which events should contact the patient and for preventing duplicate messages.
 
-## Patient languages
+## Patient Languages
 
 Junction can send SMS and emails, and show the [patient portal](https://support.junction.com/articles/7021490417-patient-portal-product-guide?lang=en), in English (`en-US`) or Spanish (`es-US`).
 
@@ -183,6 +189,6 @@ Junction uses the patient's preferred language when your Team offers it, and Eng
 
 Your custom SMS templates are translated with AI when you save them. You can review and edit each translation under **Team settings → Communication**. Junction sends a custom message in English when it has no translation in the patient's language, or when its AI translation is older than the English text.
 
-## Test communications in sandbox
+## Test Communications in Sandbox
 
-Use the Junction Dashboard or the [Simulate Order endpoint](/api-reference/lab-testing/simulate-order) to move an order through supported statuses and test the corresponding communications. See [Test in sandbox](/lab/overview/sandbox) for the complete simulation workflow.
+Use the Junction Dashboard or the [Simulate Order endpoint](/api-reference/lab-testing/simulate-order) to move an order through supported statuses and test the corresponding communications. See [Test in Sandbox](/lab/overview/sandbox) for the complete simulation workflow.

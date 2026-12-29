@@ -1,39 +1,41 @@
 ---
-title: "Orders, transactions and results"
+title: "Orders and Results"
 description: "Plan an end-to-end lab testing integration, from configuring and creating orders through monitoring progress and retrieving results."
 ---
 
-An order identifies one patient's lab work. An order transaction groups the initial order with related orders, such as redraws. Each order has its own ID, events, and results.
+An order identifies one patient's lab work. An order transaction groups the initial order with related orders, such as redraws. The first order has `origin` set to `initial`. Each order belongs to a single transaction and keeps its own ID, events, and results.
 
 For a runnable sandbox example, start with the [Quickstart](/lab/overview/quickstart).
 
-## Integration flow
+## Integration Flow
 
 <Steps>
-  <Step title="Configure the ordering workflow">
+  <Step title="Configure the Ordering Workflow">
     Choose a [testing modality](/lab/overview/introduction#compare-collection-methods), then decide which [tests and markers](/lab/workflow/ordering) the order should include. Confirm the required [lab account and billing type](/lab/overview/lab-accounts), [physician workflow](/lab/overview/lab-accounts#delegated-status), and [patient information](/lab/workflow/order-requirements) before creating a production order.
   </Step>
-  <Step title="Create the patient and order">
+  <Step title="Create the Patient and Order">
     Create or identify the Junction user representing the patient, then call [Create Order](/api-reference/lab-testing/create-order). Use an [idempotency key](/lab/overview/idempotency) so a safe retry does not create a duplicate order.
 
     Save `order.id` from the response. If `order.order_transaction` is present, save `order.order_transaction.id` too.
   </Step>
-  <Step title="Monitor the order and transaction">
+  <Step title="Monitor the Order and Transaction">
     Subscribe to `labtest.order.updated` and the result events required by your workflow. Treat webhooks as notifications that data changed, then retrieve the current order before making a final workflow decision.
 
     Read `order.last_event.status` for the latest order event. Track related orders with [Get Order Transaction](/api-reference/lab-testing/order-transactions/get-order-transaction).
   </Step>
-  <Step title="Retrieve results">
+  <Step title="Retrieve Results">
     Call [Get Order Results](/api-reference/lab-testing/results/get-results) for each order. Results can arrive in stages. If your team has access to [combined results](/api-reference/lab-testing/results/get-order-transaction-results), use the transaction ID to retrieve them.
 
     If the lab provides a PDF, [request a temporary download link](/lab/results/result-formats#pdf-results).
   </Step>
-  <Step title="Handle follow-up states">
-    Plan for [critical results](/lab/results/critical-results), [redraws](/lab/workflow/redraws), and [unmatched results](/lab/workflow/unmatched-results) when those workflows apply to your integration. If Junction's physician network supports the order, [physician follow-up](/lab/results/critical-results#who-follows-up) may apply to abnormal results.
+  <Step title="Handle Follow-Up States">
+    Plan for [critical results](/lab/results/critical-results), [redraws](/lab/workflow/redraws), and [unmatched results](/lab/workflow/unmatched-results) when those workflows apply to your integration. If Junction's physician network supports the order, [physician follow-up](/lab/results/critical-results#who-follows-up-on-critical-results) may apply to abnormal results.
   </Step>
 </Steps>
 
-## How the objects relate
+<a id="relationship-to-orders" />
+
+## How the Objects Relate
 
 | Object | Purpose |
 | --- | --- |
@@ -45,11 +47,11 @@ For a runnable sandbox example, start with the [Quickstart](/lab/overview/quicks
 
 If your team uses separate [redraw orders](/lab/workflow/redraws), a redraw creates another order in the same transaction. The initial and redraw orders retain separate statuses and results, while the transaction provides their combined result.
 
-## Identifiers to store
+## Identifiers to Store
 
 | Identifier | Purpose |
 | --- | --- |
-| `user.id` | Identifies the patient in Junction. |
+| `user_id` | Identifies the patient in Junction. Use the value returned when you [create the user](/api-reference/user/create-user). |
 | `order.id` | Identifies one lab order and is used to retrieve its status and results. |
 | `order.order_transaction.id` | Groups related orders when present in the Create Order response. Keep each order's own ID. |
 | `sample_id` | Identifies the order or specimen at the partner laboratory after the requisition is created. |
@@ -57,14 +59,12 @@ If your team uses separate [redraw orders](/lab/workflow/redraws), a redraw crea
 The `sample_id` may not be available when the order is first created. Store it when it appears on the order. Store your own patient and request identifiers alongside the Junction identifiers so webhook processing and operational support can reconcile records across systems.
 
 <a id="transaction-statuses" />
-<a id="relationship-to-orders" />
-<a id="api-endpoints" />
 
-## Order, transaction, and result status
+## Order, Transaction, and Result Status
 
 Read `last_event.status` on an order for the latest event. Check `metadata.status` in [Get Order Results](/api-reference/lab-testing/results/get-results) to distinguish partial and final reports.
 
-| Transaction status | Meaning |
+| Transaction Status | Meaning |
 | --- | --- |
 | `active` | At least one order is in progress. |
 | `completed` | The transaction has finished. Check for missing results, especially if a redraw was cancelled. Corrections can still arrive. |
@@ -74,7 +74,15 @@ Read `last_event.status` on an order for the latest event. Check `metadata.statu
 
 A transaction can still be active when an order has results. Check each final report for [missing results](/lab/results/result-formats#result-status).
 
-## Integration requirements
+## API Endpoints
+
+| What You Need | Endpoint |
+| --- | --- |
+| Find the orders in a transaction | [Get Order Transaction](/api-reference/lab-testing/order-transactions/get-order-transaction) or filter [Get Orders](/api-reference/lab-testing/get-orders) by transaction ID. |
+| Check one order and its results | [Get Order](/api-reference/lab-testing/get-order) and [Get Results](/api-reference/lab-testing/results/get-results). |
+| Retrieve combined results, if enabled | [Get Order Transaction Results](/api-reference/lab-testing/results/get-order-transaction-results) or [request the combined PDF](/lab/results/result-formats#pdf-results). |
+
+## Integration Requirements
 
 - Make webhook processing idempotent because delivery can be retried or arrive out of order.
 - Treat unknown order and result enum values gracefully so newly introduced values do not break the integration.

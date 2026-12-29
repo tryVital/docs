@@ -1,11 +1,11 @@
 ---
-title: "Request Phlebotomy Appointment"
-description: "Request a home visit when the service needs to confirm the time separately."
+title: "Request Mobile Phlebotomy Appointment"
+description: "Request a Mobile Phlebotomy visit when the service needs to confirm the time separately."
 openapi: "POST /v3/order/{order_id}/phlebotomy/appointment/request"
 ---
 
 <Note>
-  Use [Get Area Info](/api-reference/lab-testing/area-info) for the patient's ZIP code. Replace `<name_from_area_info>` in the cURL request with the `name` of a provider whose `service_types` includes `appointment-request`. An appointment can be `pending` with no start or end time. [Wait for confirmation](/lab/at-home-phlebotomy/order-appointment-lifecycle#home-visit-webhooks).
+  Use [Get Area Info](/api-reference/lab-testing/area-info) for the patient's ZIP code. Replace `<name_from_area_info>` in the cURL request with the `name` of a provider whose `service_types` includes `appointment-request`. An appointment can be `pending` with no start or end time. [Wait for confirmation](/lab/at-home-phlebotomy/order-appointment-lifecycle#mobile-phlebotomy-webhooks).
 </Note>
 
 <RequestExample>
@@ -184,7 +184,7 @@ fmt.Printf("Status: %s\n", response.Status)
 
 <ResponseExample>
 
-```json Appointment excerpt
+```json Appointment Excerpt
 {
   "id": "00000000-0000-4000-8000-000000000005",
   "order_id": "413d7205-f8a9-42ed-aa4a-edb99e481ca0",

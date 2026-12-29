@@ -1,5 +1,5 @@
 ---
-title: "Import an existing order"
+title: "Import an Existing Order"
 description: "Track an order placed outside Junction by importing it with the lab's sample or requisition ID."
 ---
 
@@ -13,7 +13,13 @@ Import an order placed directly with the lab to receive results in Junction.
   The sample ID must be unique. For Labcorp, use the requisition or control number. For Quest, use the lab reference ID. Confirm the identifier before importing the order.
 </Warning>
 
-An import uses the lab's existing requisition. Junction records `requisition_bypassed` and doesn't create another requisition or send an order creation message. Later events can trigger [patient messages](/lab/workflow/patient-messages).
+An imported order can be cancelled and receive results like an order placed through Junction. It uses the lab's existing requisition. Junction doesn't create a requisition, so you can't [download a requisition](/api-reference/lab-testing/requisition-pdf) for the imported order.
+
+After a successful import, the order reaches `requisition_bypassed`. For example, an imported walk-in order has the status `received.walk_in_test.requisition_bypassed`.
+
+<Info>
+  Junction doesn't send an order creation message to the patient. Later events, such as order completion, can still trigger [patient messages](/lab/workflow/patient-messages).
+</Info>
 
 ### Example
 
@@ -195,8 +201,8 @@ fmt.Printf("Order status: %s\n", response.Order.LastEvent.Status)
 
 </CodeGroup>
 
-This example assumes you provide your own physician. The physician must be provided if your team configuration is set up as delegated. The billing type provided must also be appropriate to your team configuration. These aspects will be validated when making the request.
+This example uses your own physician. If you don't use Junction's physician network, include the ordering physician's NPI. Choose a billing type your lab account supports.
 
-Since the request represents an existing order, we don't perform strict address validation on the patient address, to make it easier to import orders exactly as they were placed in the original interface.
+Use the patient address from the original order. Address validation is less strict for imports, but Quest still requires a valid US state.
 
-The response object schema is the same as [creating an order](/api-reference/lab-testing/create-order).
+The response uses the same schema as [Create Order](/api-reference/lab-testing/create-order).

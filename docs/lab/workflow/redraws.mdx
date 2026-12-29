@@ -1,5 +1,5 @@
 ---
-title: "Handle a redraw"
+title: "Handle a Redraw"
 description: "Handle redraw scenarios where patients return for a new blood draw due to missing results."
 ---
 
@@ -9,7 +9,7 @@ import ContactCsm from '/snippets/contact-csm.mdx';
 
 A lab can request another draw when it can't report a result. This workflow is available for eligible walk-in tests with Labcorp, Quest, and BioReference.
 
-## Order transactions and redraw orders
+## Order Transactions and Redraw Orders
 
 When you receive `collecting_sample.walk_in_test.redraw_available`, [check the transaction](/api-reference/lab-testing/order-transactions/get-order-transaction) for an order with `origin` set to `redraw`.
 
@@ -17,14 +17,25 @@ When you receive `collecting_sample.walk_in_test.redraw_available`, [check the t
 - If the redraw stays on the original order, continue tracking that order. A second order ID won't appear.
 
 Use the latest requisition for the redraw. The patient should take it to the service center so the lab collects the missing tests.
+
 ### Webhooks
 
-Save the transaction ID when you create the original order. When you receive an [order update](/lab/walk-in/order-lifecycle#walk-in-webhooks), check which order changed. Refresh the transaction to find any new redraw order and track its events.
+Save `order.id` and, when present, `order.order_transaction.id` from the [Create Order](/api-reference/lab-testing/create-order) response. For a separate redraw, look for the following [walk-in events](/lab/walk-in/order-lifecycle#walk-in-webhooks).
 
-### Monitoring updates and completion
+- `labtest.order.updated` for the initial order when `data.last_event.status` becomes `collecting_sample.walk_in_test.redraw_available`.
+- `labtest.order.created` for the new order with `origin` set to `redraw`.
+- `labtest.order.updated` for the redraw order when its requisition is ready.
+
+Webhook delivery order isn't guaranteed. If you receive an event for an unfamiliar order ID, use the transaction ID to link it to the initial order. Track each order's status separately.
+
+### Monitoring Updates and Completion
+
+For a separate redraw, retrieve the available [results for the initial order](/api-reference/lab-testing/results/get-results) when it reaches `redraw_available`. The new order follows the usual [walk-in lifecycle](/lab/walk-in/order-lifecycle) and emits its own webhooks. The transaction stays `active` while the redraw is in progress.
+
+Each transaction can have at most one separate redraw order. The redraw order can reach `completed` even if the lab couldn't report every marker.
 
 When the transaction is complete, [get the combined results](/api-reference/lab-testing/results/get-order-transaction-results) if your team has access. Otherwise, [get the results](/api-reference/lab-testing/results/get-results) for each order. Check [missing results](/lab/results/result-formats#missing-results) even after completion. A completed transaction doesn't guarantee every test returned a value.
 
-## Cancelling a redraw order
+## Cancelling a Redraw Order
 
 For a separate redraw, [cancel the redraw order](/api-reference/lab-testing/cancel-order) using its ID. You can't cancel the original order once it has reached `redraw_available`. Cancelling the separate redraw closes the transaction as `completed`. If you're tracking a single order, check its [current cancellation options](/lab/workflow/cancelling-an-order#when-orders-can-be-cancelled).

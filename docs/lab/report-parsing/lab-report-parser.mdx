@@ -9,9 +9,16 @@ import FeatureBeta from '/snippets/feature-beta.mdx';
 
 Use Lab Report Parser to extract structured results from a report you already have. It accepts PDF, JPEG, and PNG files. If Junction placed the order, [retrieve its results](/api-reference/lab-testing/results/get-results) using the order ID.
 
-[Upload and track a report](/lab/report-parsing/overview) to get a parsing job ID.
+## When to Use It
 
-## Read the parsed results
+- Patient uploads of lab reports from outside providers
+- Historical data imports from PDFs or scanned records
+- Multi-lab result aggregation using LOINC as a normalization layer
+- Backfilling structured results before a user starts ordering through Junction
+
+To get a parsing job ID, see [Upload a Lab Report and Track Parsing](/lab/report-parsing/overview).
+
+## Read the Parsed Results
 
 Once the job reaches `completed`, check that `data` is present. If it's `null`, keep the original report and job ID. Don't treat missing output as an empty set of lab results.
 
@@ -22,7 +29,7 @@ If `data` is present, read `data.results[]`. Keep each `value` as a string and u
 | `metadata` | Patient and report-level metadata extracted from the document. |
 | `results` | Array of extracted lab results. Each item represents one reported marker or observation. |
 
-### Example completed job
+### Example Completed Job
 
 ```json Response
 {
@@ -92,7 +99,7 @@ Not every report contains every metadata field. Treat patient names, date of bir
 
 Date fields are strings and are not guaranteed to use one date format. Parse them only after validating the returned value.
 
-### Result fields
+### Result Fields
 
 Each `data.results[]` item contains the extracted value and associated context.
 
@@ -114,7 +121,7 @@ Each `data.results[]` item contains the extracted value and associated context.
 | `loinc_match_status` | LOINC matching state: `auto_match`, `needs_review`, or `no_match`. |
 | `loinc_matches` | Candidate LOINC matches with confidence scores. |
 
-## Value and type
+## Value and Type
 
 `data.results[].value` is always returned as a string. Do not assume it can always be parsed as a number.
 
@@ -134,17 +141,17 @@ For `type: "numeric"`, `value` should be a number encoded as a string, such as `
   The parser output is optimized to preserve what was reported. Store the raw `value` string and derive typed values in your application only after checking `type`, `units`, and reference range fields.
 </Warning>
 
-The parser-specific `type` values are related to, but not identical to, the order result `ResultType` values documented in [Read result fields](/lab/results/result-formats#resulttype). Parser results currently include `numeric`, `range`, `comment`, `boolean`, `duration`, `percentage`, and `ratio`.
+The parser-specific `type` values are related to, but not identical to, the order result `ResultType` values documented in [Read Result Fields](/lab/results/result-formats#resulttype). Parser results currently include `numeric`, `range`, `comment`, `boolean`, `duration`, `percentage`, and `ratio`.
 
 When `type` is not supplied by extraction, Junction infers it from `value`. For example, `"<50"`, `"≥2000"`, and `"10-20"` are inferred as `range`; `"20%"` is inferred as `percentage`; `"97/100"` is inferred as `ratio`; and unrecognized text is inferred as `comment`.
 
-## Reference ranges and interpretation
+## Reference Ranges and Interpretation
 
 Numeric bounds and flags can be absent. Compare values only when the report supports the comparison. For a maximum of 1100, a value of `>2000` is above the maximum. A value of `>500` is inconclusive. Preserve the original value in both cases.
 
 Read `min_reference_range`, `max_reference_range`, `is_above_max_range`, and `is_below_min_range` alongside the original `value`, `type`, and `units`. Missing bounds or flags don't establish that a value is within range.
 
-## LOINC matching
+## LOINC Matching
 
 A result can have no LOINC match. You can still display the extracted result. Check `loinc_matches` and review uncertain matches before using a code to group results.
 
@@ -158,7 +165,7 @@ Each entry in `loinc_matches` describes a candidate code.
 | `aliases` | Alternate names associated with the match. |
 | `confidence_score` | Relative score for this LOINC candidate. Candidates are returned in descending score order, with up to five matches per result. |
 
-`confidence_score` is a matching score for the candidate LOINC code. It is not an accuracy score for the extracted lab result, patient metadata, units, reference ranges, or interpretation. A high score means Junction's LOINC matcher found a stronger candidate for that result row than lower-scored candidates; it does not prove that the source document was parsed correctly.
+`confidence_score` ranks LOINC candidates for one result. A higher score means a closer match to that code. Verify the extracted value, units, reference range, interpretation, and patient details against the original report separately.
 
 Use `loinc_match_status` to decide when a result needs review.
 

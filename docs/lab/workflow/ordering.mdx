@@ -1,33 +1,33 @@
 ---
-title: "Choose tests and markers"
+title: "Choose Tests and Markers"
 description: "Choose tests and markers, select a collection method, and configure fasting requirements for lab orders."
 ---
 
 Use `order_set` when you [create an order](/api-reference/lab-testing/create-order) to define the tests and markers the laboratory should perform. You can reference reusable lab tests, select markers directly from the [compendium](/lab/overview/compendium-search), or combine both approaches.
 
-| Approach | Use when |
+| Approach | Use When |
 | --- | --- |
 | One saved lab test | You repeatedly order a predefined set of markers. |
 | Multiple saved lab tests | You need to combine compatible saved definitions for one order. |
 | À la carte markers | You need a one-off selection without creating a saved lab test. |
 | Saved lab test with add-ons | You need a standard definition plus patient-specific markers. |
 
-## Understand tests and markers
+## Understand Tests and Markers
 
 ### Markers
 
 [Markers](/api-reference/lab-testing/biomarkers) are the individual items a partner laboratory makes available to order. A marker can represent a single biomarker or a laboratory-defined panel. For example, Junction represents both a vitamin D test and a lipid panel as markers.
 
-### Lab tests
+### Lab Tests
 
 [Lab tests](/lab/workflow/create-test) are reusable definitions that contain one or more markers. Create a lab test when your program repeatedly orders the same combination. When you place an order, reference the lab test's `id` in `order_set.lab_test_ids`.
 
 
-## Choose what to order
+## Choose What to Order
 
 These Python snippets show the test selection only. Pass `order_set` and, where shown, `collection_method` with the patient and address fields in [Create Order](/api-reference/lab-testing/create-order). See [the sandbox example](/lab/overview/quickstart#3-create-the-order) for a complete request.
 
-### Use one saved lab test
+### Use One Saved Lab Test
 
 Use the ID of a panel you order regularly.
 
@@ -39,9 +39,9 @@ order_set = OrderSetRequest(
 )
 ```
 
-### Combine saved lab tests
+### Combine Saved Lab Tests
 
-Use the IDs of compatible panels to combine them for one order.
+Reference two or more compatible lab tests to combine their markers without creating another reusable definition. All tests must belong to the same lab and support the selected collection method.
 
 ```python Python
 from junction import OrderSetRequest
@@ -51,9 +51,9 @@ order_set = OrderSetRequest(
 )
 ```
 
-### Choose markers à la carte
+### Choose Markers à la Carte
 
-To order individual markers without a saved lab test, [find eligible markers](/api-reference/lab-testing/biomarkers) with `a_la_carte_enabled=true`. For a home visit, [check the at-home ordering rules](/lab/at-home-phlebotomy/ordering).
+To order individual markers without a saved lab test, [find eligible markers](#find-markers-available-à-la-carte) with `a_la_carte_enabled=true`. Check the [Mobile Phlebotomy ordering rules](/lab/at-home-phlebotomy/ordering).
 
 In `order_set.add_on`, send either Junction `marker_ids` or the lab's `provider_ids`. Use one list per request. Keep leading zeros in lab codes.
 
@@ -68,7 +68,7 @@ order_set = OrderSetRequest(
 collection_method = LabTestCollectionMethod.WALK_IN_TEST
 ```
 
-### Add markers to a saved lab test
+### Add Markers to a Saved Lab Test
 
 Use `add_on` with `lab_test_ids` when an order needs a reusable lab test plus patient-specific markers.
 
@@ -89,11 +89,18 @@ When you provide `add_on`, you must also provide `collection_method`.
 </Note>
 
 
-## Choose a collection method
+## Choose a Collection Method
 
-Junction supports four collection methods: [Mobile Phlebotomy](/lab/at-home-phlebotomy/overview), [Walk-in](/lab/walk-in/overview), [At-home Test Kits](/lab/testkits/overview), and [On-site Collection](/lab/on-site-collection/overview).
+| Collection Method | `collection_method` in Create Order | Who Collects the Sample? |
+| --- | --- | --- |
+| [Testkits](/lab/testkits/overview) | Omit this field | The patient, using the kit |
+| [Mobile Phlebotomy](/lab/at-home-phlebotomy/overview) | `at_home_phlebotomy` | A phlebotomist who visits the patient |
+| [Walk-In Tests](/lab/walk-in/overview) | `walk_in_test` | Lab staff at a patient service center |
+| [On-site Collection](/lab/on-site-collection/overview) | `on_site_collection` | Collection staff at your site |
 
-The collection method can come from the saved lab test or from `collection_method` in the order request. Provide it in the order request when the selected lab tests do not resolve to one collection method or when using `add_on`.
+For **Testkits**, pass one saved Testkit panel ID in `order_set.lab_test_ids` and omit `collection_method`. The panel's `method` is `testkit`. Sending `"collection_method": "testkit"` in Create Order returns `400 Bad Request`.
+
+For other collection methods, Junction can use the saved panel's method. Specify `collection_method` when you use `add_on` or when the selected panels have different collection methods.
 
 
 ```python Python
@@ -110,15 +117,19 @@ collection_method = LabTestCollectionMethod.WALK_IN_TEST
 <a id="find-eligible-markers" />
 <a id="place-the-order" />
 
-## At-home phlebotomy auto-approval
+<a id="at-home-phlebotomy-auto-approval" />
 
-For home visits, [check eligibility and the 14-tube limit](/lab/at-home-phlebotomy/ordering). You can use individual markers, saved panels, or both.
+## Mobile Phlebotomy Eligibility
 
-### If an at-home request fails
+For Mobile Phlebotomy, [check eligibility and the 14-tube limit](/lab/at-home-phlebotomy/ordering). You can use individual markers, saved panels, or both.
 
-[Check the response code and next step](/lab/at-home-phlebotomy/ordering#if-an-at-home-request-fails) before retrying.
+<a id="if-an-at-home-request-fails" />
 
-## Fasting requirement
+### If a Mobile Phlebotomy Order Fails
+
+[Check the response code and next step](/lab/at-home-phlebotomy/ordering#if-a-mobile-phlebotomy-order-fails) before retrying.
+
+## Fasting Requirement
 
 Set `order_set.parameters.fasting` in the [Create Order request](/api-reference/lab-testing/create-order) to override the fasting requirement for the order. It applies to saved lab tests (`lab_test_ids`), à la carte markers (`add_on`), and combinations of both. This parameter specifies whether fasting is required before sample collection. It does not record whether the patient has actually fasted.
 
@@ -170,11 +181,31 @@ The override applies to the lab test used for this order. It does not change you
 Explicit fasting answers supplied in `aoe_answers` take precedence over the lab test's effective fasting setting for the corresponding [Ask on Order Entry (AOE) question](/lab/workflow/aoe). If you do not supply a fasting answer, Junction uses the effective fasting setting, including any override from `order_set.parameters.fasting`.
 </Note>
 
-## Find markers available à la carte
+## Find Markers Available à la Carte
 
-See [Choose markers à la carte](#choose-markers-à-la-carte) for the filter and request example.
+Use [List Lab Markers](/api-reference/lab-testing/biomarkers) with the `a_la_carte_enabled` filter. This example searches the Labcorp catalog for the code `322022` and checks for an exact match on the returned page.
 
-## Test-selection errors
+```python Python
+from junction import Junction
+from junction.environment import JunctionEnvironment
+
+client = Junction(
+    api_key="YOUR_API_KEY",
+    environment=JunctionEnvironment.SANDBOX,
+)
+
+markers = client.lab_tests.get_markers(
+    lab_slug="labcorp",
+    name="322022",
+    a_la_carte_enabled=True,
+)
+
+matches = [marker for marker in markers.markers if marker.provider_id == "322022"]
+```
+
+If the page has no exact match, check the remaining pages before choosing a different code. Use the returned `provider_id` or `id` in your [à la carte selection](#choose-markers-à-la-carte).
+
+## Test-Selection Errors
 
 The API validates the selected tests, markers, laboratories, and collection methods before accepting an order.
 
@@ -182,15 +213,15 @@ The API validates the selected tests, markers, laboratories, and collection meth
 
 - `collection_method must be set if add_on is set`: Include `collection_method` whenever you provide `add_on`.
 - `marker_ids or provider_ids must be set in add_on`: Include one marker identifier type in `add_on`.
-- `cannot set both marker_ids and provider_ids in add_on`: Use either Junction marker IDs or provider IDs, not both.
-- `cannot order lab_tests from multiple labs`: All referenced lab tests must belong to the same partner laboratory.
-- `cannot order lab tests with multiple collection methods`: Provide one compatible `collection_method` when combining lab tests.
-- `test is not active`: A referenced lab test is still pending approval or otherwise inactive. It cannot be ordered until its status is `active`.
+- `Cannot set both marker_ids and provider_ids in add_on`: Use either Junction marker IDs or provider IDs, not both.
+- `Cannot order with lab tests from multiple labs`: All referenced lab tests must belong to the same partner laboratory.
+- `Cannot order with lab tests with multiple collection methods`: Provide one compatible `collection_method` when combining lab tests.
+- `Test is not active`: A referenced lab test is still pending approval or otherwise inactive. It cannot be ordered until its status is `active`.
 
-## Related guides
+## Related Guides
 
-- [Order an at-home blood draw](/lab/at-home-phlebotomy/ordering)
-- [Create a saved panel](/lab/workflow/create-test)
-- [Find a test or test code](/lab/overview/compendium-search)
-- [Orders, transactions and results](/lab/overview/orders-and-results)
+- [Place a Mobile Phlebotomy Order](/lab/at-home-phlebotomy/ordering)
+- [Create a Saved Panel](/lab/workflow/create-test)
+- [Find a Test or Test Code](/lab/overview/compendium-search)
+- [Orders and Results](/lab/overview/orders-and-results)
 - [Create Order](/api-reference/lab-testing/create-order)

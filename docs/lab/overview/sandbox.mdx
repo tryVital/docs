@@ -1,6 +1,6 @@
 ---
-title: "Test in sandbox"
-description: "Test lab test ordering in the Junction sandbox environment with lifecycle simulation, pre-configured tests, and collection method restrictions."
+title: "Test in Sandbox"
+description: "Test lab orders in the Junction sandbox using sample panels, simulated order events, and results."
 ---
 
 Use sandbox to test orders, appointments, and results before you go live. Start by [placing a sandbox order](/lab/overview/quickstart).
@@ -9,9 +9,9 @@ Use sandbox to test orders, appointments, and results before you go live. Start 
 
 Sandbox teams have sample panels for the four collection methods.
 
-- **Test Kit** (`general_wellness_female_002`): At-home collection using shipped test kits
+- **Testkits** (`general_wellness_female_002`): The patient collects the sample using a shipped kit
 - **Walk-in Test** (`comprehensive_metabolic_panel`): Patient visits a Patient Service Center (PSC) location
-- **Mobile Phlebotomy** (`lipid_panel_athome`): A mobile phlebotomist visits the patient's location
+- **Mobile Phlebotomy** (`lipid_panel_athome`): A phlebotomist visits the patient to collect the sample
 - **On-Site Collection** (`comprehensive_metabolic_panel_on_site`): Collection at the customer's facility
 
 [Create a panel](/lab/workflow/create-test) for specific markers or [copy one from production](#copy-or-promote-a-panel).
@@ -20,11 +20,11 @@ Sandbox teams have sample panels for the four collection methods.
 
 Use the dashboard or [Simulate Order](/api-reference/lab-testing/simulate-order) for supported order transitions. A sandbox order doesn't follow a live lab's schedule.
 
-| Collection method | What to test |
+| Collection Method | What to Test |
 | --- | --- |
 | Walk-in | Advance to requisition creation. [Find a location](/lab/overview/locations) and book a test visit. |
-| Mobile phlebotomy | [Check coverage](/api-reference/lab-testing/area-info) and use the returned service type to book or request a visit. |
-| At-home test kit | [Check the kit's status](/lab/testkits/order-lifecycle) and assign a patient before simulating patient-specific results. |
+| Mobile Phlebotomy | [Check coverage](/api-reference/lab-testing/area-info) and use the returned service type to book or request a visit. |
+| Testkits | [Check the kit's status](/lab/testkits/order-lifecycle) and assign a patient before simulating patient-specific results. |
 | On-site collection | [Record the draw](/lab/on-site-collection/overview#track-an-on-site-collection) if your integration uses this step, then check the results. |
 
 ## Collection Method Restrictions
@@ -61,11 +61,7 @@ Set `data_source` in the [simulation request](/api-reference/lab-testing/simulat
 - `synthetic` is the default. Junction generates test data for the expected markers.
 - `observed` uses available result examples for supported Quest, Labcorp, and BioReference orders in sandbox. If a lab or marker set is unsupported, use `synthetic`.
 
-Synthetic results can include several value types.
-
-- `numeric`: Numerical values with reference ranges
-- `comment`: Textual commentary results
-- `range`: Range-based results (e.g., "\<50")
+See [Result Types](#2-result-types) for the values you can simulate.
 
 Sandbox PDF reports are static examples. Their values can differ from the JSON results. Use the JSON response to test marker handling.
 
@@ -75,7 +71,7 @@ Include these fields in the [simulation request body](/api-reference/lab-testing
 
 ### 1. Interpretation
 
-Supplying the `interpretation` field will set the result's status to the supplied value. If you set it to critical, then the critical result workflow will be triggered.
+Set `interpretation` to test how your integration handles normal, abnormal, or critical findings. The report's `metadata.status` tells you whether results are partial or final.
 
 ```json
 {
@@ -85,13 +81,14 @@ Supplying the `interpretation` field will set the result's status to the supplie
 
 Available interpretations:
 
-- `normal`: Standard normal results (default)
+- `normal`: Results within the expected range (default)
 - `abnormal`: Results outside normal ranges
 - `critical`: Triggers critical result notifications and workflows
+- `unknown`: No interpretation is available
 
 ### 2. Result Types
 
-This field controls what result types will be generated. Omitting it will cycle through all available types.
+Use `result_types` to choose which types to generate. By default, synthetic results cycle through `numeric`, `comment`, and `range`.
 
 ```json
 {
@@ -101,13 +98,13 @@ This field controls what result types will be generated. Omitting it will cycle 
 
 Available result types:
 
-- `numeric`: Numerical results with reference ranges
+- `numeric`: A number encoded as a string, such as `"85"`, with numeric reference bounds
 - `comment`: Text-based results and observations
-- `range`: Range-based results
+- `range`: A comparison such as `"<50"`
 
 ### 3. Missing Results
 
-Supplying this field will generate missing biomarkers in the result to simulate incomplete lab processing.
+Set `has_missing_results` to `true` to simulate a report with missing markers.
 
 ```json
 {
@@ -115,28 +112,17 @@ Supplying this field will generate missing biomarkers in the result to simulate 
 }
 ```
 
-This simulates scenarios where some biomarkers fail processing or are unavailable, which is common in real-world lab operations.
+Check `missing_results` in the [order results](/api-reference/lab-testing/results/get-results) response to see which markers are missing.
 
-## Copy or promote a panel
+## Copy or Promote a Panel
 
-In sandbox, open **Lab Testing** and choose **Your Panels**. Copying and promotion are enabled separately.
+To reuse a production panel in sandbox or move a tested panel to production, follow [Copying and promoting panels in the dashboard](/lab/workflow/create-test#copying-and-promoting-panels-in-the-dashboard). Each environment has its own lab test ID. Use the ID from the destination environment when ordering.
 
-- To copy production panels into sandbox, choose **Copy from production**, select the panels, and click **Copy selected**.
-- To promote sandbox panels, select eligible panels, choose **Promote to Production**, and confirm.
-
-Select up to 25 panels at a time. Check the outcome for each panel. Use the new ID in the destination environment.
-
-Only active sandbox panels that your team created can be promoted. Default, automatically generated, previously promoted and production-copied panels are ineligible.
-
-Check the new production panel's status. If it is `pending_approval`, wait until it becomes `active` before ordering.
-
-A copied panel and the original are independent. Editing or archiving one doesn't change the other. If a copy fails, check that the lab and markers exist in the destination and that the markers have lab test codes.
-
-## Test an unmatched result
+## Test an Unmatched Result
 
 The [unmatched result testing API](/api-reference/lab-testing/unmatched-results/list-unmatched-result-test-cases) is available only to eligible sandbox teams. The test creates persistent items and sends normal review webhooks. It doesn't enable production routing. Test data can use Labcorp, Quest, Sonora Quest, and BioReference panels.
 
-### Run a test
+### Run a Test
 
 1. Call [the case catalog](/api-reference/lab-testing/unmatched-results/list-unmatched-result-test-cases) and choose a case.
 2. Choose `managed` orders for Junction-created fixtures or `provided` orders to use existing Sandbox orders.
@@ -205,7 +191,7 @@ When the run succeeds, the response includes the generated `raw_result_id` and a
 }
 ```
 
-Managed mode is available for every case except `wrong_collection`. That case requires a provided mobile phlebotomy order. In `provided` mode, the `orders` object must contain exactly the role names returned by the case catalog, and the orders must belong to the authenticated Sandbox team.
+Managed mode is available for every case except `wrong_collection`. For that case, provide a Mobile Phlebotomy order. In `provided` mode, the `orders` object must contain exactly the role names returned by the case catalog, and the orders must belong to the authenticated Sandbox team.
 
 If Junction finds more than one eligible central-lab panel, include `lab_test_id` in the create request. For `wrong_lab`, use `wrong_lab_test_id` in managed mode to select the panel for the order at the other central lab.
 

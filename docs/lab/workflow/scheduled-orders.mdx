@@ -1,5 +1,5 @@
 ---
-title: "Schedule or activate an order"
+title: "Schedule or Activate an Order"
 description: "Schedule lab test orders for future fulfillment dates using the activate_by parameter for follow-up testing workflows."
 ---
 
@@ -8,7 +8,7 @@ Schedule a future order when the patient needs a later test. Junction records th
 
 <a id="scheduled-orders" />
 
-## Ordering through the API
+## Ordering Through the API
 
 To schedule an order, send a future date as `activate_by` on [Create Order](/api-reference/lab-testing/create-order). Use the format `YYYY-MM-DD`. Processing starts on that date. Wait for the order update before assuming the requisition is ready.
 
@@ -20,7 +20,7 @@ To [list orders](/api-reference/lab-testing/get-orders), use the `order_activati
 
 This example uses a team that relies on Junction's ordering physician. Replace the IDs, patient details, and date. Use an active walk-in test and a future date.
 
-```json Placing a Scheduled Order request
+```json Placing a Scheduled Order Request
 {
   "user_id": "00000000-0000-4000-8000-000000000001",
   "patient_details": {
@@ -48,15 +48,22 @@ This example uses a team that relies on Junction's ordering physician. Replace t
 ```
 
 
-## Change the activation date
+## Change the Activation Date
 
 For an eligible scheduled order, [update the order](/api-reference/lab-testing/patch-order) with `activate_by` set to today or a future date. Set `activate_by` to `null` to start processing immediately. You can't defer an order that you created for immediate processing.
 
-## Ordering through the Junction Dashboard
+## Ordering Through the Junction Dashboard
 
 To place a scheduled order through the Dashboard, go to **Lab Testing → Orders**, click **Order Test**, and follow the ordering workflow until you reach the **Review and confirm** step.
 
 Under **Processing**, select **Future order** and pick a **Processing date**. Click **Create future order**. Processing starts on the selected date. Check the order status before telling the patient their requisition is ready.
 
+<Frame caption="Scheduling a future order.">
+    <img src="/img/order_lab_testing_selection.png" alt="Future order selected with a processing date on the review screen" />
+</Frame>
 
 To see your scheduled orders, go to **Lab Testing → Orders**, click **Filter**, and choose **Activation Type** → `Scheduled`. Choose `Current` to see all other orders. Each scheduled order shows its activation date.
+
+<Frame caption="Filtering the orders list by activation type.">
+    <img src="/img/order_list_filter.png" alt="Orders filtered by Scheduled activation type" />
+</Frame>

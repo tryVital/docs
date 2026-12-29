@@ -1,37 +1,42 @@
 ---
-title: "Troubleshoot kit statuses"
-description: "Read the latest test kit event and handle a blocked sample, delivery problem, or failed collection."
+title: "Troubleshoot Kit Statuses"
+description: "Read the latest testkit event and handle a blocked sample, delivery problem, or failed collection."
 ---
 
-[Get the order](/api-reference/lab-testing/get-order) and read `last_event.status`. If `last_event.status_detail` is missing, `null`, or unfamiliar, keep the event status and check the order before deciding what to do. See the [test kit lifecycle](/lab/testkits/order-lifecycle) for the full sequence.
+[Get the order](/api-reference/lab-testing/get-order) and read `last_event.status`. If `last_event.status_detail` is missing, `null`, or unfamiliar, keep the event status and check the order before deciding what to do. See the [testkit lifecycle](/lab/testkits/order-lifecycle) for the full sequence.
 
-## Lab processing
+## Lab Processing
 
-When `last_event.status` is `sample_with_lab.testkit.lab_processing_blocked`, the lab needs more information. Check `last_event.status_detail`.
+When `last_event.status` is `sample_with_lab.testkit.lab_processing_blocked`, the lab needs more information. Most blocks can be resolved if the missing information reaches the lab before the specimen expires.
 
-| Detail | Next step |
+<a id="api-field-values-lab-processing" />
+
+| `last_event.status_detail` | Next Step |
 | --- | --- |
 | `date_of_collection_unspecified` | Confirm when the patient collected the sample. |
 | `demographic_information_unspecified` | Check for missing patient information or paperwork. |
 | `demographic_information_mismatch` | Verify the name and date of birth against the specimen. |
-| No detail | Contact support with the order ID if the lab can't match the specimen. |
+| `null` | The lab may be unable to match the specimen to an order. [Contact support](/home/getting-support) with the order ID to check. |
 
-## Sample errors
+## Sample Errors
 
-`failed.testkit.sample_error` means the lab couldn't process the sample. Arrange a replacement kit and a new collection. A detail of `sample_not_provided` means the lab didn't receive a sample to process.
+`failed.testkit.sample_error` means the lab couldn't process the sample. Arrange a replacement kit and a new collection. Check the detail to see why processing failed.
 
-### API field values
+<a id="api-field-values-sample-errors" />
+
+### API Field Values
 
 | Problem | `last_event.status` | `last_event.status_detail` |
 |---|---|---|
-| QNS (Quantity Not Sufficient) | `failed.testkit.sample_error` | `sample_quantity_not_sufficient` |
-| Contaminated specimen | `failed.testkit.sample_error` | `sample_contaminated` |
+| No sample provided | `failed.testkit.sample_error` | `sample_not_provided` |
+| Insufficient sample volume (QNS) | `failed.testkit.sample_error` | `sample_quantity_not_sufficient` |
+| Specimen contaminated during collection or transit | `failed.testkit.sample_error` | `sample_contaminated` |
 | Improper collection | `failed.testkit.sample_error` | `sample_improper_collection` |
 | Specimen hemolyzed | `failed.testkit.sample_error` | `sample_hemolyzed` |
-| Specimen too old / stability exceeded | `failed.testkit.sample_error` | `sample_stability_exceeded` |
-| Specimen mislabeled | `failed.testkit.sample_error` | `null` |
+| Specimen too old to process | `failed.testkit.sample_error` | `sample_stability_exceeded` |
+| No further detail, for example a lab-reported labeling issue | `failed.testkit.sample_error` | `null` |
 
-## Other terminal events
+## Other Terminal Events
 
 - For `failed.testkit.lost`, check the shipping history and arrange a replacement if testing is still needed.
 - For `cancelled.testkit.do_not_process`, don't use the kit. Check the cancellation before arranging another order.

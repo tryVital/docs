@@ -1,29 +1,58 @@
 ---
-title: "Book or request a home visit"
-description: "Check the patient's address, then book a time or request a home visit and wait for confirmation."
+title: "Schedule Mobile Phlebotomy"
+description: "Check Mobile Phlebotomy coverage at the patient's address, then book a time or request a visit."
 ---
+
+Junction offers two ways to schedule a Mobile Phlebotomy visit.
+
+- **Appointment Ready** lets the patient choose from available time slots. Your integration books the slot for the patient's address.
+- **Appointment Request** lets the patient request a visit at their address. The phlebotomist coordinates a date and time with the patient.
 
 [Check coverage](/api-reference/lab-testing/area-info) for the patient's ZIP code. If `phlebotomy.is_served` is `true`, inspect `phlebotomy.providers[].service_types`. Offer only the options returned for that location.
 
-## Appointment scheduling flow
+## Appointment Scheduling Flow
 
-[Create the at-home order](/lab/at-home-phlebotomy/ordering) before booking or requesting a visit. These excerpts show the `service_types` field from two separate entries in `phlebotomy.providers`.
+[Place the Mobile Phlebotomy order](/lab/at-home-phlebotomy/ordering). Unless your team supports [booking before a requisition is ready](/lab/at-home-phlebotomy/order-appointment-lifecycle#scheduling-appointments-before-a-requisition-has-been-created), wait for `requisition_created` before booking or requesting a visit.
+
+<Accordion title="See the Scheduling Flow After Order Creation">
+
+<Frame caption="Mobile Phlebotomy scheduling after the requisition is ready.">
+  <img src="/img/phlebotomy-flow.png" alt="After requisition creation, check coverage and either request a visit or book an available slot, then track the appointment and results." />
+</Frame>
+
+</Accordion>
+
+This [Area Info](/api-reference/lab-testing/area-info) excerpt shows two options for the same ZIP code. Check the `service_types` on each entry in `phlebotomy.providers`.
 
 ```json
-[
-  { "service_types": ["appointment-ready"] },
-  { "service_types": ["appointment-request"] }
-]
+{
+  "zip_code": "85004",
+  "phlebotomy": {
+    "is_served": true,
+    "providers": [
+      {
+        "service_types": [
+          "appointment-ready"
+        ]
+      },
+      {
+        "service_types": [
+          "appointment-request"
+        ]
+      }
+    ]
+  }
+}
 ```
 
-### Book a time
+### Book a Time
 
 For `appointment-ready`, [check availability](/api-reference/lab-testing/at-home-phlebotomy/appointment-availability) with the patient's address. Let the patient choose an available slot, then [book the visit](/api-reference/lab-testing/at-home-phlebotomy/appointment-booking). Junction selects a provider for the booking.
 
-### Request a visit
+### Request a Visit
 
 For `appointment-request`, [request a visit](/api-reference/lab-testing/at-home-phlebotomy/appointment-request). Send the selected entry's `name` as `provider`. A new request starts as `pending` without a confirmed date or time.
 
-## Confirm the visit
+## Confirm the Visit
 
-[Track the appointment](/lab/at-home-phlebotomy/order-appointment-lifecycle#home-visit-webhooks). Wait for `confirmed` before telling the patient the visit is booked. If neither service type is available, don't offer a booking.
+[Track the appointment](/lab/at-home-phlebotomy/order-appointment-lifecycle#mobile-phlebotomy-webhooks). Wait for `confirmed` before telling the patient the visit is booked. If neither service type is available, don't offer a booking.

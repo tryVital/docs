@@ -1,46 +1,123 @@
 ---
-title: "Find a test or test code"
+title: "Find a Test or Test Code"
 description: "Search the lab test compendium to find canonical tests and crosswalk them to available lab-specific test candidates."
 ---
 Use [compendium search](/api-reference/lab-testing/compendium/search) to find a test by name and compare lab-specific codes. Your team needs access to this feature. If you already know a lab's test code, [map it to another lab](/api-reference/lab-testing/compendium/convert).
 
-## Request body
+## Request Body
 
-| What you know | Mode | What to send | What to read |
+| What You Know | Mode | What to Send | What to Read |
 | --- | --- | --- | --- |
 | A test name | `canonical` | `query` | Check `canonical_candidates` for the test you mean. |
 | A name and the labs you want to compare | `crosswalk` | `query` and optionally `labs` | Check `selected_canonical` before using `per_lab`. |
 | The exact test from a previous search | `crosswalk` | Its `loinc_set_hash` and optionally `labs` | Check `per_lab` for each lab's candidates. |
 
 You can include `cpt_codes` to help narrow the search. If you send codes, supply at least one non-empty string.
-### Validation rules
 
-#### Canonical mode
+### Validation Rules
+
+#### Canonical Mode
 - `query` is required and must be non-empty.
 - `loinc_set_hash` is not allowed.
 - `limit` must be `1..10`.
 
-#### Crosswalk mode
+#### Crosswalk Mode
 - Exactly one of `query` or `loinc_set_hash` is required.
 - `limit` must be `1..20`.
 - `include_related` controls whether related canonical candidates are returned.
 
 If validation fails, the API returns HTTP `422`.
 
-## Search modes
+## Canonical Tests
 
-In `canonical` mode, the response ranks tests across labs. `selected_canonical` is the top match, or `null` if there is none. If the name is ambiguous, let the user choose from `canonical_candidates`.
+A canonical test represents the same test across laboratories. Inspect its `display_name`, `aliases` and `loinc_codes` to decide whether it matches the test you need. Use its `loinc_set_hash` to look up lab-specific candidates.
 
-In `crosswalk` mode, a text query uses the top match. To choose a specific test, send its `loinc_set_hash` instead. A lab can have several candidates or none.
+## Search Modes
 
-## Check that you can order the test
+### Canonical
 
-Check the lab, test code, and expected results against your team's [marker catalog](/api-reference/lab-testing/biomarkers). A search match alone doesn't establish availability for your account or collection method. For a home visit, [check the markers' eligibility](/lab/at-home-phlebotomy/ordering#find-eligible-markers) as well.
+The response ranks tests in `canonical_candidates`, up to `limit`. The top candidate is `selected_canonical`, or `null` if there is no match. In this mode `per_lab` and `related` are empty.
+
+### Crosswalk
+
+A text query selects the best canonical match. To choose a specific test, send the `loinc_set_hash` you received in a previous search.
+
+- If no match is found, `selected_canonical` is `null`, `canonical_candidates` is empty, and there are no lab-specific candidates.
+- For a match, `canonical_candidates` contains the selected test. The `per_lab` object groups candidates by lab slug. A lab can have several candidates or none.
+- If `include_related` is true, `related` can include other canonical tests.
+
+Omit `labs` to search all supported labs (`labcorp`, `quest`, `bioreference` and `sonora_quest`).
+
+## Output Schema
+
+Check each candidate's `relation` and `loinc_codes`. A candidate can be an exact match, cover only part of a panel, or include additional tests. Use `confidence` to compare matches.
+
+<Accordion title="Example Crosswalk Response">
+
+This example shows one match. Use the IDs and hash returned by your own search.
+
+```json
+{
+  "mode": "crosswalk",
+  "selected_canonical": {
+    "loinc_set_hash": "f0a1b2c3d4",
+    "display_name": "Hemoglobin A1c",
+    "loinc_codes": [
+      "4548-4"
+    ],
+    "popularity_score": 0.8,
+    "confidence": 0.99
+  },
+  "canonical_candidates": [
+    {
+      "loinc_set_hash": "f0a1b2c3d4",
+      "display_name": "Hemoglobin A1c",
+      "loinc_codes": [
+        "4548-4"
+      ],
+      "popularity_score": 0.8,
+      "confidence": 0.99
+    }
+  ],
+  "per_lab": {
+    "quest": [
+      {
+        "marker_id": 123,
+        "lab_id": 7,
+        "lab_slug": "quest",
+        "name": "Hemoglobin A1c",
+        "result_names": [
+          "Hemoglobin A1c"
+        ],
+        "provider_id": "496",
+        "loinc_set_hash": "f0a1b2c3d4",
+        "loinc_codes": [
+          "4548-4"
+        ],
+        "relation": "exact",
+        "confidence": 0.99,
+        "reason_codes": [
+          "EXACT_LOINC_SET"
+        ],
+        "marker_popularity_score": 0.8
+      }
+    ]
+  },
+  "related": []
+}
+```
+
+</Accordion>
+
+## Check That You Can Order the Test
+
+Check the lab, test code, and expected results against your team's [marker catalog](/api-reference/lab-testing/biomarkers). A search match alone doesn't establish availability for your account or collection method. For Mobile Phlebotomy, [check the markers' eligibility](/lab/at-home-phlebotomy/ordering#find-eligible-markers) as well.
 
 See [Search the Compendium](/api-reference/lab-testing/compendium/search) for the complete response.
-## Example requests
 
-### Canonical mode
+## Example Requests
+
+### Canonical Mode
 
 ```bash
 curl -X POST "$BASE_URL/v3/compendium/search" \
@@ -54,7 +131,7 @@ curl -X POST "$BASE_URL/v3/compendium/search" \
   }'
 ```
 
-### Crosswalk mode by query
+### Crosswalk Mode by Query
 
 ```bash
 curl -X POST "$BASE_URL/v3/compendium/search" \
@@ -69,7 +146,7 @@ curl -X POST "$BASE_URL/v3/compendium/search" \
   }'
 ```
 
-### Crosswalk mode by canonical hash
+### Crosswalk Mode by Canonical Hash
 
 ```bash
 curl -X POST "$BASE_URL/v3/compendium/search" \

@@ -7,7 +7,7 @@ description: "Reserve a time at a patient service center using a booking key."
 import FeatureBeta from '/snippets/feature-beta.mdx';
 
 <Tip>
-This endpoint supports idempotent retries through the optional `X-Idempotency-Key` request header, and asynchronous confirmation. Both are available for Quest, Sonora Quest, and Labcorp appointments. See [Advanced PSC Scheduling Options](/lab/walk-in/psc-appointment-scheduling-opt-ins) for more info.
+For Quest, Sonora Quest, and Labcorp, use `X-Idempotency-Key` to retry a booking safely. Set `async_confirmation` to `true` to allow confirmation after the request returns. See [Advanced PSC Booking](/lab/walk-in/psc-appointment-scheduling-opt-ins).
 </Tip>
 
 <Note>
@@ -108,7 +108,7 @@ fmt.Printf("Status: %s\n", response.Status)
 
 <ResponseExample>
 
-```json Appointment excerpt
+```json Appointment Excerpt
 {
   "id": "00000000-0000-4000-8000-000000000005",
   "order_id": "413d7205-f8a9-42ed-aa4a-edb99e481ca0",

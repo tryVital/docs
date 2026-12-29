@@ -1,18 +1,18 @@
 ---
-title: "Track a walk-in visit"
+title: "Track a Walk-In Visit"
 description: "Track the order and the appointment separately. Use webhooks to follow a walk-in visit."
 ---
 
 Walk-in orders have separate order and appointment lifecycles. The order lifecycle represents the overall lab order, while the appointment lifecycle represents an optional visit scheduled through Junction.
 
-## Order lifecycle
+## Order Lifecycle
 
 Read `order.last_event.status` for the [current order event](/lab/workflow/lab-test-lifecycle#statuses). For example, `received.walk_in_test.ordered` means Junction has received the order. The lists below use the last part of the event name.
 
 - `ordered`: Junction received the order and started processing it asynchronously.
 - `requisition_created`: The requisition is ready.
-- `requisition_bypassed`: An order requisition form wasn't created when the order was placed with us because it already existed.
-- `appointment_pending`: An appointment was placed in Junction's system for the order but does not have a scheduled date.
+- `requisition_bypassed`: Junction skipped requisition creation, for example when you imported an order with an existing requisition.
+- `appointment_pending`: Junction is processing the booking. A requested time may already be on the appointment.
 - `appointment_scheduled`: An appointment was scheduled or rescheduled for the order.
 - `appointment_cancelled`: The appointment was cancelled by the patient, Junction, or your Team.
 - `partial_results`: The laboratory has started making partial results available.
@@ -30,31 +30,31 @@ The diagram shows common paths. An order can complete without appointment events
 
 In sandbox, advance supported orders with the dashboard or [Simulate Order](/api-reference/lab-testing/simulate-order).
 
-## Appointment lifecycle
+## Appointment Lifecycle
 
 Each appointment has both a current `status` and a normalized `event_status`. The `events` array contains the history of normalized appointment events.
 
-### Appointment status
+### Appointment Status
 
 The appointment object's `status` describes its current scheduling or provider state:
 
 | Status | Meaning |
 | --- | --- |
 | `pending` | Junction is waiting for the appointment provider to acknowledge the request. |
-| `reserved` | The time slot is held while the order requisition is being created. |
+| `reserved` | The slot is held while the requisition or [Sonora Quest confirmation](#arizona-scheduling) is pending. |
 | `confirmed` | The appointment is confirmed. |
 | `in_progress` | The appointment is in progress. |
 | `completed` | The appointment was completed. |
 | `cancelled` | The appointment was cancelled. |
 
-### Appointment event status
+### Appointment Event Status
 
 The appointment object's `event_status` and each `events[].status` use normalized lifecycle values:
 
-| Event status | Meaning |
+| Event Status | Meaning |
 | --- | --- |
 | `pending` | The appointment request is awaiting provider acknowledgment. |
-| `reserved` | The appointment is held until its requisition is created. |
+| `reserved` | A slot is on hold while the requisition or lab confirmation is pending. |
 | `scheduled` | The appointment was scheduled or rescheduled. A `confirmed` appointment uses the `scheduled` event status. |
 | `in_progress` | The appointment is in progress. |
 | `completed` | The appointment was completed. |
@@ -68,40 +68,67 @@ The diagram shows a common sequence of appointment events. Use the latest appoin
   ![Common appointment events for a walk-in visit](/img/walkin_appt_statuses.png)
 </Frame>
 
-An order can have multiple appointment records over time, but the [Get PSC Appointment endpoint](/api-reference/lab-testing/psc-scheduling/get-psc-appointment) returns the active appointment.
+An order can have several appointments over time. [Get PSC Appointment](/api-reference/lab-testing/psc-scheduling/get-psc-appointment) returns the appointment currently linked to the order. Check its `status` to see whether it is still active.
 
-## Scheduling appointments before a requisition has been created
+## Scheduling Appointments Before a Requisition Has Been Created
 
-Wait for the requisition before booking unless your team supports earlier booking. A slot can be `reserved` while the requisition is pending. See [Advanced PSC booking](/lab/walk-in/psc-appointment-scheduling-opt-ins#booking-before-a-requisition-is-ready) for setup and deadlines.
+Wait for the requisition before booking unless your team supports earlier booking. A slot can be `reserved` while the requisition is pending. See [Advanced PSC Booking](/lab/walk-in/psc-appointment-scheduling-opt-ins#booking-before-a-requisition-is-ready) for setup and deadlines.
 
-## Cancelling an appointment
+## Cancelling an Appointment
 
 [Cancelling a visit](/api-reference/lab-testing/psc-scheduling/appointment-psc-cancelling) leaves the order open. Before the requisition is ready, the order can stay `ordered`. After booking, the order can move from `appointment_pending` or `appointment_scheduled` to `appointment_cancelled`.
 
-### Auto-cancellation of appointments without requisition
+### Auto-Cancellation of Appointments Without Requisition
 
-See [when a reservation can be cancelled](/lab/walk-in/psc-appointment-scheduling-opt-ins#booking-before-a-requisition-is-ready).
+See [when a reservation can be cancelled](/lab/walk-in/psc-appointment-scheduling-opt-ins#when-a-reservation-can-be-cancelled).
 
-## Arizona scheduling
+## Arizona Scheduling
 
-[Sonora Quest appointments](/lab/walk-in/psc-appointment-scheduling-opt-ins#arizona-appointments) have separate confirmation and cancellation rules.
+[Sonora Quest appointments](/lab/walk-in/psc-appointment-scheduling-opt-ins#arizona-appointments) start as `reserved`. Wait for the appointment update before treating the time as confirmed. If booking fails, the order can stay open even after the appointment is cancelled.
 
 <a id="order-webhook-events" />
 <a id="appointment-webhook-events" />
 
-## Walk-in webhooks
+## Walk-In Webhooks
 
 Subscribe to [order created](/event-catalog/labtest.order.created) and [order updated](/event-catalog/labtest.order.updated). Read `data.last_event.status` to track the order. Check your [partial-result notification settings](/lab/results/overview#partial-results).
 
-Use [appointment updated](/event-catalog/labtest.appointment.updated) to track the visit. The appointment's `data.status` is its current state. The latest event is in `data.event_status`. A confirmed visit can include these fields.
+Use [appointment created](/event-catalog/labtest.appointment.created) and [appointment updated](/event-catalog/labtest.appointment.updated) to track the visit. The appointment's `data.status` is its current state. The latest event is in `data.event_status`.
+
+<Accordion title="Appointment Update After a Reschedule">
+
+This excerpt shows two `scheduled` events for one appointment. The second is a reschedule. Use `data.order_id` to link the appointment to its order and `start_at` and `end_at` for the new time.
 
 ```json
 {
-  "status": "confirmed",
-  "event_status": "scheduled"
+  "event_type": "labtest.appointment.updated",
+  "data": {
+    "id": "00000000-0000-4000-8000-000000000005",
+    "order_id": "413d7205-f8a9-42ed-aa4a-edb99e481ca0",
+    "type": "patient_service_center",
+    "status": "confirmed",
+    "event_status": "scheduled",
+    "start_at": "2027-01-15T14:00:00Z",
+    "end_at": "2027-01-15T14:20:00Z",
+    "events": [
+      {
+        "created_at": "2027-01-10T09:30:00Z",
+        "status": "scheduled"
+      },
+      {
+        "created_at": "2027-01-12T15:00:00Z",
+        "status": "scheduled"
+      }
+    ],
+    "external_id": null
+  }
 }
 ```
 
-### Junction-initiated cancellations
+</Accordion>
+
+### Junction-Initiated Cancellations
 
 For a `cancelled` appointment event, check `events[].cancellation_reason`. It can be `null` when no reason is available. Handle unfamiliar reason codes without dropping the cancellation.
+
+For example, `site_closed` means that the patient service center has closed. The patient needs to rebook at a different location. See [closed patient service centers](/lab/workflow/patient-messages#closed-patient-service-centers) for the patient notification.

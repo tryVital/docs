@@ -1,27 +1,27 @@
 ---
-title: "Parse reference ranges"
+title: "Parse Reference Ranges"
 description: "Parse the reference_range string field in lab results to determine boundary inclusivity and build custom result interpretation logic."
 ---
 <Note>
-The Junction API already returns the `interpretation` field (e.g., "normal", "abnormal", "critical") in the [`BiomarkerResult`](/lab/results/result-formats#biomarkerresult) object. This documentation is intended for teams that want to build their own interpretation logic and need to parse the `reference_range` field along with `min_range_value` and `max_range_value` to determine whether results are within normal limits.
+Use `interpretation` on each [`BiomarkerResult`](/lab/results/result-formats#biomarkerresult) for the reported assessment, such as `normal`, `abnormal`, or `critical`. If you also need to compare a value with a boundary, check the lab's `reference_range`.
 </Note>
 
-The `reference_range` field in Order results contains a string representation of the normal range for a lab test result. This field is critical for determining whether a result is within normal limits, but it requires parsing to understand the inclusivity/exclusivity of boundary values.
+The `reference_range` string preserves the range as the lab reported it. Keep the original text even if you parse the bounds.
 
 
-## Why Parsing is Needed
+## Why Parsing Is Needed
 
-The `min_range_value` and `max_range_value` fields contain the boundary numbers from the lab, but they **do not indicate whether those boundaries are inclusive or exclusive**. This information is only available in the `reference_range` string, which requires parsing to determine the correct comparison operator.
+`min_range_value` and `max_range_value` give the numeric bounds. To tell whether a boundary value is included, read the comparison operator in `reference_range`.
 
 ### Example
 
-For a result with:
+Consider this result.
 - `reference_range`: `"<5.7"`
 - `max_range_value`: `5.7`
-- `min_range_value`: None
+- `min_range_value`: `null`
 - `result`: `"5.7"`
 
-Without knowing the inclusivity, you cannot determine if `5.7` is normal or abnormal. The boundary value `5.7` is the same whether the range is `<=5.7` (inclusive, normal) or `<5.7` (exclusive, abnormal). You must parse the `reference_range` string to know which operator to use.
+Both `<5.7` and `<=5.7` have the same `max_range_value`. A result of `5.7` falls outside the first range and inside the second.
 
 ## Reference Range Formats
 
@@ -102,7 +102,7 @@ def parse_reference_range(reference_range_string: str | None) -> dict[str, float
         return {
             "lower_bound": float(lower_bound_str),
             "upper_bound": float(upper_bound_str),
-            "lower_included": True,  # Range notation is always inclusive on both sides
+            "lower_included": True,  # Treat hyphenated ranges as inclusive in this example
             "upper_included": True,
         }
 
@@ -132,14 +132,28 @@ def parse_reference_range(reference_range_string: str | None) -> dict[str, float
     return None
 ```
 
-## Parsing examples
+<Warning>
+  This example doesn't cover signed ranges such as `-5.0 - +2.0` or every format a lab can return. Keep the original `reference_range` and leave the bounds unknown if parsing fails.
+</Warning>
 
-| Example | Boundary in this example |
-| --- | --- |
-| `<5.7` | Below 5.7, excluding 5.7 |
-| `<=5.7` | Up to and including 5.7 |
-| `2.6-24.9` | From 2.6 through 24.9, inclusive |
-| `>3.0` | Above 3.0, excluding 3.0 |
-| `< OR = 9.9` | Up to and including 9.9 |
+## Parsing Examples
 
-Keep the original `reference_range`. If it is missing or the format is unfamiliar, leave the bounds unknown.
+The upper bound is the same for `<5.7` and `<=5.7`. The `upper_included` field tells you whether to include the boundary.
+
+```python
+parsed = parse_reference_range("<5.7")
+# Returns {
+#     "lower_bound": None,
+#     "upper_bound": 5.7,
+#     "lower_included": False,
+#     "upper_included": False
+# }
+```
+
+| Input | `lower_bound` | `upper_bound` | `lower_included` | `upper_included` |
+| --- | --- | --- | --- | --- |
+| `<5.7` | `None` | `5.7` | `False` | `False` |
+| `<=5.7` | `None` | `5.7` | `False` | `True` |
+| `2.6-24.9` | `2.6` | `24.9` | `True` | `True` |
+| `>3.0` | `3.0` | `None` | `False` | `False` |
+| `< OR = 9.9` | `None` | `9.9` | `False` | `True` |

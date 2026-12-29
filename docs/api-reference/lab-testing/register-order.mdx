@@ -1,5 +1,5 @@
 ---
-title: "Register Test Kit Order"
+title: "Register Testkit Order"
 description: "Register a kit by sample ID and confirm who should receive the results."
 openapi: "POST /v3/order/testkit/register"
 ---
@@ -7,7 +7,7 @@ openapi: "POST /v3/order/testkit/register"
 <Note>
   Follow the [patient name requirements](/lab/workflow/order-requirements#patient-name-validation).
 
-  The registration response can still show `received.testkit.awaiting_registration` as the most recent event. Follow subsequent `labtest.order.updated` events for `received.testkit.requisition_created` and `received.testkit.registered`. See [the kit lifecycle](/lab/testkits/order-lifecycle#registrable-test-kits).
+  The registration response can still show `received.testkit.awaiting_registration` as the most recent event. Follow subsequent `labtest.order.updated` events for `received.testkit.requisition_created` and `received.testkit.registered`. See [the kit lifecycle](/lab/testkits/order-lifecycle#registrable-testkits).
 </Note>
 
 <RequestExample>
@@ -196,7 +196,7 @@ curl --request POST \
 
 <ResponseExample>
 
-```json Order excerpt after registration
+```json Order Excerpt After Registration
 {
   "order": {
     "id": "96edc6ef-3b2c-412b-b9e5-96f361f93aec",

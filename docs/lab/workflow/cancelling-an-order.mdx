@@ -1,29 +1,85 @@
 ---
-title: "Cancel an order or visit"
+title: "Cancel an Order or Visit"
 description: "Release a visit, cancel a lab order, or stop a bulk kit shipment. Check the response and follow any pending cancellation."
 ---
 
-| What you want to do | Action |
+| What You Want to Do | Action |
 | --- | --- |
-| Release an appointment and keep the order open | [Cancel a mobile visit](#cancel-a-mobile-appointment) or [cancel a PSC visit](#cancel-a-psc-appointment). |
+| Release an appointment and keep the order open | [Cancel a Mobile Phlebotomy appointment](#cancel-a-mobile-phlebotomy-appointment) or [cancel a PSC visit](#cancel-a-psc-appointment). |
 | Stop the lab work | [Cancel the order](#cancel-the-order). |
-| Stop a bulk kit shipment | [Cancel the fulfillment](#test-kit-fulfillments). You can't cancel its child orders individually. |
+| Stop a bulk kit shipment | [Cancel the fulfillment](#testkit-fulfillments). You can't cancel its child orders individually. |
 
 <Warning>
-  **Mobile phlebotomy**: Appointments cancelled more than 24 hours in advance will be fully refunded. Cancellations made less than 24 hours before the scheduled appointment are non-refundable.
+  **Mobile Phlebotomy**: Appointments cancelled more than 24 hours in advance will be fully refunded. Cancellations made less than 24 hours before the scheduled appointment are non-refundable.
 </Warning>
 
-## When orders can be cancelled
+## When Orders Can Be Cancelled
 
 [Get the order](/api-reference/lab-testing/get-order) and check `last_event.status` before cancelling. Send the request as soon as you know the patient won't need the test. A cancellation request can't undo a sample collection or stop a shipment that has already left.
 
 - An order in `ordered` or `requisition_created` can generally be cancelled. An order with upfront payment can't be cancelled through this endpoint.
-- Completed and failed orders can't be cancelled. If a redraw is available, [review the redraw options](/lab/workflow/redraws).
 - For a previously cancelled order, the endpoint can return success with the message `order already cancelled`.
 
-## How to cancel
+## Collection Method-Specific Rules
 
-### Cancel a mobile appointment
+Select the collection method to see which order statuses usually allow cancellation. Orders with `partial_results`, `completed`, `corrected` or a failure status are no longer eligible for cancellation.
+
+<Tabs>
+<Tab title="Walk-In Tests">
+
+- `received.walk_in_test.ordered`
+- `received.walk_in_test.requisition_created`
+- `received.walk_in_test.requisition_bypassed`
+- `collecting_sample.walk_in_test.appointment_scheduled`
+- `collecting_sample.walk_in_test.appointment_cancelled`
+- `collecting_sample.walk_in_test.appointment_pending`
+
+To keep the order open, [cancel just the PSC visit](#cancel-a-psc-appointment). You can't cancel an initial order in `collecting_sample.walk_in_test.redraw_available`. If there is a separate [redraw order](/lab/workflow/redraws), use that order's ID.
+
+</Tab>
+
+<Tab title="Mobile Phlebotomy">
+
+- `received.at_home_phlebotomy.ordered`
+- `received.at_home_phlebotomy.requisition_created`
+- `received.at_home_phlebotomy.requisition_bypassed`
+- `collecting_sample.at_home_phlebotomy.appointment_pending`
+- `collecting_sample.at_home_phlebotomy.appointment_scheduled`
+- `collecting_sample.at_home_phlebotomy.appointment_cancelled`
+
+To change a visit and keep the order open, [cancel just the Mobile Phlebotomy appointment](#cancel-a-mobile-phlebotomy-appointment). The API can accept cancellation at `collecting_sample.at_home_phlebotomy.draw_completed`, but cancellation can't undo the draw or guarantee that the lab will stop processing the sample.
+
+</Tab>
+
+<Tab title="Testkits">
+
+- `received.testkit.ordered`
+- `received.testkit.awaiting_registration`
+- `received.testkit.requisition_created`
+- `received.testkit.requisition_bypassed`
+- `received.testkit.registered`
+
+Cancel before shipment. Once the kit is in transit, cancellation can't stop delivery. For kits ordered in bulk, [cancel the fulfillment](#testkit-fulfillments) instead.
+
+</Tab>
+
+<Tab title="On-Site Collection">
+
+- `received.on_site_collection.ordered`
+- `received.on_site_collection.requisition_created`
+- `received.on_site_collection.requisition_bypassed`
+
+The API can accept cancellation at `sample_with_lab.on_site_collection.draw_completed`. If the sample has already been collected, cancellation can't guarantee that processing will stop.
+
+</Tab>
+
+</Tabs>
+
+## How to Cancel
+
+<a id="cancel-a-mobile-appointment" />
+
+### Cancel a Mobile Phlebotomy Appointment
 
 First, request the reasons accepted for this visit. Use the order ID and the same credentials you use to manage the appointment.
 
@@ -35,7 +91,7 @@ Choose a returned `code`. Send it as `cancellation_reason` when you [cancel the 
 
 This example assumes the lookup returned `scheduled_time_no_longer_works`. Replace the order ID, API key, and reason with values for your request.
 
-```bash
+```bash cURL
 curl --request PATCH \
   --url '{{BASE_URL}}/v3/order/{order_id}/phlebotomy/appointment/cancel' \
   --header 'accept: application/json' \
@@ -46,13 +102,13 @@ curl --request PATCH \
 
 Check the returned appointment status. If the lookup returns `400`, [check the appointment](/api-reference/lab-testing/at-home-phlebotomy/get-appointment). The order may have no appointment yet, the appointment may already be cancelled, or the visit may require direct cancellation.
 
-### Cancel a PSC appointment
+### Cancel a PSC Appointment
 
 For Sonora Quest appointments in Arizona, the patient must use the link in the lab's email to cancel or reschedule.
 
 For other supported walk-in visits, [get the PSC cancellation reasons](/api-reference/lab-testing/psc-scheduling/appointment-psc-cancellation-reasons). Replace the sample UUID with the selected `id`. Send it as `cancellationReasonId` in the [PSC cancellation request](/api-reference/lab-testing/psc-scheduling/appointment-psc-cancelling).
 
-```bash
+```bash cURL
 curl --request PATCH \
   --url '{{BASE_URL}}/v3/order/{order_id}/psc/appointment/cancel' \
   --header 'accept: application/json' \
@@ -61,20 +117,20 @@ curl --request PATCH \
   --data '{"cancellationReasonId":"5c0257ef-6fea-4a22-b20a-3ddab573d5c9"}'
 ```
 
-### Cancel the order
+### Cancel the Order
 
 Send [Cancel Order](/api-reference/lab-testing/cancel-order) with the order ID and no request body. You don't have to cancel a Junction appointment first. Check the appointment separately to confirm it's no longer booked.
 
-```bash
+```bash cURL
 curl --request POST \
   --url '{{BASE_URL}}/v3/order/{order_id}/cancel' \
   --header 'accept: application/json' \
   --header 'x-vital-api-key: YOUR_API_KEY'
 ```
 
-### Successful cancellation
+### Successful Cancellation
 
-The response includes the updated order. This excerpt shows a cancelled test kit order.
+The response includes the updated order. This excerpt shows a cancelled testkit order.
 
 ```json
 {
@@ -91,22 +147,70 @@ The response includes the updated order. This excerpt shows a cancelled test kit
 
 Check `order.last_event.status` before reporting the outcome. If a lab cancellation is pending, [follow order updates](/event-catalog/labtest.order.updated) until you know the outcome.
 
-## Test kit fulfillments
+### Successful Appointment Cancellation
 
-For [bulk kit shipments](/lab/testkits/fulfillments), [cancel the fulfillment](/api-reference/lab-testing/testkit-fulfillment/cancel-testkit-fulfillment) before the kits are packed. Use a team API key and no request body.
+When you cancel only a visit, the response describes the appointment. This excerpt shows a cancelled Mobile Phlebotomy appointment. The order stays open.
+
+```json Appointment Excerpt
+{
+  "id": "00000000-0000-4000-8000-000000000005",
+  "order_id": "413d7205-f8a9-42ed-aa4a-edb99e481ca0",
+  "type": "phlebotomy",
+  "status": "cancelled",
+  "event_status": "cancelled",
+  "start_at": "2027-01-15T14:00:00Z",
+  "end_at": "2027-01-15T16:00:00Z",
+  "events": [
+    {
+      "created_at": "2027-01-12T15:00:00Z",
+      "status": "cancelled"
+    }
+  ]
+}
+```
+
+<a id="test-kit-fulfillments" />
+
+## Testkit Fulfillments
+
+Registrable testkits ordered with [`POST /v3/testkit_fulfillment`](/lab/testkits/fulfillments) are cancelled together, through their fulfillment. Use the [Cancel Testkit Fulfillment endpoint](/api-reference/lab-testing/testkit-fulfillment/cancel-testkit-fulfillment).
 
 ```http
 POST /v3/testkit_fulfillment/{testkit_fulfillment_id}/cancel
 ```
 
-If the fulfillment returns `cancellation_pending`, wait for [`labtest.testkit_fulfillment.updated`](/event-catalog/labtest.testkit_fulfillment.updated). Only `cancelled` confirms cancellation. If [`labtest.testkit_fulfillment.cancellation_failed`](/event-catalog/labtest.testkit_fulfillment.cancellation_failed) arrives, check the current fulfillment. The child orders have not been cancelled by that request.
+Use your team API key. The request has no body. A fulfillment that does not exist or belongs to another team returns `404 Not Found`.
 
-Repeating a pending or completed cancellation returns the current fulfillment. Once a parcel has been reported, even in `pre_transit`, the shipment can no longer be cancelled through this request.
+Cancellation is possible only until the kits are packed. Once any parcel has been reported, including a parcel in `pre_transit`, a new request returns `409 Conflict`. It also returns `409 Conflict` when cancellation needs Junction's help, or when an earlier cancellation request was refused. [Contact Junction support](/home/getting-support) in those cases.
 
-## Error handling
+Otherwise, the endpoint returns the fulfillment with one of these statuses:
 
-| Response | Next step |
+- `cancelled`: the fulfillment and all its child orders are cancelled. This happens immediately when the logistics provider has already rejected the fulfillment (`submission_status: failed`).
+- `cancellation_pending`: Junction is cancelling the fulfillment with its logistics provider. A successful response does not mean the kits are cancelled yet.
+
+The outcome of a pending cancellation is reported by webhook:
+
+- If cancellation succeeds, the fulfillment and all its child orders move to `cancelled` and Junction sends [`labtest.testkit_fulfillment.updated`](/event-catalog/labtest.testkit_fulfillment.updated).
+- If cancellation fails, for example because the kits have already shipped, the fulfillment returns to its delivery status, the child orders are unchanged, and Junction sends `labtest.testkit_fulfillment.updated` and [`labtest.testkit_fulfillment.cancellation_failed`](/event-catalog/labtest.testkit_fulfillment.cancellation_failed). The `cancellation_failed` event contains the fulfillment ID, its current status and a message explaining why.
+
+Repeating the request while cancellation is pending or complete returns the current fulfillment without starting another cancellation. If the logistics provider accepted the fulfillment before it was cancelled, `submission_status` stays `accepted`. Child orders keep sending their own `labtest.order.updated` events.
+
+## Error Handling
+
+| Response | Next Step |
 | --- | --- |
 | `400` on order cancellation | Check the latest status and payment type. An upfront-payment order can't be cancelled this way. |
 | `404` on fulfillment cancellation | Check the fulfillment ID and that the API key belongs to the team that created it. |
 | `409` on a fulfillment child order | Use the fulfillment ID to cancel the shipment instead. |
+
+## Checking Cancellation Eligibility
+
+If a cancellation fails or you don't receive a response, [retrieve the order](/api-reference/lab-testing/get-order) again.
+
+```bash Check Order Status
+curl --request GET \
+     --url '{{BASE_URL}}/v3/order/<order_id>' \
+     --header 'x-vital-api-key: YOUR_API_KEY'
+```
+
+Read `last_event.status` for the current state and `events` for the history. Check the [order lifecycle](/lab/workflow/lab-test-lifecycle) before retrying.

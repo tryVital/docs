@@ -1,13 +1,15 @@
 ---
-title: "Answer lab questions (AOE)"
+title: "Answer Lab Questions (AOE)"
 description: "Find Ask on Order Entry questions for each marker and submit the answers with a lab order."
 ---
 
 Some tests require extra information, such as the collection volume. The lab supplies these questions through Ask on Order Entry (AOE).
 
-## Where to find the questions
+Questions can be required or optional. For `choice` and `multi_choice` questions the lab supplies the available answers. For `numeric` and `text` questions you supply a value in the requested format.
 
-Read `aoe.questions` for each [marker](/api-reference/lab-testing/biomarkers) or [marker in a saved panel](/api-reference/lab-testing/lab-test-markers). Check the questions for the exact tests you plan to order. They can change.
+## Where to Find the Questions
+
+Check `aoe.questions` for each marker you plan to order, whether you [select it individually](/api-reference/lab-testing/biomarkers) or [use a saved panel](/api-reference/lab-testing/lab-test-markers). Questions can change.
 
 This marker excerpt shows one required question. The patient or clinician chooses an answer by its text. Your integration sends its code.
 
@@ -49,7 +51,13 @@ This marker excerpt shows one required question. The patient or clinician choose
 }
 ```
 
-## How to answer
+The marker's `id` is the Junction marker ID. Each question has its own `id`, a `type` and a `required` flag. For choice questions, `answers` contains the possible values and codes. For other types, it is empty.
+
+## How to Answer
+
+<Tip>
+  For more information, refer to our [Knowledge Base article](https://support.junction.com/articles/1804950149-understanding-ask-on-order-entry-aoe-questions).
+</Tip>
 
 Include `aoe_answers` in [Create Order](/api-reference/lab-testing/create-order). Supply `marker_id`, `question_id`, and `answer` together. If two markers share a required question ID, send a separate answer for each marker.
 
@@ -67,16 +75,62 @@ For "I - INITIAL" in this example, send the code `LCANS4`.
 }
 ```
 
-### Answer types
+### Answer Types
 
-| Question `type` | What to put in `answer` |
+| Question `type` | What to Put in `answer` |
 | --- | --- |
 | `choice` or `multi_choice` | Send a code from `answers[].code` as a string. A label or list of codes won't pass validation. |
 | `numeric` | Send the number as a string, such as `"1000"`. |
 | `text` | Send a non-empty string in the format the question requests. |
 
-### Defaults and fasting
+For a `text` question, display the lab's `constraint` as a hint when it is present.
+
+<Accordion title="Text and Numeric Answers">
+
+These question excerpts show a date and a collection volume. Use the IDs and constraints returned for the markers on your order.
+
+```json
+{
+  "questions": [
+    {
+      "id": 1234567890304,
+      "code": "EDDATE",
+      "type": "text",
+      "constraint": null,
+      "value": "EDD/EDC DATE",
+      "answers": [],
+      "required": true,
+      "sequence": 2
+    },
+    {
+      "id": 1234567890240,
+      "code": "COLVOL",
+      "type": "numeric",
+      "constraint": null,
+      "value": "URINE VOLUME (MILLILITERS)",
+      "answers": [],
+      "required": true,
+      "sequence": 3
+    }
+  ]
+}
+```
+
+If the lab requests the date in `YYYYMMDD` format and the collection volume in milliliters, send both answers as strings. The marker IDs here are examples.
+
+```json
+{
+  "aoe_answers": [
+    { "marker_id": 173, "question_id": 1234567890304, "answer": "19900101" },
+    { "marker_id": 173, "question_id": 1234567890240, "answer": "1000" }
+  ]
+}
+```
+
+</Accordion>
+
+### Defaults and Fasting
 
 An explicit answer applies to that marker and question. For unanswered fasting questions such as `FSTING`, Junction uses the [order's fasting setting](/lab/workflow/ordering#fasting-requirement). You can override the panel version's fasting setting for one order with `order_set.parameters.fasting`.
 
-For other questions, Junction can use a configured default. If a required answer is missing or invalid, check the current question IDs and answer codes before retrying.
+For other questions, Junction can use a configured default. If a required question is still unanswered, the API returns `400 Bad Request` with `Missing required questions` and the question IDs. Check the current questions on each marker before retrying.

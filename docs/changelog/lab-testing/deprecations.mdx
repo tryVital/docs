@@ -3,12 +3,12 @@ title: "Deprecations"
 description: "Deprecated features in the Junction Lab Testing API, including the lab_test_id field replaced by order_set in order creation."
 ---
 
-### Team SMS, email and reminder fields in the Org Management API
+### Team SMS, Email and Reminder Fields in the Org Management API
 
 `lab_tests_patient_sms_communication_enabled`, `lab_tests_patient_email_communication_enabled` and `order_sms_reminders_enabled` are deprecated in favor of `patient_communication`. See [Configure patient communications](/lab/workflow/communications#legacy-fields) for how the old fields map to the new setting.
 
 <Steps>
-  <Step title="Remove the legacy fields" stepNumber="1" titleSize="p">
+  <Step title="Remove the Legacy Fields" stepNumber="1" titleSize="p">
     In [Create Team](/api-reference/org-management/team/create-team) and [Update Team](/api-reference/org-management/team/update-team) requests, remove the legacy fields. A request can't set them together with `patient_communication`.
     ```json
 {
@@ -18,7 +18,7 @@ description: "Deprecated features in the Junction Lab Testing API, including the
 }
     ```
   </Step>
-  <Step title="Use the patient_communication field" stepNumber="2" titleSize="p">
+  <Step title="Use the patient_communication Field" stepNumber="2" titleSize="p">
     Set a channel for each category.
     ```json
     {
@@ -33,12 +33,12 @@ description: "Deprecated features in the Junction Lab Testing API, including the
 
 </Steps>
 
-### `lab_test_id` in the [POST /v3/order](/api-reference/lab-testing/create-order) endpoint
+### `lab_test_id` in the [POST /v3/order](/api-reference/lab-testing/create-order) Endpoint
 
-`lab_test_id` is deprecated in favor of the `order_set` field. See [Choose tests and markers](/lab/workflow/ordering) for supported test-selection options.
+`lab_test_id` is deprecated in favor of the `order_set` field. See [Choose Tests and Markers](/lab/workflow/ordering) for supported test-selection options.
 
 <Steps>
-  <Step title="Remove lab_test_id usage" stepNumber="1" titleSize="p">
+  <Step title="Remove lab_test_id Usage" stepNumber="1" titleSize="p">
     In the `order` payload, remove the usage of `lab_test_id`.
     ```json
 {
@@ -46,7 +46,7 @@ description: "Deprecated features in the Junction Lab Testing API, including the
 }
     ```
   </Step>
-  <Step title="Use the order_set field" stepNumber="2" titleSize="p">
+  <Step title="Use the order_set Field" stepNumber="2" titleSize="p">
     In the `order` payload, add the `order_set` object.
     ```json
     {
@@ -60,19 +60,19 @@ description: "Deprecated features in the Junction Lab Testing API, including the
 </Steps>
 
 
-### `value` field in the `results` object
+### `value` Field in the `results` Object
 
 We are removing the `value` field from the [results object](/api-reference/lab-testing/results/get-results), as it does not accurately capture all possible result values. In turn, we've introduced the `result` field.
 
 <Card title="Recommended Action">
-Interpret `result` using the marker's `type` field. See [Read result fields](/lab/results/result-formats) for the supported types.
+Interpret `result` using the marker's `type` field. See [Read Result Fields](/lab/results/result-formats) for the supported types.
 </Card>
 
 
-### `requisition_form_url` in the `order` object
+### `requisition_form_url` in the `order` Object
 
 `requisition_form_url` is deprecated. Once the requisition is ready, use `POST /v3/order/{order_id}/create_requisition_url` and download the PDF from `file_url` before `expires_at`. If the link expires, request a new one.
 
-### `GET /v3/lab_tests` in favor of `GET /v3/lab_test`
+### `GET /v3/lab_tests` in Favor of `GET /v3/lab_test`
 
 `GET /v3/lab_tests` is deprecated. Use [`GET /v3/lab_test`](/api-reference/lab-testing/tests-paginated) for the paginated list. Set `lab_test_limit` for the page size and pass the returned `next_cursor` to fetch the next page.

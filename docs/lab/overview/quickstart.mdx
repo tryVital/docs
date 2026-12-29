@@ -1,5 +1,5 @@
 ---
-title: "Place a sandbox order"
+title: "Place a Sandbox Order"
 description: "Create a patient, select a lab test, and place your first lab order in the Junction sandbox."
 ---
 
@@ -13,7 +13,7 @@ This guide creates a patient and places a lab order in the sandbox environment.
 
 The examples use `{{BASE_URL}}` for your sandbox base URL and `YOUR_API_KEY` for your Team API key. The API key header remains `x-vital-api-key`.
 
-## 1. Create a patient
+## 1. Create a Patient
 
 In the Junction API, a user represents a patient. Set `client_user_id` to the stable identifier your system uses for that patient.
 
@@ -53,9 +53,9 @@ const user = await client.user.create({ clientUserId: "patient-123" });
 
 </CodeGroup>
 
-Save the returned user `id`. You will provide it as `user_id` when creating the order. See [create a user](/api-reference/user/create-user) for the complete request and response.
+Save `user_id` from the response. You'll need it to create the order. See the [full request and response](/api-reference/user/create-user).
 
-## 2. Select a lab test
+## 2. Select a Lab Test
 
 [List the lab tests](/api-reference/lab-testing/tests-paginated) available to your sandbox team.
 
@@ -84,9 +84,9 @@ Choose an active test that supports the collection method you want and save its 
   Sandbox Teams include tests for the standard collection modalities. You can also [create a custom lab test](/lab/workflow/create-test) when you need a specific marker set.
 </Note>
 
-If a panel supports several collection methods, include `collection_method` in the request to select one. For a home visit, [check the tests and draw limit](/lab/at-home-phlebotomy/ordering) first.
+If a panel supports several collection methods, include `collection_method` in the request to select one. For Mobile Phlebotomy, [check the tests and draw limit](/lab/at-home-phlebotomy/ordering) first.
 
-## 3. Create the order
+## 3. Create the Order
 
 Replace the sample `user_id` and `lab_test_ids` with the IDs you saved above. Include the patient's demographics and collection address. Patient names must meet the [patient name requirements](/lab/workflow/order-requirements#patient-name-validation).
 
@@ -179,19 +179,19 @@ const order = await client.labTests.createOrder({
 
 </CodeGroup>
 
-Save `order.id` from the response. If `order.order_transaction` is present, save `order.order_transaction.id` to track related orders. See [Orders, transactions and results](/lab/overview/orders-and-results) for when to use each ID.
+Save `order.id` from the response. If `order.order_transaction` is present, save `order.order_transaction.id` to track related orders. See [Orders and Results](/lab/overview/orders-and-results) for when to use each ID.
 
-## 4. Test the order workflow
+## 4. Test the Order Workflow
 
 Sandbox orders remain in their initial state until you simulate their progression. Use the Junction Dashboard or the [Simulate Order endpoint](/api-reference/lab-testing/simulate-order), then verify that your integration receives the expected [webhook events](/webhooks/introduction).
 
 After the simulation starts, look for a `labtest.order.updated` webhook with the same `data.id` as the order. Read `data.last_event.status` and [get the order](/api-reference/lab-testing/get-order) to check its current state.
 
-See [Test in sandbox](/lab/overview/sandbox) for supported simulations, modality-specific test data, and result customization.
+See [Test in Sandbox](/lab/overview/sandbox) for supported simulations, modality-specific test data, and result customization.
 
-## Next steps
+## Next Steps
 
-- Learn how order statuses work in [Order and event statuses](/lab/workflow/lab-test-lifecycle).
+- Learn how order statuses work in [Order and Event Statuses](/lab/workflow/lab-test-lifecycle).
 - [Track related orders and retrieve combined results](/lab/overview/orders-and-results).
 - Review the workflow for the order's [testing modality](/lab/overview/introduction#compare-collection-methods).
 - Configure [patient communications](/lab/workflow/communications) if Junction should contact the patient.

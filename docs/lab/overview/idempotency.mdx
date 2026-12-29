@@ -1,17 +1,17 @@
 ---
-title: "Retry requests safely"
-description: "Use an idempotency key to retry an order without creating a second order."
+title: "Retry Requests Safely"
+description: "Use the X-Idempotency-Key header when creating lab orders to safely retry requests without duplicating orders on connection failures."
 ---
 
-Generate a unique key for each order attempt, such as a random UUID. Save it alongside the request and set `X-Idempotency-Key` on [Create Order](/api-reference/lab-testing/create-order). Reuse the key only when retrying the same request.
+When you create an order with [`POST /v3/order`](/api-reference/lab-testing/create-order), supply an `X-Idempotency-Key` header so you can retry after a connection error without creating a second order. Generate a unique key for each new order, such as a random UUID, and save it with the request.
 
-| What happened | What to do |
+| What Happened | What to Do |
 | --- | --- |
 | The connection dropped before you received a response. | Retry with the original request and key. Compare `order.id` on successful responses. Turnaround estimates can change on replay. |
-| The [home draw estimate](/lab/at-home-phlebotomy/ordering#if-an-at-home-request-fails) returned a temporary `503`. | Retry the same request with the same key after a delay. Junction doesn't save this error and will try the estimate again. |
+| The [Mobile Phlebotomy tube estimate](/lab/at-home-phlebotomy/ordering#if-a-mobile-phlebotomy-order-fails) returned a temporary `503`. | Retry the same request with the same key after a delay. Junction doesn't save this error and will try the estimate again. |
 | An identical request is still running. | Wait for it to finish before retrying with the same key. |
 | You changed the tests, patient details, or another input. | Check whether the original order was created. Use a new key for the changed request. |
 
 Junction generally saves the result once processing begins, including errors. Requests that fail initial validation or conflict with an in-progress request don't save a result.
 
-After 24 hours a key can be removed. If you're unsure whether an order was placed, [look it up](/api-reference/lab-testing/get-orders) before retrying an old request.
+After 24 hours, Junction can remove the key. Reusing a removed key starts a new request. If you're unsure whether an order was placed, [look it up](/api-reference/lab-testing/get-orders) before retrying an old request.

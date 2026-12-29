@@ -1,25 +1,25 @@
 ---
-title: "Register a kit"
-description: "Use registrable test kits to ship kits without a bound patient, deferring patient registration until the test kit is activated."
+title: "Register a Kit"
+description: "Use registrable testkits to ship kits without a bound patient, deferring patient registration until the testkit is activated."
 ---
 
-Under the [standard test kit ordering flow](/api-reference/lab-testing/create-order), you place a test kit order for a specific patient. The resulting kit is bound to that patient and cannot be passed to someone else.
+Under the [standard testkit ordering flow](/api-reference/lab-testing/create-order), you place a testkit order for a specific patient. The resulting kit is bound to that patient and cannot be passed to someone else.
 
-With registrable test kits, you can order a kit before it is bound to its final patient. Patient registration is deferred until someone is ready to use the kit.
+With registrable testkits, you can order a kit before it is bound to its final patient. Patient registration is deferred until someone is ready to use the kit.
 
 <Tip>
   Ordering many kits for one location, such as a clinic? Use the early-access [fulfillment API](/lab/testkits/fulfillments) to ship them all in a single request.
 </Tip>
 
-For self-ordering, proxy ordering, and inventory guidance, see [Assign kits from inventory](/lab/workflow/registrable-testkit-proxy-inventory-workflows).
+For self-ordering, proxy ordering, and inventory guidance, see [Assign Kits From Inventory](/lab/workflow/registrable-testkit-proxy-inventory-workflows).
 
-Shipping updates can arrive while the kit is waiting for a patient. A successful registration response means the patient has been assigned to the order.
+You can receive shipping updates while the order is awaiting registration. Once delivered, the kit can be stored until its expiration date.
 
-Requisition and registration events can arrive later. In the usual flow, `received.testkit.requisition_created` comes before `received.testkit.registered`. Use the order ID to track updates.
+A successful registration response means the patient has been assigned to the order. Requisition and registration events can arrive later. In the usual flow, `received.testkit.requisition_created` comes before `received.testkit.registered`. Use the order ID to [track updates](/lab/testkits/order-lifecycle).
 
-## Order a single kit
+## Order a Single Kit
 
-Use [Create Unregistered Test Kit Order](/api-reference/lab-testing/create-unregistered-order). The request requires an existing `user_id`. If you need unassigned inventory, use the [fulfillment workflow](/lab/testkits/fulfillments).
+Use [Create Unregistered Testkit Order](/api-reference/lab-testing/create-unregistered-order). The request requires an existing `user_id`. If you need unassigned inventory, use the [fulfillment workflow](/lab/testkits/fulfillments).
 
 <CodeGroup>
 
@@ -137,7 +137,7 @@ fmt.Printf("Order status: %s\n", response.Order.LastEvent.Status)
 </CodeGroup>
 
 
-## Register the kit
+## Register the Kit
 
 Use the `sample_id` printed on the kit, the patient's details, and their address. When assigning a kit from inventory, supply the patient's existing `user_id` as well.
 
@@ -310,4 +310,4 @@ fmt.Printf("Order status: %s\n", response.Order.LastEvent.Status)
 
 </CodeGroup>
 
-After registration, the order resumes its normal lifecycle. See [Order and event statuses](/lab/workflow/lab-test-lifecycle).
+After registration, the order resumes its normal lifecycle. See [Order and Event Statuses](/lab/workflow/lab-test-lifecycle).

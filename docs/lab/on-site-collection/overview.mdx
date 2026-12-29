@@ -1,5 +1,5 @@
 ---
-title: "Collect a sample on site"
+title: "On-site Collection"
 description: "Understand how lab orders are collected at customer-managed locations such as clinics and wellness events."
 ---
 
@@ -7,18 +7,18 @@ import FeatureBeta from '/snippets/feature-beta.mdx';
 
 <FeatureBeta />
 
-With on-site collection, the patient has their sample collected at a customer-managed location rather than a laboratory-owned Patient Service Center. Collection locations can include clinics, employer health centers, and event-based wellness programs.
+With on-site collection, patients have samples collected at a location you manage, such as a clinic, employer health center, or wellness event. They can skip the trip to a lab's patient service center.
 
-## How it works
+## How It Works
 
 1. Place an order through the Junction Dashboard or the [Create Order endpoint](/api-reference/lab-testing/create-order).
 2. Check whether the order has a requisition or the lab has bypassed it.
-3. The patient attends the customer-managed collection location at the time defined by the collection program.
-4. Collection staff draw the sample and arrange its delivery to the laboratory.
+3. The patient visits your collection site at the time you specify.
+4. Collection staff review the [collection instructions](/lab/workflow/collection-instructions) when available, draw the sample, [label it](/api-reference/lab-testing/labels-pdf) and arrange its delivery to the laboratory.
 5. The laboratory processes the sample.
 6. [Retrieve the results](/lab/results/overview). Some labs also supply a PDF.
 
-## What to plan for
+## What to Plan For
 
 - **Collection logistics:** Your program is responsible for defining where and when collection occurs.
 - **Patient instructions:** Tell patients when and where to attend and provide any preparation instructions associated with the order.
@@ -26,18 +26,32 @@ With on-site collection, the patient has their sample collected at a customer-ma
 
 <a id="order-lifecycle" />
 
-## Track an on-site collection
+## Track an On-Site Collection
 
 After `requisition_created` or `requisition_bypassed`, you can [record a completed draw](/api-reference/lab-testing/update-order-draw-completed) with `PATCH /v3/order/{order_id}/draw_completed`. Look for `sample_with_lab.on_site_collection.draw_completed`.
 
-Results can arrive without a recorded draw or a partial result. Continue listening for completion and, if enabled, corrected results.
+Results can arrive without a recorded draw or a partial result. As in the [order lifecycle](/lab/workflow/lab-test-lifecycle), the last part of the event name describes the change.
+
+<Accordion title="On-Site Collection Statuses">
+
+- `ordered`: Junction received the order and started processing it asynchronously.
+- `requisition_created`: The requisition is ready.
+- `requisition_bypassed`: The order already had a requisition.
+- `draw_completed`: The draw was recorded as complete.
+- `partial_results`: The laboratory has started making partial results available.
+- `completed`: The laboratory processed the blood sample and final results are available.
+- `corrected`: Final results were amended by the laboratory after completion. Available when corrected results are enabled for your team.
+- `sample_error`: The collected sample was unprocessable by the lab.
+- `cancelled`: The order was cancelled by either the patient, Junction, or you.
+
+</Accordion>
 
 <a id="order-webhook-events" />
 
-## On-site order events
+## On-Site Order Events
 
-Subscribe to `labtest.order.created` and `labtest.order.updated`. For example, an on-site completion has `data.last_event.status` set to `completed.on_site_collection.completed`.
+Subscribe to [`labtest.order.created`](/event-catalog/labtest.order.created) and [`labtest.order.updated`](/event-catalog/labtest.order.updated). For example, an on-site completion has `data.last_event.status` set to `completed.on_site_collection.completed`.
 
-Partial-result webhooks are off by default in production and on by default in sandbox. See [the order update payload](/event-catalog/labtest.order.updated) for an example.
+Check your [partial-result notification settings](/lab/results/overview#partial-results).
 
 Check [which messages patients receive](/lab/workflow/patient-messages#on-site-collection) before sending your own notifications.

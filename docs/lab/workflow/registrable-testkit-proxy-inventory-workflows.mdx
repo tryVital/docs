@@ -1,11 +1,11 @@
 ---
-title: "Assign kits from inventory"
+title: "Assign Kits From Inventory"
 description: "Assign an unregistered kit to a patient, whether someone ordered it for them or it came from clinic stock."
 ---
 
 Decide who owns the kit now and who should receive the results. [Register the kit](/lab/workflow/order-registrable-testkit) for the patient who provided the sample.
 
-| Situation | At order time | When registering the kit |
+| Situation | At Order Time | When Registering the Kit |
 | --- | --- | --- |
 | You know the patient | Create a [single-kit order](/api-reference/lab-testing/create-unregistered-order) with the patient's `user_id`. | Omit `user_id` to keep the same patient. |
 | Someone orders a kit for another person | A single-kit order requires a `user_id`. | Supply the final patient's `user_id` if it differs. That user must already exist on the same team. |
@@ -13,24 +13,42 @@ Decide who owns the kit now and who should receive the results. [Register the ki
 
 Use the patient associated with the order after registration to decide who can see results. Never give the purchaser access based only on their original order.
 
-## Someone orders a kit for another person
+Use [Get user](/api-reference/user/get-user) if you store the Junction `user_id` or [Resolve user](/api-reference/user/resolve-user) if you store your own `client_user_id`. If the patient doesn't have a Junction user yet, [create one](/api-reference/user/create-user).
 
-Save the kit's `sample_id` and order ID. Once you know the patient, [create or find the user](/api-reference/user/create-user) and pass their `user_id` with the sample ID when [registering](/api-reference/lab-testing/register-order). Check the registered order before sharing results.
+## Someone Orders a Kit for Another Person
 
-## Assign kits from clinic inventory
+The purchaser places an unregistered testkit order for the patient. The patient registers the kit using their own demographic information.
 
-Your clinic wants to order 100 registrable test kits and keep them in inventory before the final patients are known. For example, a location may need kits available to hand to patients later.
+### If You Know the Patient When Placing the Order
 
-Order the kits in one [test kit fulfillment](/lab/testkits/fulfillments) with [`POST /v3/testkit_fulfillment`](/api-reference/lab-testing/testkit-fulfillment/create-testkit-fulfillment) rather than creating placeholder or stock users. Each physical kit has an unassigned child order with `user_id: null` until registration.
+1. The purchaser starts the order in your application.
+2. Create or resolve the patient in Junction.
+3. Place the registrable testkit order with [`POST /v3/order/testkit`](/api-reference/lab-testing/create-unregistered-order) using the patient's Junction `user_id`.
+4. Register the kit with [`POST /v3/order/testkit/register`](/api-reference/lab-testing/register-order). You can omit `user_id` because the order is already bound to the patient.
+5. Check that the order and results are associated with the patient.
 
-For example, if you receive 100 kits for one clinic location:
+### If the Final Patient Is Not Known Yet
+
+1. Create or resolve a stock, household, account, or orderer Junction user for the initial order.
+2. Place the registrable testkit order with that user's `user_id`.
+3. Once you know who will use the kit, create or resolve that patient in Junction.
+4. Register the kit using its `sample_id`, the patient's Junction `user_id` and their registration details.
+5. Junction rebinds the order to the patient during registration.
+
+## Assign Kits From Clinic Inventory
+
+Suppose your clinic needs 100 registrable testkits for patients you haven't identified yet.
+
+Order the kits in one [testkit fulfillment](/lab/testkits/fulfillments) with [`POST /v3/testkit_fulfillment`](/api-reference/lab-testing/testkit-fulfillment/create-testkit-fulfillment) rather than creating placeholder or stock users. Each physical kit has an unassigned child order with `user_id: null` until registration.
+
+When the kits arrive:
 
 1. Store the Junction order ID and printed `sample_id` for each kit in your inventory system.
 2. When a patient is assigned to a kit or claims it, create or resolve that patient in Junction.
 3. Register the kit with [`POST /v3/order/testkit/register`](/api-reference/lab-testing/register-order), using the kit's `sample_id`, the patient's Junction `user_id`, and the patient's registration details.
-4. Junction assigns the order to that patient as part of registration. Results are associated with the patient user.
+4. Junction assigns the order to that patient as part of registration. The results belong to that patient.
 
-## Example inventory mapping
+## Example Inventory Mapping
 
 Your inventory tracking may look like this. Registration is keyed by the kit's `sample_id`, so keep it alongside the Junction order ID. Any extra fields are application-specific.
 
@@ -39,16 +57,16 @@ Your inventory tracking may look like this. Registration is keyed by the kit's `
 | Junction order ID | The Junction order created for this kit |
 | Sample ID | The `sample_id` printed on the kit, used to register it |
 | Patient ID | Your patient ID, once the kit is assigned or claimed |
-| Patient Junction user ID | The Junction user supplied at registration time |
+| Junction `user_id` | The Junction user supplied at registration time |
 | Status | Example inventory status maintained by your application |
 
-| Junction Order ID | Sample ID | Patient ID | Patient Junction user ID | Status |
+| Junction Order ID | Sample ID | Patient ID | Junction `user_id` | Status |
 | --- | --- | --- | --- | --- |
 | order\_001 | sample\_001 | null | null | available |
 | order\_002 | sample\_002 | patient\_123 | junction\_user\_123 | registered |
 | order\_003 | sample\_003 | patient\_456 | junction\_user\_456 | registered |
 
-## Webhook and event attribution
+## Webhook and Event Attribution
 
 Before registration, order lifecycle events for a fulfillment child order are team-scoped. The event omits the top-level `user_id` and `client_user_id`, and the order in `data` has `user_id: null`.
 

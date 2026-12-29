@@ -1,5 +1,5 @@
 ---
-title: "Upload and track a report"
+title: "Upload a Lab Report and Track Parsing"
 description: "Upload a PDF or images, track the parsing job, and handle validation errors and missing output."
 ---
 import FeatureBeta from '/snippets/feature-beta.mdx';
@@ -37,9 +37,9 @@ Create a parsing job with the [Create Lab Report Parser Job](/api-reference/lab-
 | `user_id` | Yes | Junction user ID to associate with the parsed report. |
 | `needs_human_review` | No | Set to `true` to request manual review where enabled for your team. Defaults to `false`. |
 
-### File formats and limits
+### File Formats and Limits
 
-| Upload | Supported formats | Limit |
+| Upload | Supported Formats | Limit |
 | --- | --- | --- |
 | Single file | PDF, JPEG, or PNG | 30 MiB |
 | Multiple files | JPEG and PNG only | Up to 8 files and 30 MiB combined |
@@ -87,7 +87,7 @@ The `status` field describes the state of the parsing job.
 
 If a parsing job fails, `failure_reason` can include:
 
-| Failure reason | Meaning |
+| Failure Reason | Meaning |
 | --- | --- |
 | `invalid_input` | The parser determined that the document is not a lab report containing medical test results. |
 | `not_english` | The report language is not supported. |
@@ -99,9 +99,9 @@ If a parsing job fails, `failure_reason` can include:
 
 ### Upload Validation Errors
 
-Some invalid uploads are rejected synchronously by the create endpoint instead of becoming failed parser jobs. These errors return an HTTP error response before a parsing job is created.
+The API rejects these uploads before it creates a job. Check the HTTP response for the error.
 
-| Upload issue | Response behavior |
+| Upload Issue | Response Behavior |
 | --- | --- |
 | Unsupported file type | `400` error before parsing starts. |
 | Empty file | `400` error before parsing starts. |
@@ -141,7 +141,7 @@ The response includes two review fields:
 <a id="reference-ranges-and-interpretation" />
 <a id="loinc-matching" />
 
-## Parsed output
+## Parsed Output
 
 When the job finishes, check `data` before reading any fields. A completed job can have `data: null`. Keep the original report and the job ID if you need to investigate missing output.
 
@@ -162,7 +162,7 @@ Events can arrive out of order. Don't assume the last event you received is the 
 
 Webhook payloads include the user, team, and parsing job:
 
-```json Webhook payload
+```json Webhook Payload
 {
   "event_type": "lab_report.parsing_job.updated",
   "user_id": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
@@ -227,7 +227,7 @@ When the sandbox limit is reached, the response is:
 }
 ```
 
-This is a team-wide sandbox usage limit, not a per-user or file-level validation error. Retrying the same request, creating more users, or changing the report file does not reset it.
+The entire team shares this sandbox limit. Retrying the request, creating another user, or changing the file won't reset it.
 
 Production access is enabled per team and does not use the sandbox job-count check. [Contact Junction support](/home/getting-support) if you need higher-volume testing or production access.
 

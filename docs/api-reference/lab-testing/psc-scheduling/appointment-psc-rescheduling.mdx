@@ -5,7 +5,7 @@ description: "Move an existing patient service center appointment to a new time.
 ---
 
 <Note>
-  Choose a new time and use a fresh `booking_key` from [availability](/api-reference/lab-testing/psc-scheduling/appointment-psc-availability). Include the order ID in the availability search. If the slot has expired, refresh the list and ask the patient to choose again.
+  Choose a new time and use a fresh `booking_key` from [availability](/api-reference/lab-testing/psc-scheduling/appointment-psc-availability). Include the order ID in the availability search. For a [confirmed Sonora Quest visit](/lab/walk-in/psc-appointment-scheduling-opt-ins#cancellation-and-rescheduling), the patient must use the link in the lab's email. If the slot has expired, refresh the list and ask the patient to choose again.
 </Note>
 
 <RequestExample>
@@ -107,7 +107,7 @@ fmt.Printf("Status: %s\n", response.Status)
 
 <ResponseExample>
 
-```json Appointment excerpt
+```json Appointment Excerpt
 {
   "id": "00000000-0000-4000-8000-000000000005",
   "order_id": "413d7205-f8a9-42ed-aa4a-edb99e481ca0",

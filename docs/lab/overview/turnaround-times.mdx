@@ -1,13 +1,11 @@
 ---
-title: "Estimate turnaround time"
+title: "Estimate Turnaround Time"
 description: "Review historical turnaround time percentiles and how they apply to markers, panels, and orders."
 ---
 
 For a comprehensive Dashboard-focused overview of turnaround times, check out [the product guide](https://support.junction.com/articles/9137043704-turnaround-time). This page covers the current percentile estimates and API behavior.
 
 Turnaround time (TAT) measures the time from sample collection to results. Marker responses include historical p50, p90, and p95 estimates over 7-day and 90-day windows.
-
-The existing `common_tat_days` and `worst_case_tat_days` fields use the p90 and p95 estimates over the past 90 days, respectively.
 
 <Note>
 Percentile estimates apply when transparent turnaround times are enabled for your team. Otherwise, the percentile fields are omitted, and `common_tat_days` and `worst_case_tat_days` use Junction's previous estimate. Contact your Customer Success Manager to enable transparent turnaround times.
@@ -27,11 +25,11 @@ Turnaround times are calculated from historical data. Estimates are `null` when 
 We recalculate turnaround time estimates regularly using the latest historical data. Values may change to reflect real-world logistical circumstances.
 </Warning>
 
-## Historical percentile estimates
+## Historical Percentile Estimates
 
 A percentile describes the historical distribution of turnaround times: p50 is the median, p90 is the 90th percentile, and p95 is the 95th percentile. For example, a p90 estimate of 5 days means 90% of the historical turnaround times were 5 days or less. These describe historical results rather than guarantees for a particular order.
 
-| Field | Percentile | Historical window |
+| Field | Percentile | Historical Window |
 | --- | --- | --- |
 | `p50_tat_days_past_7_days` | 50th | 7-day |
 | `p90_tat_days_past_7_days` | 90th | 7-day |
@@ -44,14 +42,15 @@ Estimates are expressed in calendar days.
 
 When enabled for your team, all six fields are included in marker responses and can be `null` when unavailable. They are not returned at the top level of a panel.
 
-## Marker turnaround times
+## Marker Turnaround Times
 
 [Get the markers for a panel](/api-reference/lab-testing/lab-test-markers) to see each test's historical estimates. A missing estimate is `null`.
 
-## Panel turnaround times
+## Panel Turnaround Times
 
 For each estimate, the [panel](/api-reference/lab-testing/get-lab-test) uses the largest value among its non-administrative markers. If any contributing marker lacks either estimate, both `common_tat_days` and `worst_case_tat_days` are `null`.
-## Order turnaround times
+
+## Order Turnaround Times
 
 Order turnaround times are based on the panel's estimates and the sample collection time. Responses containing order data, such as [retrieving an order](/api-reference/lab-testing/get-order), include the panel's turnaround time fields in `lab_test` and two date fields at the top level. Each date can be `null` when the corresponding panel estimate or sample collection time is unavailable.
 
@@ -60,8 +59,11 @@ Order turnaround times are based on the panel's estimates and the sample collect
 | `expected_result_by_date` | Collection time plus the panel's `common_tat_days` (p90 over the past 90 days). |
 | `worst_case_result_by_date` | Collection time plus the panel's `worst_case_tat_days` (p95 over the past 90 days). |
 
-Both dates require a collection time and a turnaround estimate. Treat `null` as unknown. These estimates can change as more historical data becomes available.
-## Order tracking and ETA revisions
+## Backward Compatibility
+
+Existing fields remain available for backward compatibility. When transparent turnaround times are enabled for your team, `common_tat_days` and `worst_case_tat_days` reflect the p90 and p95 estimates over the past 90 days, respectively, expressed in calendar days.
+
+## Order Tracking and ETA Revisions
 
 <Note>
 Coming soon. Interested in this feature? Get in touch with your Customer Success Manager.
@@ -69,7 +71,7 @@ Coming soon. Interested in this feature? Get in touch with your Customer Success
 
 Order tracking provides completion estimates and revisions for a specific order. These are separate from historical TAT estimates, which describe how long similar tests have taken.
 
-Use [Get order tracking](/api-reference/lab-testing/get-order-tracking) to retrieve:
+Use [Get Order Tracking](/api-reference/lab-testing/get-order-tracking) to retrieve:
 
 - Original and current estimated completion times in `expected_at.final_results`.
 - Collection information in `collected_at`, or `null` when the collection time is unavailable.
@@ -88,7 +90,7 @@ Junction may update an order's estimated completion time as new information beco
 
 Completion estimates can be `null` when unavailable. `expected_at.final_results.original_estimate` contains the initial estimate, `expected_at.final_results.current_estimate` contains the current estimate, and `updates` contains subsequent revisions.
 
-### Webhook notifications
+### Webhook Notifications
 
 The [labtest.order_tracking.updated](/event-catalog/labtest.order_tracking.updated) webhook captures an immutable tracking snapshot when an ETA revision is recorded. Its `data` contains `order_id`, `expected_at.final_results`, `collected_at`, `markers`, and `updates`, matching the tracking endpoint's response structure.
 

@@ -7,7 +7,7 @@ openapi: "POST /v3/order"
 <Note>
   Follow the [patient name requirements](/lab/workflow/order-requirements#patient-name-validation).
 
-  Use `order_set.lab_test_ids` for saved panels or `order_set.add_on` for [individual markers](/lab/workflow/ordering#choose-markers-à-la-carte). [Check home draw eligibility](/lab/at-home-phlebotomy/ordering) before placing a mobile order. Save `order.id` and, if present, `order.order_transaction.id` from the response.
+  Use `order_set.lab_test_ids` for saved panels or `order_set.add_on` for [individual markers](/lab/workflow/ordering#choose-markers-à-la-carte). For [Testkits](/lab/testkits/overview), use one saved panel and omit `collection_method`. For Mobile Phlebotomy, [check eligibility before ordering](/lab/at-home-phlebotomy/ordering). Save `order.id` and, if present, `order.order_transaction.id` from the response.
 </Note>
 
 <RequestExample>
@@ -174,7 +174,7 @@ fmt.Printf("Order status: %s\n", response.Order.LastEvent.Status)
 
 <ResponseExample>
 
-```json Response excerpt
+```json Response Excerpt
 {
   "order": {
     "id": "413d7205-f8a9-42ed-aa4a-edb99e481ca0",

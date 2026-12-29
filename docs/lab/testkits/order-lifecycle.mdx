@@ -1,62 +1,53 @@
 ---
-title: "Track a test kit"
+title: "Track a Testkit"
 description: "Follow shipment, registration, and results for patient orders and kits from inventory."
 ---
 
-At-home test kits have separate lifecycles depending on whether the kit is registered to a patient before shipment or registered after delivery.
+For Testkits, the order lifecycle depends on whether the kit is registered to a patient before shipment or after delivery.
 
-## Order lifecycle
+## Order Lifecycle
 
 Read `order.last_event.status` for the [current order event](/lab/workflow/lab-test-lifecycle#statuses). For example, `received.testkit.ordered` means Junction has received the order. The lists below use the last part of the event name.
 
-### Registered test kits
+<a id="registered-test-kits" />
+
+### Registered Testkits
 
 - `ordered`: Junction received the order.
 - `requisition_created`: The requisition is ready.
-- `requisition_bypassed`: An order requisition form wasn't created when the order was placed with us because it already existed.
-- `transit_customer`: The test kit is shipped and in transit to the customer.
-- `out_for_delivery`: The test kit is out for delivery.
-- `with_customer`: The test kit is delivered to the customer.
-- `transit_lab`: The customer has sent the test kit back to the lab.
-- `delivered_to_lab`: The lab has received the test kit.
-- `failure_to_deliver_to_customer`: The shipping company was unable to deliver the test kit to the customer.
-- `failure_to_deliver_to_lab`: The shipping company was unable to deliver the test kit to the lab.
-- `problem_in_transit_customer`: The shipping company encountered a problem while delivering the test kit to the customer.
-- `problem_in_transit_lab`: The shipping company encountered a problem while delivering the test kit to the lab.
+- `requisition_bypassed`: Junction skipped requisition creation because a requisition already existed.
+- `transit_customer`: The testkit is shipped and in transit to the customer.
+- `out_for_delivery`: The testkit is out for delivery.
+- `with_customer`: The testkit is delivered to the customer.
+- `transit_lab`: The customer has sent the testkit back to the lab.
+- `delivered_to_lab`: The lab has received the testkit.
+- `failure_to_deliver_to_customer`: The shipping company was unable to deliver the testkit to the customer.
+- `failure_to_deliver_to_lab`: The shipping company was unable to deliver the testkit to the lab.
+- `problem_in_transit_customer`: The shipping company encountered a problem while delivering the testkit to the customer.
+- `problem_in_transit_lab`: The shipping company encountered a problem while delivering the testkit to the lab.
 - `lab_processing_blocked`: The lab encountered an issue while processing the sample.
 - `sample_error`: The collected sample was unprocessable by the lab.
-- `completed`: The laboratory processed the blood sample and final results are available.
+- `completed`: The laboratory processed the sample and final results are available.
 - `corrected`: Final results were amended by the laboratory after completion. Available when corrected results are enabled for your team.
 - `cancelled`: The order was cancelled by either the patient, Junction, or you.
 
 The diagram shows a common path for a kit assigned to a patient before shipment.
 
-<Frame caption="Common events for a registered test kit.">
+<Frame caption="Common events for a registered testkit.">
     <img src="/img/testkit_lifecycle.png" alt="A registered kit from shipment to processing" />
 </Frame>
 
-### Registrable test kits
+<a id="registrable-test-kits" />
 
-- `ordered`: Junction received the order.
-- `awaiting_registration`: Order is created but no user has been registered yet.
-- `transit_customer`: The test kit is shipped and in transit to the customer.
-- `out_for_delivery`: The test kit is out for delivery.
-- `with_customer`: The test kit is delivered to the customer.
+### Registrable Testkits
+
+A registrable kit uses the same shipping, processing, and result statuses as a [registered kit](#registered-testkits). Shipping can progress before you [register the kit](/lab/workflow/order-registrable-testkit).
+
+- `awaiting_registration` means the kit is waiting for a patient to register.
 - `requisition_created` means the lab requisition is ready.
 - `registered` means the kit is registered. In the usual registration flow, this event follows `requisition_created`.
-- `transit_lab`: The customer has sent the test kit back to the lab.
-- `delivered_to_lab`: The lab has received the test kit.
-- `failure_to_deliver_to_customer`: The shipping company was unable to deliver the test kit to the customer.
-- `failure_to_deliver_to_lab`: The shipping company was unable to deliver the test kit to the lab.
-- `problem_in_transit_customer`: The shipping company encountered a problem while delivering the test kit to the customer.
-- `problem_in_transit_lab`: The shipping company encountered a problem while delivering the test kit to the lab.
-- `lab_processing_blocked`: The lab encountered an issue while processing the sample.
-- `sample_error`: The collected sample was unprocessable by the lab.
-- `completed`: The laboratory processed the blood sample and final results are available.
-- `corrected`: Final results were amended by the laboratory after completion. Available when corrected results are enabled for your team.
-- `cancelled`: The order was cancelled by either the patient, Junction, or you.
 
-Shipping can progress before you [register the kit](/lab/workflow/order-registrable-testkit). A successful registration assigns the patient. The requisition and registration events can arrive later. The diagram shows a common path for these events.
+A successful registration assigns the patient. The requisition and registration events can arrive later. The diagram shows a common path for these events.
 
 ```mermaid
 flowchart LR
@@ -68,20 +59,42 @@ flowchart LR
 
 <a id="order-webhook-events" />
 
-## Test kit webhooks
+<a id="test-kit-webhooks" />
+
+## Testkit Webhooks
 
 Subscribe to [order created](/event-catalog/labtest.order.created) and [order updated](/event-catalog/labtest.order.updated). Track kit shipments separately with [fulfillment updates](/event-catalog/labtest.testkit_fulfillment.updated).
 
-### Unregistered test kits before patient assignment
+<a id="unregistered-test-kits-before-patient-assignment" />
 
-A registrable test kit ordered through a [test kit fulfillment](/lab/testkits/fulfillments) has no patient until it is registered. During this temporary state:
+### Unregistered Testkits Before Patient Assignment
+
+A registrable testkit ordered through a [testkit fulfillment](/lab/testkits/fulfillments) has no patient until it is registered. During this temporary state:
 
 - `data.user_id` is `null`.
 - The top-level `user_id` and `client_user_id` fields are omitted.
 - The event is delivered to the team that owns the order.
 
-After registration, new order events include the patient's `user_id` and `client_user_id`. A pre-registration event can arrive later without those fields. Match it by order ID and compare event timestamps. See `labtest.order.updated` for the complete payload.
+<Accordion title="Unassigned Kit Webhook Example">
 
-## Test in sandbox
+This excerpt shows the identity fields before assignment.
+
+```json Unassigned Testkit Order Created
+{
+  "data": {
+    "id": "e1c380c1-7df4-487f-869e-f1be0193ca25",
+    "team_id": "f07f59d2-2903-4bcd-a2ac-3e87fa47c4bc",
+    "user_id": null
+  },
+  "event_type": "labtest.order.created",
+  "team_id": "f07f59d2-2903-4bcd-a2ac-3e87fa47c4bc"
+}
+```
+
+</Accordion>
+
+After registration, new order events include the patient's `user_id` and `client_user_id`. A pre-registration event can arrive later without those fields. Match it by order ID and compare event timestamps. See [`labtest.order.updated`](/event-catalog/labtest.order.updated) for the complete payload.
+
+## Test in Sandbox
 
 In sandbox, advance supported kit transitions in the dashboard or with [Simulate Order](/api-reference/lab-testing/simulate-order). Assign the patient before simulating patient-specific results.

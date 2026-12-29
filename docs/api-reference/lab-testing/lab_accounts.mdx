@@ -5,7 +5,9 @@ description: "List available lab accounts and see which account your team can us
 ---
 
 <Note>
-  Use a team API key. Filter by `lab_slug` to see accounts for one lab. `data` lists accounts available to your team. `customer_accounts` contains the active customer-owned subset. Use the returned `id` for `lab_account_id`. [Check which account to use](/lab/overview/lab-accounts) before placing an order.
+  Use a team API key and filter by `lab_slug` to see accounts for one lab.
+
+  Subaccounts appear in `data` with `"owner": "platform"`. The fields `selection_state` and `selected_account_id` only reflect active customer-owned accounts in `customer_accounts`. To [order with a subaccount](/lab/overview/lab-accounts#ordering-with-a-lab-account-id), pass its `id` from `data` as `lab_account_id`.
 </Note>
 
 <RequestExample>
@@ -20,13 +22,15 @@ curl --request GET \
 
 <ResponseExample>
 
-```json Response excerpt
+```json Response Excerpt
 {
   "data": [
     {
       "id": "1dc36683-eafa-4974-923e-a3d98078a8ea",
       "lab": "quest",
       "owner": "platform",
+      "account_name": "Example Clinic",
+      "org_id": "27bcc096-794b-4b48-8271-80aa99337490",
       "status": "active"
     },
     {

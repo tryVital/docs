@@ -1,5 +1,5 @@
 ---
-title: "Order with insurance"
+title: "Order With Insurance"
 description: "Configure patient insurance and place lab test orders with commercial insurance billing."
 ---
 
@@ -7,7 +7,7 @@ import FeatureBeta from '/snippets/feature-beta.mdx';
 
 Junction supports lab test orders billed to commercial insurance. Availability depends on the lab account, patient state, and tests selected for the order.
 
-## Commercial insurance workflow
+## Commercial Insurance Workflow
 
 Complete these steps in order:
 
@@ -20,7 +20,9 @@ Complete these steps in order:
   Create the user's insurance before creating the order. `is_primary` defaults to `true`, and Junction uses the user's most recently created primary insurance record for commercial insurance ordering. When the insurance details change, create a new primary insurance record before placing another order.
 </Note>
 
-## Create user insurance
+<a id="create-user-insurance" />
+
+## Create an Insurance Record
 
 Use [`POST /v2/user/{user_id}/insurance`](/api-reference/user/create-insurance) to create an insurance record. The endpoint creates a new record; it does not update an existing one. The user must already have demographics, including an address, because Junction links the insurance to that patient record.
 
@@ -52,15 +54,15 @@ Insurance details can change over time. Keep the user's insurance current to red
 }
 ```
 
-`group_id`, `second_line`, and `guarantor` are optional. A `guarantor` is required when `relationship` is not `Self`.
+`group_id` and `second_line` are optional. Include `guarantor` when `relationship` is `Spouse` or `Other`.
 
-### Insured, guarantor, and relationship
+### Insured, Guarantor, and Relationship
 
 The `insured` object identifies the person covered by the insurance plan and is always required. The `relationship` value describes the patient's relationship to the policyholder and accepts `Self`, `Spouse`, or `Other`.
 
 When `relationship` is not `Self`, provide the financially responsible party in `guarantor`. If you provide a guarantor when `relationship` is `Self`, Junction stores it, but some lab partners may not accept it.
 
-### Payor code
+### Payor Code
 
 Partner labs use different identifiers for insurance companies. Junction standardizes these identifiers so you can use one Junction `payor_code` across supported labs.
 
@@ -89,9 +91,9 @@ Partner labs use different identifiers for insurance companies. Junction standar
 ]
 ```
 
-## Check insurance availability
+## Check Insurance Availability
 
-Not every lab account, state, or test supports commercial insurance. Review the [billing types configured for the lab account](/lab/overview/lab-accounts#billing-types), then call [Area Info](/api-reference/lab-testing/area-info) for the patient's zip code and confirm that the intended lab includes `commercial_insurance` in `supported_bill_types`.
+Not every lab account, state, or test supports commercial insurance. Review the [billing types configured for the lab account](/lab/overview/lab-accounts#billing-types), then call [Area Info](/api-reference/lab-testing/area-info) for the patient's ZIP code and confirm that the intended lab includes `commercial_insurance` in `supported_bill_types`.
 
 If you intend to use a specific lab account, pass its `lab_account_id` to Area Info and provide the same [`lab_account_id`](/api-reference/lab-testing/create-order#body-lab-account-id-one-of-0) when creating the order. This ensures the availability check uses that account's billing configuration.
 
@@ -112,7 +114,7 @@ If you intend to use a specific lab account, pass its `lab_account_id` to Area I
 }
 ```
 
-## Create the order
+## Create the Order
 
 Create the order for the same `user_id` used to create the insurance. Include all fields required for a standard order, then set:
 
@@ -123,11 +125,11 @@ Create the order for the same `user_id` used to create the insurance. Include al
 }
 ```
 
-### Billing type
+### Billing Type
 
 Orders use `client_bill` by default. Set `billing_type` to `commercial_insurance` to use the user's latest primary insurance record.
 
-### Diagnosis codes
+### Diagnosis Codes
 
 <Warning>
 Order creation checks only that diagnosis codes exist and are active. It does not check for conflicting code combinations. Call [Validate ICD Codes](/api-reference/lab-testing/insurance/validate-icd-codes) before [Create Order](/api-reference/lab-testing/create-order) to perform these additional checks.
@@ -167,12 +169,12 @@ A code set that passes validation returns:
 
 The validation endpoint returns HTTP 200 even when the codes fail validation. An HTTP 200 alone is not enough to proceed with ordering.
 
-#### Validation errors and warnings
+#### Validation Errors and Warnings
 
 The examples below illustrate validation results, not recommendations about which diagnoses to use.
 
 <AccordionGroup>
-<Accordion title="Unknown or inactive codes">
+<Accordion title="Unknown or Inactive Codes">
 
 Codes that are missing or inactive in Junction's catalog appear in `errors`. For example, validating `G93.3`, a parent category that requires a more specific code, returns:
 
@@ -188,7 +190,7 @@ Codes that are missing or inactive in Junction's catalog appear in `errors`. For
 Have the ordering clinician select the appropriate complete code for the documented diagnosis, then validate the updated list.
 
 </Accordion>
-<Accordion title="Missing primary diagnosis">
+<Accordion title="Missing Primary Diagnosis">
 
 A set containing only secondary-only codes requires an underlying primary diagnosis. For example, validating `G63` alone returns:
 
@@ -204,7 +206,7 @@ A set containing only secondary-only codes requires an underlying primary diagno
 Have the ordering clinician review the underlying diagnosis before changing the code list.
 
 </Accordion>
-<Accordion title="Conflicting code combinations">
+<Accordion title="Conflicting Code Combinations">
 
 **Excludes1** is an ICD-10-CM coding instruction indicating that two diagnosis codes generally should not be reported together. An exception applies when the diagnoses represent unrelated conditions, which requires clinical or coding review.
 
@@ -230,7 +232,7 @@ For example, validating `G93.32` and `R53.82` together returns:
 Both codes can be individually active while their combination fails validation. Have the ordering clinician or coder review the combination and determine whether it should be changed or an exception applies. If the code list changes, validate it again. A combination covered by an Excludes1 instruction will still be flagged even when a clinician determines that the conditions are unrelated.
 
 </Accordion>
-<Accordion title="Warnings without validation failure">
+<Accordion title="Warnings Without Validation Failure">
 
 **Excludes2** is an ICD-10-CM coding instruction indicating that one diagnosis does not include the other condition. A patient can have both conditions, and both codes may be reported together when appropriate.
 
@@ -256,7 +258,7 @@ Review warnings with the ordering clinician before proceeding.
 </Accordion>
 </AccordionGroup>
 
-## Common errors
+## Common Errors
 
 Junction rejects a commercial insurance order when:
 
@@ -267,7 +269,7 @@ Junction rejects a commercial insurance order when:
 - `icd_codes` contains more than 12 codes on a Quest or Sonora Quest order. Create Order returns `400` with `A maximum of 12 ICD codes can be submitted for Quest orders`.
 - The user does not have patient demographics or a primary insurance record.
 
-## Medicare and Medicaid location inference
+## Medicare and Medicaid Location Inference
 
 <FeatureBeta />
 
