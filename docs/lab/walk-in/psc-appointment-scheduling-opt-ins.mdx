@@ -12,7 +12,7 @@ Junction maintains an availability cache containing the next 21 days of availabi
 [PSC Appointment Availability](/api-reference/lab-testing/psc-scheduling/appointment-psc-availability) uses the cache by default for providers that support it (Quest, Sonora Quest, and Labcorp). Junction serves cached availability when:
 
 1. Every requested location has a cache entry.
-2. Each entry is less than 15 minutes old.
+2. Each entry is less than two hours old for Quest and Sonora Quest, or less than 15 minutes old for Labcorp.
 
 If the cache cannot fulfill the request, Junction requests availability from the PSC appointment provider. Set `allow_stale` to `false` to always request live availability from the provider.
 
