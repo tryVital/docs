@@ -54,7 +54,7 @@ Use the patient's state of residence to look up each panel. If you don't know th
 For each valid match, sum `amount_minor` across the [matching variant](/checkout/managing-quotes#match-a-price-to-the-patient)'s `line_items` to get the [panel's pre-tax subtotal](/checkout/how-pricing-works#how-junction-builds-a-quote) in US cents. This includes any physician fee. Label the price as pre-tax. Junction calculates sales tax at checkout using each patient's residential address.
 
 <Tip>
-  If Junction receives the lab fee, you can also cache a [quote without a collection network](/checkout/managing-quotes#choose-a-walk-in-collection-network) for patients who haven't chosen a location. Junction uses the highest available draw fee. Once the patient picks a network, show the cached price for that network. If the lab or your organization receives the lab fee, each quote requires a network.
+  If Junction receives the lab fee, you can also cache a [quote requested without a network](/checkout/managing-quotes#choose-a-walk-in-collection-network) for patients who haven't chosen a location. Junction uses the highest available draw fee. Use that quote only for networks listed in its variants. Create a new quote to cover a newly available network. If the lab or your organization receives the lab fee, each quote requires a network.
 </Tip>
 
 ## Use the displayed price at checkout

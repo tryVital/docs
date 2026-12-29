@@ -51,11 +51,16 @@ If the lab or your organization receives the lab fee, `walk_in_collection_networ
 | Chose a Patient Service Center | Pass its network in `walk_in_collection_networks` to use that network's draw fee. |
 | Hasn't chosen a location | If Junction receives the lab fee, you can omit the network. Junction uses the highest draw fee available to your team for that lab and state. Refine the quote once the patient chooses a network. |
 
+Junction returns one variant per covered walk-in network. A network without a draw price is excluded. If you request that network explicitly, or none of the eligible networks has a price, quote creation returns HTTP 422.
+
+All networks on the quote share the same subtotal. For example, if Quest has a draw price and MOMS doesn't, the quote covers only Quest. If MOMS becomes available later, create a new quote to use it.
+
 ### Handle changes before checkout
 
 | What changed? | What to do |
 | --- | --- |
-| Priority or walk-in collection network | [Refine the quote](/api-reference/checkout/quotes/refine-quote). You can add or replace a network. |
+| Priority or selection of a network listed on the quote | [Refine the quote](/api-reference/checkout/quotes/refine-quote). Selecting one listed network reprices the draw for that network. |
+| The patient chooses a network outside the quote | Create a new quote. Refinement returns HTTP 422 for a network outside the saved set. |
 | Panel, lab account, state, collection method, or addendum | Create a new quote. Also create a new quote to remove a network. |
 | The quote expired or Junction reports it as stale | Create a new quote using the patient's current selections. |
 
@@ -63,7 +68,7 @@ Refining a quote returns a new quote with its own ID and expiration. Its `parent
 
 ## Match a price to the patient
 
-Each entry in `variants` pairs a set of `conditions` with its own `line_items`. For both dynamic and static quotes, check that the patient's state appears in `conditions.us_states` and that `collection_method` and `lab_service_tier` match the selection. The tier is `standard` or `priority`. If `collection_network` is set, check the patient's network too.
+Each entry in `variants` pairs a set of `conditions` with its own `line_items`. For both dynamic and static quotes, check that the patient's state appears in `conditions.us_states` and that `collection_method` and `lab_service_tier` match the selection. The tier is `standard` or `priority`. For a walk-in visit, match `conditions.collection_network` to the patient's selected network. Before site selection, you can display the shared price from any one of the quote's walk-in variants.
 
 Sum `amount_minor` across **only the matching variant's line items** for the [pre-tax subtotal](/checkout/how-pricing-works). If no variant matches, get a matching quote before starting checkout. Pass the quote's `id` as `quote_id`.
 

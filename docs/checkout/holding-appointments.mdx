@@ -22,7 +22,7 @@ Labcorp and MOMS locations don't support appointment holds during checkout. For 
     In production, show times in the collection location's time zone. [Quest Sandbox appointments](/lab/overview/sandbox#quest-psc-appointments) use `America/New_York` for every location.
   </Step>
   <Step title="Check the slot against the quote">
-    The appointment must start after the checkout payment deadline. If the quote lists a collection network, the slot must belong to that network. [Refine a dynamic quote](/api-reference/checkout/quotes/refine-quote) if the patient switches networks and show them the updated price.
+    The appointment must start after the checkout payment deadline. The slot must belong to a network listed on the quote. You can [refine a dynamic quote](/api-reference/checkout/quotes/refine-quote) to a listed network. For a different network, create a new quote and show the patient the updated price.
   </Step>
   <Step title="Include the slot at checkout">
     Pass the selected slot's `booking_key` and `appointment_notes` in `appointment` when you [create the checkout session](/api-reference/checkout/checkout-sessions/create-checkout-session). Notes are required. Send an empty string if there are none, or up to 1,000 characters.
