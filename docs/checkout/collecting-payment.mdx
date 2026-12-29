@@ -20,6 +20,8 @@ Your team needs an [active payout account](/checkout/payout-accounts) to [create
 | Request field | What to send |
 | --- | --- |
 | `quote_id` | The ID of a valid quote for the patient's selections. If you [cache catalog prices](/checkout/caching-quotes#use-the-displayed-price-at-checkout), check how much time remains before the quote expires. |
+| `collection_network` | Required. Send the [selected variant](/checkout/managing-quotes#match-a-price-to-the-patient)'s walk-in network or home provider, even for a single option or a session with an appointment. |
+| `collection_method` | Send the variant's method, such as `walk_in_test`. Required if the network matches more than one method. |
 | `user_id` | The patient's Junction user ID. |
 | `patient_details` | The patient's personal and contact information. |
 | `patient_address` | The patient's residential address for [sales tax](/checkout/sales-tax). If the state falls outside the selected variant's `conditions.us_states`, [select or create a matching quote](/checkout/managing-quotes). |
@@ -35,6 +37,18 @@ Send a unique `X-Idempotency-Key` header for each checkout attempt. Reuse it whe
 | `payment` | Check `payment.flow`. Hosted checkout returns `checkout_url`. The Stripe Elements SDK uses `publishable_key` and `client_secret`. |
 
 To retrieve payment details again while the session is unpaid, call [Get Checkout Session](/api-reference/checkout/checkout-sessions/get-checkout-session) with `include_payment=true`. The default is `false`. In webhooks, `payment` is null.
+
+## Simulate payment in Sandbox
+
+To test payment without a browser or a shared payment token (SPT), call this endpoint from your backend before `pay_before`. Use the ID of your team's unpaid Sandbox session. No request body is needed.
+
+```bash
+curl --fail-with-body -X POST \
+  "https://api.sandbox.us.junction.com/checkout/v1/session/${session_id:?Set the session ID}/simulate_payment" \
+  -H "X-Vital-API-Key: ${JUNCTION_API_KEY:?Set your Sandbox API key}"
+```
+
+Junction confirms the session's existing test PaymentIntent with Stripe's `pm_card_visa` test card and returns the current session. [Check order placement](#check-order-placement) as usual. This endpoint is unavailable in production.
 
 ## Hosted checkout
 

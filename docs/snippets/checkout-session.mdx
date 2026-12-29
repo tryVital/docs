@@ -1,4 +1,4 @@
-Once the patient accepts the price, your backend passes the quote's `id` as `quote_id` to [Create Checkout Session](/api-reference/checkout/checkout-sessions/create-checkout-session). This example uses a fictional adult patient in California. The Sandbox address must match the quote's state.
+Once the patient accepts the price, your backend passes the quote's `id` as `quote_id` to [Create Checkout Session](/api-reference/checkout/checkout-sessions/create-checkout-session). Send the accepted variant's `collection_network` and include `collection_method` if the network alone is ambiguous. This example uses a fictional adult patient in California who chose Quest. The Sandbox address must match the quote's state.
 
 The example generates a new `X-Idempotency-Key` for each checkout attempt. If the request times out, retry with the **same key and request body**. The optional `appointment` field lets you [hold a time slot](/checkout/holding-appointments) during checkout.
 
@@ -11,6 +11,8 @@ session_body=$(jq -n \
   --arg quote_id "${quote_id:?Check the quote response}" \
   --arg user_id "${JUNCTION_USER_ID:?Set JUNCTION_USER_ID}" '{
     quote_id: $quote_id,
+    collection_network: "quest",
+    collection_method: "walk_in_test",
     user_id: $user_id,
     patient_details: {
       first_name: "Alex", last_name: "Example", dob: "1990-01-15",
@@ -40,6 +42,7 @@ from junction import (
 attempt_key = str(uuid4())
 session = client.checkout.create_checkout_session(
     quote_id=quote.id,
+    collection_network="quest",
     user_id=user_id,
     idempotency_key=attempt_key,
     patient_details=PatientDetailsWithValidation(
@@ -63,6 +66,7 @@ if session.payment and session.payment.flow == "hosted_checkout":
 const attemptKey = randomUUID();
 const session = await client.checkout.createCheckoutSession({
   quoteId: quote.id,
+  collectionNetwork: "quest",
   userId,
   idempotencyKey: attemptKey,
   patientDetails: {
@@ -84,6 +88,7 @@ if (session.payment?.flow === "hosted_checkout") {
 ```go Go
 attemptKey := uuid.NewString()
 session, err := api.Checkout.CreateCheckoutSession(ctx, &junction.CreateCheckoutSessionBody{
+    CollectionNetwork: junction.WalkInCollectionNetworkSlugQuest,
     QuoteId: quote.Id, UserId: userID, IdempotencyKey: &attemptKey,
     PatientDetails: &junction.PatientDetailsWithValidation{
         FirstName: "Alex", LastName: "Example", Dob: "1990-01-15",
@@ -108,6 +113,7 @@ if session.Payment != nil && session.Payment.HostedCheckout != nil {
 var attemptKey = UUID.randomUUID().toString();
 var session = client.checkout().createCheckoutSession(CreateCheckoutSessionBody.builder()
     .quoteId(quote.getId())
+    .collectionNetwork(WalkInCollectionNetworkSlug.QUEST)
     .userId(userId)
     .payment(CheckoutSessionPayment.builder()
         .flow(CheckoutSessionPaymentFlow.HOSTED_CHECKOUT).build())
@@ -127,4 +133,4 @@ session.getPayment().flatMap(p -> p.getHostedCheckout()).ifPresent(p ->
 
 </CodeGroup>
 
-The example saves the session ID, prints the payment deadline (`pay_before`) and checkout URL, then stops. In Sandbox, you can play the patient's role by opening the link in a browser before the deadline and paying with a [Stripe test card](https://docs.stripe.com/testing#cards). Junction places the order after authorization. This example omits [return URLs](/checkout/collecting-payment#hosted-checkout), so the patient stays on Junction's confirmation page.
+The example saves the session ID, prints the payment deadline (`pay_before`) and checkout URL, then stops. You can [simulate payment in Sandbox](/checkout/collecting-payment#simulate-payment-in-sandbox) or play the patient's role by opening the link in a browser before the deadline and paying with a [Stripe test card](https://docs.stripe.com/testing#cards). Junction places the order after authorization. This example omits [return URLs](/checkout/collecting-payment#hosted-checkout), so the patient stays on Junction's confirmation page.
