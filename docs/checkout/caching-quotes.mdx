@@ -17,11 +17,11 @@ For catalog panels with a known panel ID, we recommend refreshing **dynamic quot
 
 ## Refresh known panels daily
 
-Suppose you offer 12 panels in three states, each with one collection network, standard priority, and the same addendum. Your daily job creates 36 quotes, one per panel per state. When a California patient opens your catalog, you can display all 12 California prices from your cache.
+Suppose you offer 12 panels across California, Texas, and Washington with standard priority and the same addendum. Your daily job can create **12 quotes**, one per panel. Each quote holds the available collection options and prices for all three states.
 
 Run the job once before publishing your catalog and then once a day.
 
-1. For each active panel ID, build a request with that ID in `order_set.lab_test_id` and `order_set.type` set to `single_lab_test` for every state and configuration you offer.
+1. For each active panel, set `order_set.lab_test_id` to its ID and `order_set.type` to `single_lab_test`. Include networks and providers in `collection_options`. Omit `us_state` to price every state the panel's lab account allows for upfront payment. To request a subset, send a list such as `["CA", "TX", "WA"]`. All requested states must be eligible.
 2. Call [Create Quote](/api-reference/checkout/quotes/create-quote) for each request, even if yesterday's quote is still valid.
 3. After each successful response, replace the cached `id`, `order_set`, `variants`, and `expires_at` together. This keeps the displayed price paired with the quote ID you'll use at checkout.
 
@@ -32,7 +32,7 @@ Keep a separate cache for each team and environment. Within it, use the full [Cr
 | Catalog choice | Fields to match |
 | --- | --- |
 | Panel and lab account | The full `order_set` and the top-level `lab_account_id`, if supplied |
-| Patient's state of residence | `us_state` |
+| States requested | `us_state` as one state or a list. Treat `null` and omission as all states eligible for upfront payment on the selected account. |
 | Collection options | All requested `method` and `network` pairs in `collection_options` |
 | Standard or priority service | `priority` |
 | Your service fees | `checkout_addendum_id`, if any |
@@ -49,12 +49,12 @@ Dynamic quotes expire after seven days. A daily refresh gives you time to retry 
 
 ## Show prices while patients browse
 
-Use the patient's state of residence to look up each panel. If you don't know their state yet, ask for it before showing a state-specific price.
+Find each panel's variants whose `conditions.us_states` include the patient's state of residence. If you don't know their state yet, ask for it before showing a price. Leave out any options that lack a price in that state.
 
 For each valid match, sum `amount_minor` across the [matching variant](/checkout/managing-quotes#match-a-price-to-the-patient)'s `line_items` to get the [panel's pre-tax subtotal](/checkout/how-pricing-works#how-junction-builds-a-quote) in US cents. This includes any physician fee. Label the price as pre-tax. Junction calculates sales tax at checkout using each patient's residential address.
 
 <Tip>
-  A single quote can cover [several collection options](/checkout/managing-quotes#choose-collection-options). Store every returned variant and show its own subtotal. If the quote omits an option, leave that price unavailable until a fresh quote includes it.
+  A single quote can cover [several collection options](/checkout/managing-quotes#choose-collection-options). Store every returned variant and show the subtotal for each option available in the patient's state. If the quote omits an option there, leave that price unavailable until a fresh quote includes it.
 </Tip>
 
 ## Use the displayed price at checkout
