@@ -26,7 +26,7 @@ Quotes show pre-tax prices. Junction calculates applicable sales tax at checkout
 | `lab_account_id` (optional) | To use your own lab account, send its ID at the top level of the request. |
 | `collection_options` | Include at least one [collection option](#choose-collection-options). Each entry pairs a `method` with a `network`. |
 | `priority` | `true` for a priority order or `false` for a standard order. |
-| `us_states` or `us_state` | Send a nonempty list of state codes in `us_states`, or a single code in `us_state`. Choose exactly one field. |
+| `us_state` (optional) | Send one state code, such as `"CA"`, or a nonempty list, such as `["CA", "TX"]`. Omit the field or send `null` to price every supported state. |
 | `checkout_addendum_id` (optional) | The ID of an approved [addendum](/checkout/addendums) to include your fees. |
 
 | Response field | What to do |
@@ -63,7 +63,7 @@ For example, a team that uses GetLabs can request walk-in and home prices for a 
     {"method": "walk_in_test", "network": "moms"},
     {"method": "at_home_phlebotomy", "network": "getlabs"}
   ],
-  "us_states": ["CA", "TX", "WA"],
+  "us_state": ["CA", "TX", "WA"],
   "priority": false
 }
 ```

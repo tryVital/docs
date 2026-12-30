@@ -21,7 +21,7 @@ Suppose you offer 12 panels across California, Texas, and Washington with standa
 
 Run the job once before publishing your catalog and then once a day.
 
-1. For each active panel, set `order_set.lab_test_id` to its ID and `order_set.type` to `single_lab_test`. Include the states in `us_states` and the networks and providers in `collection_options`.
+1. For each active panel, set `order_set.lab_test_id` to its ID and `order_set.type` to `single_lab_test`. Include networks and providers in `collection_options`. Set `us_state` to `["CA", "TX", "WA"]` for these three states or omit it to price all supported states.
 2. Call [Create Quote](/api-reference/checkout/quotes/create-quote) for each request, even if yesterday's quote is still valid.
 3. After each successful response, replace the cached `id`, `order_set`, `variants`, and `expires_at` together. This keeps the displayed price paired with the quote ID you'll use at checkout.
 
@@ -32,7 +32,7 @@ Keep a separate cache for each team and environment. Within it, use the full [Cr
 | Catalog choice | Fields to match |
 | --- | --- |
 | Panel and lab account | The full `order_set` and the top-level `lab_account_id`, if supplied |
-| States requested | `us_states` or `us_state` |
+| States requested | `us_state` as one state or a list. Treat `null` and omission as all supported states. |
 | Collection options | All requested `method` and `network` pairs in `collection_options` |
 | Standard or priority service | `priority` |
 | Your service fees | `checkout_addendum_id`, if any |
