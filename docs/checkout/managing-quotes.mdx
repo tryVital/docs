@@ -11,7 +11,7 @@ import FeatureBeta from '/snippets/feature-beta.mdx';
 
 | Quote type | How you get a quote | Example of reuse |
 | --- | --- | --- |
-| [Dynamic](#create-a-dynamic-quote) | The [Quote API](/api-reference/checkout/quotes/create-quote) instantly prices a single lab test for the selected state and collection options. | Two California patients select the same Quest walk-in panel from your catalog. Use the [cached quote](/checkout/caching-quotes) for both checkouts. |
+| [Dynamic](#create-a-dynamic-quote) | The [Quote API](/api-reference/checkout/quotes/create-quote) prices one panel across the states and collection options you request. | Patients in California and Washington choose the same Quest panel. Use the same [cached quote](/checkout/caching-quotes) and show each patient their state's price. |
 | [Static](#reuse-a-static-quote) | Junction preloads quotes for your organization based on your contract. | Two California patients select the same contracted panel. Use the panel's preconfigured California quote for both checkouts. |
 
 Quotes show pre-tax prices. Junction calculates applicable sales tax at checkout based on each patient's residential address.
@@ -26,7 +26,7 @@ Quotes show pre-tax prices. Junction calculates applicable sales tax at checkout
 | `lab_account_id` (optional) | To use your own lab account, send its ID at the top level of the request. |
 | `collection_options` | Include at least one [collection option](#choose-collection-options). Each entry pairs a `method` with a `network`. |
 | `priority` | `true` for a priority order or `false` for a standard order. |
-| `us_state` | The two-letter code for the patient's state of residence, such as `CA` for California. |
+| `us_states` or `us_state` | Send a nonempty list of state codes in `us_states`, or a single code in `us_state`. Choose exactly one field. |
 | `checkout_addendum_id` (optional) | The ID of an approved [addendum](/checkout/addendums) to include your fees. |
 
 | Response field | What to do |
@@ -50,7 +50,7 @@ Request each option you want the patient to compare. If the patient has already 
 | `walk_in_test` | The operator of the Patient Service Center (PSC). Use `quest`, `sonora_quest`, `labcorp`, `bioreference`, or `moms`. Availability depends on the lab, team, and state. |
 | `at_home_phlebotomy` | Your team's home visit provider, `getlabs` or `travalab`. Your team needs at-home collection enabled. |
 
-For example, a team that uses GetLabs can request two walk-in prices and a home visit for the same panel. Replace the example panel ID with yours.
+For example, a team that uses GetLabs can request walk-in and home prices for a panel in three states. Replace the example panel ID with yours.
 
 ```json
 {
@@ -63,12 +63,14 @@ For example, a team that uses GetLabs can request two walk-in prices and a home 
     {"method": "walk_in_test", "network": "moms"},
     {"method": "at_home_phlebotomy", "network": "getlabs"}
   ],
-  "us_state": "CA",
+  "us_states": ["CA", "TX", "WA"],
   "priority": false
 }
 ```
 
-Junction returns one variant per eligible option with a draw price. For example, if MOMS has no draw price, the quote can still include Quest and GetLabs. Show each returned option with its own pre-tax subtotal. A network added later needs a new quote.
+Junction returns one price for each eligible combination of state, method, and network. The same network can appear in several variants. For example, one Quest variant might cover California and Texas, and another might cover Washington at a different price. Check `conditions.us_states` before showing a price.
+
+If MOMS has no draw price in Texas, the quote can still include Quest and GetLabs there. A network added later needs a new quote.
 
 An empty list, duplicate options, an invalid method and network pair, or no eligible priced option returns HTTP 422. Junction never substitutes another provider.
 
@@ -79,7 +81,8 @@ An empty list, duplicate options, an invalid method and network pair, or no elig
 | The patient chooses a listed option | Use its price and the same quote ID. |
 | Change priority or narrow the quote to one listed walk-in network | [Refine the quote](/api-reference/checkout/quotes/refine-quote). Each remaining variant keeps its quoted draw fee. |
 | The patient chooses a network outside the quote | Create a new quote. Refinement returns HTTP 422 for a network outside the saved set. |
-| Panel, lab account, state, an unlisted collection method, or addendum | Create a new quote. Also create a new quote to reopen the choice after narrowing it. |
+| The patient's state changes | Find the variant that covers the new state and chosen option. Show its price. If none matches, create a new quote. |
+| Panel, lab account, an unlisted collection method, or addendum | Create a new quote. Also create a new quote to reopen the choice after narrowing it. |
 | The quote expired or Junction reports it as stale | Create a new quote using the patient's current selections. |
 
 Refining a quote returns a new quote with its own ID and expiration. Its `parent_id` points to the original quote. Show the updated subtotal and use the new ID at checkout.

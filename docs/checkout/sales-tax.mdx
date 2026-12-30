@@ -21,7 +21,7 @@ Junction must approve your addendum before you can use it to generate quotes. Ge
 
 When you [create a checkout session](/api-reference/checkout/checkout-sessions/create-checkout-session), send the patient's residential address in `patient_address`. The state must appear in the [selected variant](/checkout/managing-quotes#match-a-price-to-the-patient)'s `conditions.us_states`. If it differs, [select or create a matching quote](/checkout/managing-quotes) before starting checkout.
 
-You can [reuse a valid quote](/checkout/caching-quotes) across patients with matching selections in the same state. Junction calculates tax separately for each checkout, so patients with the same quote can have different totals.
+You can [reuse a valid quote](/checkout/caching-quotes) across patients in different states. For each patient, select the variant that covers their state and collection option. Junction calculates tax separately for each checkout, so patients with the same quote can have different totals.
 
 ## What the patient pays
 
