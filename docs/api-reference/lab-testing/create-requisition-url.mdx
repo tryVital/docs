@@ -5,6 +5,7 @@ openapi: "POST /v3/order/{order_id}/create_requisition_url"
 ---
 
 import LabPdfDownload from '/snippets/lab-pdf-download.mdx';
+import LabPdfResponse from '/snippets/lab-pdf-response.mdx';
 
 Request the link once the requisition is ready. If the form is unavailable, the request can return `404`. Junction doesn't create requisitions for [imported orders](/lab/workflow/importing-order).
 
@@ -82,3 +83,5 @@ fmt.Println("Link expires at", link.ExpiresAt)
 ```
 
 </RequestExample>
+
+<LabPdfResponse />

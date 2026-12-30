@@ -3,11 +3,11 @@ title: "Read Result Fields"
 description: "Retrieve lab test results in two formats: raw PDF reports from partner labs and structured JSON data through the Junction API."
 ---
 
+import LabPdfDownload from '/snippets/lab-pdf-download.mdx';
+
 Retrieve the structured result for each order. If the lab supplies a PDF, you can also download its report.
 
 ## PDF Results
-
-Send an authenticated request for the report you need.
 
 | Report | Request |
 | --- | --- |
@@ -23,7 +23,7 @@ curl --request POST \
      --header 'x-vital-api-key: YOUR_API_KEY'
 ```
 
-Download the PDF from `file_url` before `expires_at`. Treat this URL as sensitive. It works without an API key. Request a new link if it expires.
+<LabPdfDownload />
 
 Some labs supply a PDF only when the final report is ready. If there's no PDF yet, check [the structured results](/api-reference/lab-testing/results/get-results).
 

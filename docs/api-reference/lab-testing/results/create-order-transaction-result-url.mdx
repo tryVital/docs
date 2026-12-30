@@ -5,6 +5,7 @@ openapi: "POST /v3/order_transaction/{transaction_id}/create_result_url"
 ---
 
 import LabPdfDownload from '/snippets/lab-pdf-download.mdx';
+import LabPdfResponse from '/snippets/lab-pdf-response.mdx';
 
 Your team needs access to combined results. Use `order_transaction.id` from [Get Order](/api-reference/lab-testing/get-order) as `transaction_id`. Junction skips orders without a PDF and returns `404` if there are no PDFs to combine.
 
@@ -82,3 +83,5 @@ fmt.Println("Link expires at", link.ExpiresAt)
 ```
 
 </RequestExample>
+
+<LabPdfResponse />

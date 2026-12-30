@@ -3,6 +3,8 @@ title: "Get Collection Instructions"
 description: "Find collection guides for eligible Mobile Phlebotomy and on-site collection orders. Check which tests the PDF covers."
 ---
 
+import LabPdfDownload from '/snippets/lab-pdf-download.mdx';
+
 A collection guide is a PDF for phlebotomists or clinical staff collecting and preparing specimens. It's separate from the requisition and from the [draw estimate](/lab/at-home-phlebotomy/ordering) that Junction may require before accepting a Mobile Phlebotomy order.
 
 Guides are available for eligible `at_home_phlebotomy` and `on_site_collection` orders. [Contact Junction support](/home/getting-support) to enable collection instructions and PDF access.
@@ -13,7 +15,7 @@ For a patient's draw, use the order ID to [request the order's guide](/api-refer
 
 To review a saved panel before ordering, [request the panel's guide](/api-reference/lab-testing/create-lab-test-collection-instruction-url) with the lab test ID. If you only need the estimated tube count, [get the panel's collection requirements](/api-reference/lab-testing/lab-test-collection-instructions).
 
-Both PDF endpoints return a temporary link. Download the PDF from `file_url` before `expires_at`. If the link expires, request a new one.
+<LabPdfDownload />
 
 <a id="labcorp" />
 

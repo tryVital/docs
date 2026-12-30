@@ -1,12 +1,5 @@
-Download the PDF from `file_url` before `expires_at`. Anyone with the link can download the file without an API key. Keep it private and request a new link if it expires.
+The `file_url` in the response contains a secret that expires after five minutes. Anyone with the URL can download the PDF until `expires_at`. If the link expires, request a new one.
 
-<ResponseExample>
+Authenticate the `POST` request that creates the link. **Do not send your [Team API Key](/api-details/junction-api#authentication) or any other credentials when downloading the PDF.**
 
-```json Response
-{
-  "file_url": "https://example.com/download/report.pdf?signature=REDACTED",
-  "expires_at": "2027-01-15T15:00:00Z"
-}
-```
-
-</ResponseExample>
+Once your backend verifies that the user can access the PDF, it can return `file_url` to your frontend. The user's browser can download the PDF directly, so your backend doesn't need to proxy the file.
