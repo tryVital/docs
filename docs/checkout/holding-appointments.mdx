@@ -7,7 +7,7 @@ import FeatureBeta from '/snippets/feature-beta.mdx';
 
 <FeatureBeta />
 
-<Info>At-home phlebotomy support is coming soon.</Info>
+<Info>This guide covers walk-in appointment holds.</Info>
 
 An appointment hold lets a patient choose a collection time before paying. Junction requests the slot when you create the checkout session and attaches it to the order after payment authorization. For walk-in testing, patients can also check out without an appointment.
 
@@ -22,7 +22,7 @@ Labcorp and MOMS locations don't support appointment holds during checkout. For 
     In production, show times in the collection location's time zone. [Quest Sandbox appointments](/lab/overview/sandbox#quest-psc-appointments) use `America/New_York` for every location.
   </Step>
   <Step title="Check the slot against the quote">
-    The appointment must start after the checkout payment deadline. If the quote lists a collection network, the slot must belong to that network. [Refine a dynamic quote](/api-reference/checkout/quotes/refine-quote) if the patient switches networks and show them the updated price.
+    The appointment must start after the checkout payment deadline. The slot must match the `collection_network` you send when creating the session. Show the patient that variant's price. If the network isn't on the quote, create a new quote.
   </Step>
   <Step title="Include the slot at checkout">
     Pass the selected slot's `booking_key` and `appointment_notes` in `appointment` when you [create the checkout session](/api-reference/checkout/checkout-sessions/create-checkout-session). Notes are required. Send an empty string if there are none, or up to 1,000 characters.
@@ -86,5 +86,7 @@ Labcorp and MOMS locations don't support appointment holds during checkout. For 
 | `failed` | Empty | The slot was unavailable or the hold was released. Check the session status before offering a new time. |
 
 If checkout expires or is cancelled, Junction releases the hold. For a new attempt, refresh availability before asking the patient to choose again.
+
+After payment, the order stays with the purchased network, even if another quoted network costs the same. Include `order_id` when you search for a first appointment or rebook after cancellation.
 
 Once the appointment is attached, use the [appointment management endpoints](/lab/walk-in/psc-appointment-scheduling#appointment-endpoints) to retrieve, reschedule, or cancel a PSC visit.
