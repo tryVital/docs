@@ -33,7 +33,7 @@ Keep a separate cache for each team and environment. Within it, use the full [Cr
 | --- | --- |
 | Panel and lab account | The full `order_set` and the top-level `lab_account_id`, if supplied |
 | Patient's state of residence | `us_state` |
-| Collection method and network | `modality` and `walk_in_collection_networks`, including whether a network was selected |
+| Collection options | All requested `method` and `network` pairs in `collection_options` |
 | Standard or priority service | `priority` |
 | Your service fees | `checkout_addendum_id`, if any |
 
@@ -54,7 +54,7 @@ Use the patient's state of residence to look up each panel. If you don't know th
 For each valid match, sum `amount_minor` across the [matching variant](/checkout/managing-quotes#match-a-price-to-the-patient)'s `line_items` to get the [panel's pre-tax subtotal](/checkout/how-pricing-works#how-junction-builds-a-quote) in US cents. This includes any physician fee. Label the price as pre-tax. Junction calculates sales tax at checkout using each patient's residential address.
 
 <Tip>
-  If Junction receives the lab fee, you can also cache a [quote requested without a network](/checkout/managing-quotes#choose-a-walk-in-collection-network) for patients who haven't chosen a location. Cache all returned variants and show a separate subtotal for each network. Create a new quote to cover a newly available network. If the lab or your organization receives the lab fee, each quote requires a network.
+  A single quote can cover [several collection options](/checkout/managing-quotes#choose-collection-options). Store every returned variant and show its own subtotal. If the quote omits an option, leave that price unavailable until a fresh quote includes it.
 </Tip>
 
 ## Use the displayed price at checkout
