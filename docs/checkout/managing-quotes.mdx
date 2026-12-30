@@ -32,7 +32,7 @@ Quotes show pre-tax prices. Junction calculates applicable sales tax at checkout
 | Response field | What to do |
 | --- | --- |
 | `id` | Save the quote ID. When the patient accepts the price, pass it as `quote_id` to [create a checkout session](/api-reference/checkout/checkout-sessions/create-checkout-session). |
-| `expires_at` | Check that the quote is still valid. Dynamic quotes expire after seven days. Checkout has its own payment deadline, `pay_before`. |
+| `expires_at` | New dynamic quotes expire after 30 days, including quotes created by refinement. Use the returned timestamp to check validity. Checkout has its own payment deadline, `pay_before`. |
 | `order_set` | Check the returned `lab_test_id` and `lab_test_version`. For a template-managed panel, `lab_test_template_id` identifies the template. |
 | `variants` | Find the [matching price](#match-a-price-to-the-patient) and show its pre-tax subtotal. |
 | `payout_tier` | The [payout tier](/checkout/payouts#how-the-tier-affects-a-quote) used to price your payout, such as `standard` or `instant`. This can be `null` if there's no payout fee. |
