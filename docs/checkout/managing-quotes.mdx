@@ -26,7 +26,7 @@ Quotes show pre-tax prices. Junction calculates applicable sales tax at checkout
 | `lab_account_id` (optional) | To use your own lab account, send its ID at the top level of the request. |
 | `collection_options` | Include at least one [collection option](#choose-collection-options). Each entry pairs a `method` with a `network`. |
 | `priority` | `true` for a priority order or `false` for a standard order. |
-| `us_state` (optional) | Send one state code, such as `"CA"`, or a nonempty list, such as `["CA", "TX"]`. Omit the field or send `null` to price every supported state. |
+| `us_state` (optional) | Send one state code, such as `"CA"`, or a nonempty list, such as `["CA", "TX"]`. Omit the field or send `null` to price every state the selected lab account allows for upfront payment. |
 | `checkout_addendum_id` (optional) | The ID of an approved [addendum](/checkout/addendums) to include your fees. |
 
 | Response field | What to do |
@@ -70,7 +70,9 @@ For example, a team that uses GetLabs can request walk-in and home prices for a 
 
 Junction returns one price for each eligible combination of state, method, and network. The same network can appear in several variants. For example, one Quest variant might cover California and Texas, and another might cover Washington at a different price. Check `conditions.us_states` before showing a price.
 
-If MOMS has no draw price in Texas, the quote can still include Quest and GetLabs there. A network added later needs a new quote.
+If the lab account allows upfront payment in California and Texas only, asking for California and Washington together returns HTTP 422. Junction rejects the whole request before pricing. An account with no eligible states also returns HTTP 422.
+
+Within an eligible state, an option can still lack a price. If MOMS has no draw price in Texas, the quote can still include Quest and GetLabs there. A network added later needs a new quote.
 
 An empty list, duplicate options, an invalid method and network pair, or no eligible priced option returns HTTP 422. Junction never substitutes another provider.
 
@@ -91,7 +93,9 @@ Refining a quote returns a new quote with its own ID and expiration. Its `parent
 
 Each entry in `variants` pairs a set of `conditions` with its own `line_items`. For both dynamic and static quotes, check that the patient's state appears in `conditions.us_states` and that `collection_method` and `lab_service_tier` match the selection. The tier is `standard` or `priority`. Match `conditions.collection_network` to the patient's selected walk-in network or home provider.
 
-Sum `amount_minor` across **only the matching variant's line items** for the [pre-tax subtotal](/checkout/how-pricing-works). If no variant matches, get a matching quote before starting checkout. When you [create a session](/checkout/collecting-payment#create-a-session), send `quote_id` and `collection_network` even if there is only one variant. Include `collection_method` if the network matches more than one method.
+Sum `amount_minor` across **only the matching variant's line items** for the [pre-tax subtotal](/checkout/how-pricing-works). Even on the same network, two states can have entirely different line items and payees. For example, one state can show separate lab and draw fees payable to the lab while another combines them in the order fee.
+
+If no variant matches, get a matching quote before starting checkout. When you [create a session](/checkout/collecting-payment#create-a-session), send `quote_id` and `collection_network` even if there is only one variant. Include `collection_method` if the network matches more than one method.
 
 For the Quest option in the example, include these fields in your session request.
 
