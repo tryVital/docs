@@ -5,7 +5,7 @@ description: "Review all requirements for placing a lab test order including pat
 
 ## Consents
 
-When you order a lab test through our API, you may have to collect consents from the patient and forward them to us. The consents may include the following:
+If your workflow requires patient consent, include each consent you collect as an entry in the `consents` array in [Create Order](/api-reference/lab-testing/create-order). The `consentType` field identifies the consent. Here are three examples.
 
 - `hipaa-authorization`.
 - `terms-of-use`.
@@ -13,7 +13,7 @@ When you order a lab test through our API, you may have to collect consents from
 
 ## Physician
 
-Your lab account determines who orders the tests and who follows up on critical results. These responsibilities can be split between your physicians and Junction's physician network. If your physician orders the tests, you can supply `physician` when you [create the order](/lab/overview/quickstart#3-create-the-order).
+Your lab account determines who orders the tests and who follows up on critical results. These responsibilities can be split between your physicians and Junction's physician network. If you supply the ordering physician in [Create Order](/api-reference/lab-testing/create-order), include `first_name`, `last_name`, and `npi` in `physician`.
 
 Check [who orders and who follows up](/lab/overview/lab-accounts#delegated-status) before choosing the physician.
 
@@ -24,7 +24,7 @@ Check [who orders and who follows up](/lab/overview/lab-accounts#delegated-statu
 
 For Labcorp, Quest, Sonora Quest, and BioReference, use `clinical_notes` on `POST /v3/order` for text that should appear on the requisition. Contact Junction to set a default for a lab account.
 
-Use `patient_address.access_notes` for directions to the address and `appointment_notes` for instructions specific to the visit.
+In Create Order, use `patient_address.access_notes` for directions to the address. For instructions about a Mobile Phlebotomy visit, send `appointment_notes` when you [book or request the visit](/lab/at-home-phlebotomy/service-tiers).
 
 An account note comes first, followed by two newline characters and the order note. The combined text must be at most 120 characters, including the separator. For example, a 40-character default leaves 78 characters for the order note.
 
@@ -69,4 +69,4 @@ Junction validates `first_name` and `last_name` against the pattern below. It al
 
 Contact your Junction Customer Success Manager to enable ordering for patients under 18.
 
-Once enabled, provide the medical proxy details [in the order request](/api-reference/lab-testing/create-order#body-patient-details) or update the patient's [demographics](/api-reference/user/upsert-info#body-medical-proxy-one-of-0) before ordering.
+Once enabled, include the parent or medical proxy's first name, last name, address, and phone number in `patient_details.medical_proxy` in [Create Order](/api-reference/lab-testing/create-order#body-patient-details). You can also save these details in the patient's [demographics](/api-reference/user/upsert-info#body-medical-proxy-one-of-0) before ordering.

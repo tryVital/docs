@@ -21,7 +21,7 @@ Send availability filters as query parameters on [POST availability](/api-refere
 
 <Steps>
   <Step title="Find Availability">
-    Call [PSC Appointment Availability](/api-reference/lab-testing/psc-scheduling/appointment-psc-availability) with up to three PSC `site_codes`, or search by ZIP code and radius.
+    Call [PSC Appointment Availability](/api-reference/lab-testing/psc-scheduling/appointment-psc-availability) with the lab's slug in `lab` (for example, `lab=quest`). Send up to three `site_codes` from [PSC Info](/api-reference/lab-testing/psc-info), or send `zip_code` and a `radius` in miles.
 
     Appointment start and end times are returned in UTC. Use each location's `iana_timezone` to display local times.
   </Step>
@@ -29,7 +29,7 @@ Send availability filters as query parameters on [POST availability](/api-refere
     Pass the selected slot's `booking_key` to [Book PSC Appointment](/api-reference/lab-testing/psc-scheduling/appointment-psc-booking). Save the appointment `id`, `status`, `event_status`, and `external_id` from the response.
   </Step>
   <Step title="Monitor Confirmation">
-    Subscribe to `labtest.appointment.updated`. The appointment object's `status` reports its current provider state, while `event_status` reports its normalized lifecycle state. See the [appointment lifecycle](/lab/walk-in/order-lifecycle#appointment-lifecycle).
+    Subscribe to `labtest.appointment.updated`. Wait for `data.status` to be `confirmed` before telling the patient the appointment is booked. A `reserved` slot is still on hold. See the [appointment lifecycle](/lab/walk-in/order-lifecycle#appointment-lifecycle) for how `status` and `event_status` relate.
   </Step>
   <Step title="Manage the Appointment">
     Use the appointment endpoints to retrieve, reschedule, or cancel the active appointment. If you cancel the order, check that the visit is cancelled too. For a [confirmed Sonora Quest visit](/lab/walk-in/psc-appointment-scheduling-opt-ins#cancellation-and-rescheduling), the patient must use the link in the lab's email.

@@ -8,7 +8,7 @@ Junction links lab results to an order. Use webhooks to detect changes and the r
 ## Recommended Integration Flow
 
 1. Store `order.id` and, when present, `order.order_transaction.id`.
-2. Subscribe to [`labtest.order.updated`](/event-catalog/labtest.order.updated). When results change, fetch the current result with [`GET /v3/order/{order_id}/result`](/api-reference/lab-testing/results/get-results).
+2. Subscribe to [`labtest.order.updated`](/event-catalog/labtest.order.updated). When results change, use the webhook's `data.id` as `order_id` in [`GET /v3/order/{order_id}/result`](/api-reference/lab-testing/results/get-results).
 3. Read `metadata.status` to distinguish `partial` from `final`. Check `missing_results` and process corrections when available.
 4. If your team has access to [combined results](/api-reference/lab-testing/results/get-order-transaction-results), use the transaction ID to retrieve results across related orders. Otherwise, fetch results for each order.
 5. [Download the result PDF](/lab/results/result-formats#pdf-results) when the lab makes one available.
@@ -66,7 +66,7 @@ One marker may take longer to process than the others. If your team has partial 
 
 When present, marker and overall interpretations can be `normal`, `abnormal`, `critical`, or `unknown`. Use the interpretation returned by Junction and preserve the laboratory's reference-range context. See [Critical Results](/lab/results/critical-results) and [Parse Reference Ranges](/lab/results/reference-range-parsing).
 
-[Check who handles critical results](/lab/results/critical-results#who-follows-up-on-critical-results) for the lab account. A critical event can arrive before the final report.
+[Check who handles critical results](/lab/results/critical-results#who-follows-up-on-critical-results) for the lab account. A `labtest.result.critical` event can arrive before the final report. In this event, the order ID is `data.order_id`.
 
 ## Redraws and Related Orders
 

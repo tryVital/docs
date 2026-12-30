@@ -7,7 +7,7 @@ Use sandbox to test orders, appointments, and results before you go live. Start 
 
 ## Creating Lab Tests
 
-Sandbox teams have sample panels for the four collection methods.
+Sandbox teams have sample panels for the four collection methods. The values in parentheses are panel slugs. Find the matching `slug` in [Get Available Tests](/api-reference/lab-testing/tests-paginated) and use that panel's `id` in `order_set.lab_test_ids`.
 
 - **Testkits** (`general_wellness_female_002`): The patient collects the sample using a shipped kit
 - **Walk-in Test** (`comprehensive_metabolic_panel`): Patient visits a Patient Service Center (PSC) location
@@ -31,7 +31,7 @@ Use the dashboard or [Simulate Order](/api-reference/lab-testing/simulate-order)
 
 ### Mobile Phlebotomy
 
-Try ZIP codes `85004` and `54650` with [Get Area Info](/api-reference/lab-testing/area-info). Check `phlebotomy.is_served` and `phlebotomy.providers[].service_types` for your team. Use [the corresponding booking flow](/lab/at-home-phlebotomy/service-tiers). Sandbox coverage differs from production.
+Try ZIP codes `85004` and `54650` with [Get Area Info](/api-reference/lab-testing/area-info). If `phlebotomy.is_served` is `true`, check `phlebotomy.providers[].service_types`. With `appointment-ready`, [book an available time](/lab/at-home-phlebotomy/service-tiers#book-a-time). With `appointment-request`, [request a visit](/lab/at-home-phlebotomy/service-tiers#request-a-visit) and wait for confirmation. Sandbox coverage differs from production.
 
 ### PSC Appointments
 

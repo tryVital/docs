@@ -14,4 +14,4 @@ When you create an order with [`POST /v3/order`](/api-reference/lab-testing/crea
 
 Junction generally saves the result once processing begins, including errors. Requests that fail initial validation or conflict with an in-progress request don't save a result.
 
-After 24 hours, Junction can remove the key. Reusing a removed key starts a new request. If you're unsure whether an order was placed, [look it up](/api-reference/lab-testing/get-orders) before retrying an old request.
+After 24 hours, Junction can remove the key. Reusing a removed key starts a new request. If you're unsure whether the order was created, filter [Get Orders](/api-reference/lab-testing/get-orders) by `user_id` and check the patient's orders before retrying.

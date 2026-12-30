@@ -3,14 +3,14 @@ title: "Schedule or Activate an Order"
 description: "Schedule lab test orders for future fulfillment dates using the activate_by parameter for follow-up testing workflows."
 ---
 
-Schedule a future order when the patient needs a later test. Junction records the order now and queues it for processing on the activation date.
+Schedule a future order when the patient needs a later test. Junction records the order now and starts processing it on the activation date. For Mobile Phlebotomy, [schedule the visit](/lab/at-home-phlebotomy/service-tiers) separately.
 
 
 <a id="scheduled-orders" />
 
 ## Ordering Through the API
 
-To schedule an order, send a future date as `activate_by` on [Create Order](/api-reference/lab-testing/create-order). Use the format `YYYY-MM-DD`. Processing starts on that date. Wait for the order update before assuming the requisition is ready.
+To schedule an order, send a future date as `activate_by` on [Create Order](/api-reference/lab-testing/create-order). Use the format `YYYY-MM-DD`. For the walk-in example below, wait for `received.walk_in_test.requisition_created` in `last_event.status` before telling the patient the requisition is ready.
 
 To [list orders](/api-reference/lab-testing/get-orders), use the `order_activation_types` filter.
 
@@ -50,7 +50,7 @@ This example uses a team that relies on Junction's ordering physician. Replace t
 
 ## Change the Activation Date
 
-For an eligible scheduled order, [update the order](/api-reference/lab-testing/patch-order) with `activate_by` set to today or a future date. Set `activate_by` to `null` to start processing immediately. You can't defer an order that you created for immediate processing.
+You can [change the activation date](/api-reference/lab-testing/patch-order) while the scheduled order's [latest event](/lab/workflow/lab-test-lifecycle#statuses) ends in `ordered` or `awaiting_registration`. Set `activate_by` to today or a future date. Set it to `null` to start processing immediately, unless the patient still needs to register the kit. You can't defer an order that you created for immediate processing.
 
 ## Ordering Through the Junction Dashboard
 

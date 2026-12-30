@@ -16,9 +16,9 @@ For a specific selection, [estimate the order price](/api-reference/lab-testing/
 
 | Endpoint | Response |
 | --- | --- |
-| [Estimate Order Set Pricing](/api-reference/lab-testing/estimate-order-set-pricing) | `data` contains the estimates for the submitted order sets. |
+| [Estimate Order Set Pricing](/api-reference/lab-testing/estimate-order-set-pricing) | Estimates follow the order of `order_sets` in your request. For the first selection, `data[0].aggregate_pricing` gives the estimated price and `data[0].components` gives the breakdown. |
 
-Send `order_sets`, `modality`, and `us_state` to `POST /v3/lab_test/estimate_order_set_pricing`. The optional `billing` field defaults to `client_bill`. When choosing an account, put `lab_account_id` inside the relevant `order_sets[]` entry. The estimator has no STAT input.
+In `POST /v3/lab_test/estimate_order_set_pricing`, send the test selections in `order_sets`, the collection method in `modality` (for example, `walk_in_test`), and the two-letter state code in `us_state` (for example, `AZ`). The optional `billing` field defaults to `client_bill`. When choosing an account, put `lab_account_id` inside the relevant `order_sets[]` entry. The estimator has no STAT input.
 
 <Note>
 All pricing objects are **estimates** provided as is, and do not constitute a quote. The final charge can vary based on service conditions and order details.
@@ -99,7 +99,7 @@ Ignore a modifier if you don't recognize every condition. Check the field names 
 
 ### Prices in Integer and Closed Ranges
 
-A modifier delta can be an integer (a flat price) or a closed range (the minimum and maximum possible prices). In the example above:
+`delta_amount_minor` is the amount to add to the base price. For a range, add `minimum` to get the low estimate and `maximum` to get the high estimate. The example above gives these prices.
 
 - The price in California or New York without reflex testing is $12.50.
 - The price in California or New York with reflex testing is between \$17.50 and \$21.50.

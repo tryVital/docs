@@ -11,7 +11,7 @@ Junction can send patients email and SMS notifications as a lab order progresses
 
 Choose how Junction contacts patients for each category of message. Set this in the [Junction Dashboard](https://app.junction.com/) under **Team settings → General → Patient communications**. The setting applies to all orders placed by the Team, unless an order [overrides it](#override-communications-for-one-order).
 
-| Category | API Key | Messages |
+| Category | API Field | Messages |
 | --- | --- | --- |
 | Order updates | `order_updates` | Confirmations, booking links, appointment changes, shipping and cancellations |
 | Reminders | `reminders` | Testkit collection, booking and appointment reminders |
@@ -69,7 +69,7 @@ If your organization has no defaults, new Teams use `both` for `order_updates` a
 
 ### Override Communications for One Order
 
-Pass `patient_communication_override` when you create an order with [Create Order](/api-reference/lab-testing/create-order) (`POST /v3/order`), `POST /v3/order/testkit` or [Import Order](/api-reference/lab-testing/import-order) (`POST /v3/order/import`). Categories you leave out use the Team setting.
+Pass `patient_communication_override` when you create an order with [Create Order](/api-reference/lab-testing/create-order) (`POST /v3/order`), `POST /v3/order/testkit` or [Import Order](/api-reference/lab-testing/import-order) (`POST /v3/order/import`). Categories you leave out use the Team setting. This example turns off reminders for one order and keeps the Team settings for order updates and results.
 
 ```json
 {

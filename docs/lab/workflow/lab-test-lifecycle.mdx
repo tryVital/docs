@@ -7,7 +7,7 @@ description: "Read the current state of a lab order and trace its event history 
 
 An `order` has a high-level status shared across collection methods. Each method also has its own events. For example, Testkit orders have shipping events, while walk-in and Mobile Phlebotomy orders can have appointment events.
 
-Read `order.last_event.status` for the current state. Use `order.events` to see how the order got there. The top-level `order.status` field is deprecated.
+In [Get Order](/api-reference/lab-testing/get-order), read `last_event.status` for the current state and `events` for the order history. In a [`labtest.order.updated` webhook](/event-catalog/labtest.order.updated), the same fields are `data.last_event.status` and `data.events`. The top-level `status` field on the order is deprecated.
 
 ## Statuses
 

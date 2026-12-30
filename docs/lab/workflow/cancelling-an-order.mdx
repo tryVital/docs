@@ -145,7 +145,7 @@ The response includes the updated order. This excerpt shows a cancelled testkit 
 }
 ```
 
-Check `order.last_event.status` before reporting the outcome. If a lab cancellation is pending, [follow order updates](/event-catalog/labtest.order.updated) until you know the outcome.
+Check `order.last_event.status` in the response. For a walk-in order, `cancelled.walk_in_test.cancelled` confirms that Junction cancelled the order. The API doesn't report a separate confirmation from the lab.
 
 ### Successful Appointment Cancellation
 

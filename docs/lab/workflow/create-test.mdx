@@ -27,14 +27,14 @@ In production, the initial status depends on the collection method and marker co
 
 | Collection Method | Status After Creation |
 | --- | --- |
-| `at_home_phlebotomy` | Junction sets eligible Quest, Labcorp, and BioReference panels to `active`. If a panel fails the [marker or tube limit checks](/lab/at-home-phlebotomy/ordering), the API returns `400 Bad Request`. Junction doesn't save the panel or put it in `pending_approval`. |
+| `at_home_phlebotomy` | Junction sets eligible Quest, Labcorp, and BioReference panels to `active`. If a marker is ineligible or the estimated tube count exceeds the [14-tube limit per draw](/lab/at-home-phlebotomy/ordering#how-the-14-tube-limit-works), the API returns `400 Bad Request`. Junction doesn't save the panel or put it in `pending_approval`. |
 | `testkit` | `pending_approval`. Testkit panels require review. |
 | `walk_in_test` | `active` when every marker is enabled for à-la-carte ordering; otherwise `pending_approval`. |
 | `on_site_collection` | `active` when every marker is enabled for à-la-carte ordering; otherwise `pending_approval`. |
 
 For teams using a delegated lab account, walk-in and on-site lab tests are created as `active` regardless of the markers' à-la-carte settings.
 
-If a production lab test is created with `pending_approval`, Junction reviews the panel before changing its status to `active`. You can check the current status using the [Get Available Tests](/api-reference/lab-testing/tests-paginated).
+If a production lab test is `pending_approval`, wait for Junction to review it. Find the panel by `id` in [Get Available Tests](/api-reference/lab-testing/tests-paginated) and check that its `status` is `active` before ordering.
 
 <Note>
   In Sandbox, most lab tests start as `active`. Testkit panels start as `pending_approval` except for USSL and CRL kits, which start as `active`. Mobile Phlebotomy panels still need to pass the eligibility checks.

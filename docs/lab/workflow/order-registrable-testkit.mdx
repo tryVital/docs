@@ -19,7 +19,7 @@ A successful registration response means the patient has been assigned to the or
 
 ## Order a Single Kit
 
-Use [Create Unregistered Testkit Order](/api-reference/lab-testing/create-unregistered-order). The request requires an existing `user_id`. If you need unassigned inventory, use the [fulfillment workflow](/lab/testkits/fulfillments).
+Use [Create Unregistered Testkit Order](/api-reference/lab-testing/create-unregistered-order). A single kit requires an existing `user_id` even if you don't yet know the patient. In that case, you can [use the purchaser's ID](/lab/workflow/registrable-testkit-proxy-inventory-workflows#if-the-final-patient-is-not-known-yet). For inventory without a `user_id`, use the [fulfillment workflow](/lab/testkits/fulfillments).
 
 <CodeGroup>
 
@@ -139,7 +139,7 @@ fmt.Printf("Order status: %s\n", response.Order.LastEvent.Status)
 
 ## Register the Kit
 
-Use the `sample_id` printed on the kit, the patient's details, and their address. When assigning a kit from inventory, supply the patient's existing `user_id` as well.
+Use the `sample_id` printed on the kit, the patient's details, and their address. If the kit came from inventory or someone else ordered it for the patient, include the patient's `user_id` from the same team. If the order already belongs to the patient, you can omit `user_id`.
 
 If you use Junction's physician network, follow the [consent requirements](/lab/workflow/order-requirements#consents). If you use your own physician, include their information.
 

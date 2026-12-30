@@ -47,12 +47,12 @@ This [Area Info](/api-reference/lab-testing/area-info) excerpt shows two options
 
 ### Book a Time
 
-For `appointment-ready`, [check availability](/api-reference/lab-testing/at-home-phlebotomy/appointment-availability) with the patient's address. Let the patient choose an available slot, then [book the visit](/api-reference/lab-testing/at-home-phlebotomy/appointment-booking). Junction selects a provider for the booking.
+For `appointment-ready`, [check availability](/api-reference/lab-testing/at-home-phlebotomy/appointment-availability) with the patient's address. When the patient chooses a time, [book the visit](/api-reference/lab-testing/at-home-phlebotomy/appointment-booking) with that slot's `booking_key` before `expires_at`. If the key is missing or expired, check availability again. Junction selects a provider for the booking.
 
 ### Request a Visit
 
-For `appointment-request`, [request a visit](/api-reference/lab-testing/at-home-phlebotomy/appointment-request). Send the selected entry's `name` as `provider`. A new request starts as `pending` without a confirmed date or time.
+Choose an entry in `phlebotomy.providers` whose `service_types` includes `appointment-request`. To [request a visit](/api-reference/lab-testing/at-home-phlebotomy/appointment-request), send the patient's `address` and use that entry's `name` as `provider`. The request starts as `pending` without a confirmed date or time.
 
 ## Confirm the Visit
 
-[Track the appointment](/lab/at-home-phlebotomy/order-appointment-lifecycle#mobile-phlebotomy-webhooks). Wait for `confirmed` before telling the patient the visit is booked. If neither service type is available, don't offer a booking.
+[Track the appointment](/lab/at-home-phlebotomy/order-appointment-lifecycle#mobile-phlebotomy-webhooks). Once the appointment's `status` is `confirmed`, use `start_at` and `end_at` to show the patient the visit time. If neither service type is available, don't offer a booking.

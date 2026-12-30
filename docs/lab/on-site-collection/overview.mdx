@@ -11,10 +11,10 @@ With on-site collection, patients have samples collected at a location you manag
 
 ## How It Works
 
-1. Place an order through the Junction Dashboard or the [Create Order endpoint](/api-reference/lab-testing/create-order).
-2. Check whether the order has a requisition or the lab has bypassed it.
+1. Place an order through the Junction Dashboard or set `collection_method` to `on_site_collection` in [Create Order](/api-reference/lab-testing/create-order).
+2. [Get the order](/api-reference/lab-testing/get-order) and check `last_event.status`. An event ending in `requisition_created` means the requisition is ready. If it ends in `requisition_bypassed`, use the existing requisition.
 3. The patient visits your collection site at the time you specify.
-4. Collection staff review the [collection instructions](/lab/workflow/collection-instructions) when available, draw the sample, [label it](/api-reference/lab-testing/create-labels-url) and arrange its delivery to the laboratory.
+4. Collection staff review the [collection instructions](/lab/workflow/collection-instructions) when available, draw the sample, [label it](/api-reference/lab-testing/create-labels-url) and arrange its delivery to the laboratory. To print labels through Junction, use the order ID and set `collection_date` to the date and time of the draw.
 5. The laboratory processes the sample.
 6. [Retrieve the results](/lab/results/overview). Some labs also supply a PDF.
 

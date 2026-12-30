@@ -160,7 +160,7 @@ The POST response and `lab_report.parsing_job.created` event describe the new jo
 
 Events can arrive out of order. Don't assume the last event you received is the current state.
 
-Webhook payloads include the user, team, and parsing job:
+In a webhook, `data` contains the job. Match `data.id` to the `id` returned by the upload and read `data.status`. When parsed results are available, the webhook contains them in `data.data.results`. In [Get Lab Report Parser Job](/api-reference/lab-testing/lab-report-parsing/get-lab-report-parser-job), the same results are in `data.results`.
 
 ```json Webhook Payload
 {

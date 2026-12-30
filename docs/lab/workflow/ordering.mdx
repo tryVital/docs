@@ -203,7 +203,7 @@ markers = client.lab_tests.get_markers(
 matches = [marker for marker in markers.markers if marker.provider_id == "322022"]
 ```
 
-If the page has no exact match, check the remaining pages before choosing a different code. Use the returned `provider_id` or `id` in your [à la carte selection](#choose-markers-à-la-carte).
+If the page has no exact match, increment `page` until you find the code or reach `pages`. For your [à la carte selection](#choose-markers-à-la-carte), put the lab's `provider_id` in `order_set.add_on.provider_ids` or the Junction `id` in `order_set.add_on.marker_ids`.
 
 ## Test-Selection Errors
 

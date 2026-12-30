@@ -22,7 +22,7 @@ Use an active panel, individual markers, or both. [Check the Mobile Phlebotomy o
 
 ## What to Plan For
 
-- Check the patient's ZIP code with [Get Area Info](/api-reference/lab-testing/area-info) before offering a visit.
+- Check the patient's ZIP code with [Get Area Info](/api-reference/lab-testing/area-info). If `phlebotomy.is_served` is `true`, check `phlebotomy.providers[].service_types` to see whether the patient can [choose a time or request a visit](/lab/at-home-phlebotomy/service-tiers).
 - For patients under 18, [enable ordering for minors and provide medical proxy details](/lab/workflow/order-requirements#minors). Confirm that the visit meets the age and consent requirements for the service you choose.
 - Include the street number and any unit number when checking appointment availability.
 - A patient can have only one active appointment per provider.

@@ -78,13 +78,13 @@ const labTests = await client.labTests.getPaginated();
 
 </CodeGroup>
 
-Choose an active test that supports the collection method you want and save its `data[].id`. If the page has no suitable test, pass `next_cursor` to fetch the next page when one is available.
+Choose a test with `status` set to `active` and a `method` that matches how the sample will be collected. Save the test's `id` from the `data` array. To see more tests, pass the response's `next_cursor` value as the `next_cursor` query parameter. A value of `null` means you've reached the last page.
 
 <Note>
   Sandbox Teams include tests for the standard collection modalities. You can also [create a custom lab test](/lab/workflow/create-test) when you need a specific marker set.
 </Note>
 
-If a panel supports several collection methods, include `collection_method` in the request to select one. For Mobile Phlebotomy, [check the tests and draw limit](/lab/at-home-phlebotomy/ordering) first.
+For a single saved panel, the order uses the panel's collection method by default. For Mobile Phlebotomy, [check which tests are eligible and how the 14-tube limit works](/lab/at-home-phlebotomy/ordering).
 
 ## 3. Create the Order
 
@@ -185,7 +185,7 @@ Save `order.id` from the response. If `order.order_transaction` is present, save
 
 Sandbox orders remain in their initial state until you simulate their progression. Use the Junction Dashboard or the [Simulate Order endpoint](/api-reference/lab-testing/simulate-order), then verify that your integration receives the expected [webhook events](/webhooks/introduction).
 
-After the simulation starts, look for a `labtest.order.updated` webhook with the same `data.id` as the order. Read `data.last_event.status` and [get the order](/api-reference/lab-testing/get-order) to check its current state.
+After the simulation starts, look for a `labtest.order.updated` webhook. Its `data.id` should match the `order.id` you saved. Read `data.last_event.status` to see what changed and [get the order](/api-reference/lab-testing/get-order) to check its current state.
 
 See [Test in Sandbox](/lab/overview/sandbox) for supported simulations, modality-specific test data, and result customization.
 

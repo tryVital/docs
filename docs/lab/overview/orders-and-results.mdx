@@ -19,9 +19,9 @@ For a runnable sandbox example, start with the [Quickstart](/lab/overview/quicks
     Save `order.id` from the response. If `order.order_transaction` is present, save `order.order_transaction.id` too.
   </Step>
   <Step title="Monitor the Order and Transaction">
-    Subscribe to `labtest.order.updated` and the result events required by your workflow. Treat webhooks as notifications that data changed, then retrieve the current order before making a final workflow decision.
+    Subscribe to `labtest.order.updated` and the [result events](/lab/results/overview) required by your workflow. When you receive `labtest.order.updated`, use `data.id` as the order ID in [Get Order](/api-reference/lab-testing/get-order).
 
-    Read `order.last_event.status` for the latest order event. Track related orders with [Get Order Transaction](/api-reference/lab-testing/order-transactions/get-order-transaction).
+    Read `last_event.status` in the Get Order response for the latest order event. Track related orders with [Get Order Transaction](/api-reference/lab-testing/order-transactions/get-order-transaction).
   </Step>
   <Step title="Retrieve Results">
     Call [Get Order Results](/api-reference/lab-testing/results/get-results) for each order. Results can arrive in stages. If your team has access to [combined results](/api-reference/lab-testing/results/get-order-transaction-results), use the transaction ID to retrieve them.
@@ -42,7 +42,7 @@ For a runnable sandbox example, start with the [Quickstart](/lab/overview/quicks
 | User | Represents the patient in Junction and can have multiple orders. |
 | Order transaction | Groups related orders so you can track progress across redraws. |
 | Order | Represents one unit of laboratory work with its own collection method, status, events, and results. |
-| Appointment | Represents an optional scheduled collection. Its lifecycle is separate from the order lifecycle. |
+| Appointment | A scheduled visit is required for Mobile Phlebotomy and optional for walk-in tests. Track the appointment status separately from the order status. |
 | Result | Contains the laboratory findings for an order. Order-transaction result endpoints combine findings from related orders. |
 
 If your team uses separate [redraw orders](/lab/workflow/redraws), a redraw creates another order in the same transaction. The initial and redraw orders retain separate statuses and results, while the transaction provides their combined result.
@@ -78,7 +78,7 @@ A transaction can still be active when an order has results. Check each final re
 
 | What You Need | Endpoint |
 | --- | --- |
-| Find the orders in a transaction | [Get Order Transaction](/api-reference/lab-testing/order-transactions/get-order-transaction) or filter [Get Orders](/api-reference/lab-testing/get-orders) by transaction ID. |
+| Find the orders in a transaction | [Get Order Transaction](/api-reference/lab-testing/order-transactions/get-order-transaction) or filter [Get Orders](/api-reference/lab-testing/get-orders) by `order_transaction_id`. |
 | Check one order and its results | [Get Order](/api-reference/lab-testing/get-order) and [Get Results](/api-reference/lab-testing/results/get-results). |
 | Retrieve combined results, if enabled | [Get Order Transaction Results](/api-reference/lab-testing/results/get-order-transaction-results) or [request the combined PDF](/lab/results/result-formats#pdf-results). |
 

@@ -8,7 +8,8 @@ Junction's Lab Testing API lets you create lab orders, coordinate sample collect
 ## Core Concepts
 
 - A **user** represents the patient receiving the test.
-- A **lab test** defines the markers to order, the partner laboratory, and the supported collection methods. See [Create a Saved Panel](/lab/workflow/create-test).
+- A **[marker](/lab/workflow/ordering#markers)** is an item you can order from a lab. It can be a single test, such as vitamin D, or a group of tests, such as a lipid panel.
+- A **lab test** is a saved panel of one or more markers for a specific lab and collection method. See [Create a Saved Panel](/lab/workflow/create-test).
 - An **order** specifies the tests for one patient. [Track the order](/lab/workflow/lab-test-lifecycle) as it moves through collection and testing.
 - An **order transaction** groups related orders, including redraws. [Store the transaction ID](/lab/overview/orders-and-results#identifiers-to-store) alongside each order ID.
 - A **lab account** defines the laboratory configuration and supported billing types used to place an order. See [Lab Accounts and Physicians](/lab/overview/lab-accounts).
@@ -52,6 +53,6 @@ Sandbox and production have separate API keys and Team configuration. Before pla
 
 ## Coverage
 
-Coverage varies by testing modality, partner laboratory, and patient location. Use the [Area Info endpoint](/api-reference/lab-testing/area-info) to check services for a ZIP code.
+Use [Get Area Info](/api-reference/lab-testing/area-info) with the patient's ZIP code. Check `phlebotomy.is_served` for Mobile Phlebotomy and `central_labs` for nearby walk-in labs.
 
 For help planning or enabling a production workflow, [contact Junction support](/home/getting-support).

@@ -48,7 +48,7 @@ When enabled for your team, all six fields are included in marker responses and 
 
 ## Panel Turnaround Times
 
-For each estimate, the [panel](/api-reference/lab-testing/get-lab-test) uses the largest value among its non-administrative markers. If any contributing marker lacks either estimate, both `common_tat_days` and `worst_case_tat_days` are `null`.
+For each estimate, the [panel](/api-reference/lab-testing/get-lab-test) uses the longest turnaround time among its non-administrative markers. For example, if two markers have `common_tat_days` of 2 and 5, the panel estimate is 5 calendar days. If any contributing marker lacks either estimate, both `common_tat_days` and `worst_case_tat_days` are `null`.
 
 ## Order Turnaround Times
 
@@ -56,8 +56,8 @@ Order turnaround times are based on the panel's estimates and the sample collect
 
 | Field | Estimate |
 | --- | --- |
-| `expected_result_by_date` | Collection time plus the panel's `common_tat_days` (p90 over the past 90 days). |
-| `worst_case_result_by_date` | Collection time plus the panel's `worst_case_tat_days` (p95 over the past 90 days). |
+| `expected_result_by_date` | Collection time plus the panel's `common_tat_days`. |
+| `worst_case_result_by_date` | Collection time plus the panel's `worst_case_tat_days`. This is an estimate. Results can arrive later. |
 
 ## Backward Compatibility
 

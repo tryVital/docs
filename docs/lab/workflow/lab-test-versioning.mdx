@@ -15,7 +15,7 @@ Each lab test keeps the same `id` throughout its lifetime. When its marker membe
 - Submitting the same marker set is a no-op and returns the current version.
 - Historical versions are read-only.
 
-Junction always selects the latest version when you create an order. You continue to provide a `lab_test_id`; you do not provide a version number in the order request.
+When you create an order, send the panel ID without a version number. Junction uses the latest active version. If an [organization-managed update is awaiting approval](/lab/workflow/organization-managed-lab-test-templates#approval-and-ordering-continuity), new orders continue to use the last approved version.
 
 When the order is created, Junction pins the selected version to that order. Subsequent panel updates do not affect the order's requisition, expected results, result processing, or billing.
 
@@ -155,7 +155,7 @@ Testkit panels cannot be edited through this endpoint.
 
 ## Identify the Version Used by an Order
 
-Order responses include the pinned version in `order.lab_test.version`:
+In the [Create Order](/api-reference/lab-testing/create-order) response below, the panel version is `order.lab_test.version`. [Get Order](/api-reference/lab-testing/get-order) returns the order directly, so the same field is `lab_test.version`.
 
 ```json
 {
