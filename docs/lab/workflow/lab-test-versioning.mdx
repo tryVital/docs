@@ -1,13 +1,13 @@
 ---
-title: "Lab Test Versioning"
-description: "Learn how Junction preserves panel marker sets across orders and how to read, update, and audit lab test versions."
+title: "Update and Version a Panel"
+description: "Change the markers in a saved panel, read earlier versions, and find the version used for an order."
 ---
 
 Lab test versioning lets you update a panel's biomarkers without changing orders that have already been created.
 
 Each lab test keeps the same `id` throughout its lifetime. When its marker membership changes, Junction creates a new immutable version of that marker set and increments the numeric `version`.
 
-## How versioning works
+## How Versioning Works
 
 - New lab tests begin at version `1`.
 - Changing the complete marker set creates the next version.
@@ -15,11 +15,11 @@ Each lab test keeps the same `id` throughout its lifetime. When its marker membe
 - Submitting the same marker set is a no-op and returns the current version.
 - Historical versions are read-only.
 
-Junction always selects the latest version when you create an order. You continue to provide a `lab_test_id`; you do not provide a version number in the order request.
+When you create an order, send the panel ID without a version number. Junction uses the latest active version. If an [organization-managed update is awaiting approval](/lab/workflow/organization-managed-lab-test-templates#approval-and-ordering-continuity), new orders continue to use the last approved version.
 
 When the order is created, Junction pins the selected version to that order. Subsequent panel updates do not affect the order's requisition, expected results, result processing, or billing.
 
-| Action | Version used |
+| Action | Version Used |
 | --- | --- |
 | Create a new order | Latest version at order creation |
 | Read an existing order | Version pinned to that order |
@@ -27,7 +27,7 @@ When the order is created, Junction pins the selected version to that order. Sub
 | Change panel marker membership | New latest version |
 | Recreate or redraw an order | Latest version when the new order is created |
 
-## Read the latest version
+## Read the Latest Version
 
 Use the existing [Get Lab Test endpoint](/api-reference/lab-testing/get-lab-test) without a `version` query parameter:
 
@@ -56,7 +56,7 @@ The response includes the version represented by its marker list:
 
 If you omit `version`, the endpoint always returns the latest version.
 
-## Read a historical version
+## Read a Historical Version
 
 Pass the version number to the same endpoint:
 
@@ -70,7 +70,7 @@ The response's `version` and `markers` fields describe that immutable historical
 
 Historical reads are useful when you need to display or audit the exact marker configuration used by an older order. Only marker membership is versioned; mutable metadata such as the panel name and status reflects the lab test's current values.
 
-## List version history
+## List Version History
 
 Use the [version-history endpoint](/api-reference/lab-testing/lab-test-version-history) to list versions from newest to oldest:
 
@@ -117,11 +117,11 @@ curl --request GET \
 
 The endpoint returns up to 100 versions per request. When `next_cursor` is present, pass it unchanged in the next request.
 
-## Create a new version
+## Create a New Version
 
 Panels managed by your organization through [lab test templates](/lab/workflow/organization-managed-lab-test-templates) can't be changed this way. The Team API rejects their update with HTTP `403`; change their markers through the [Lab Test Templates API](/api-reference/org-management/lab-test-templates/update-lab-test-template) instead.
 
-For a team-owned panel, send the panel's complete desired marker membership in `marker_ids` when [updating the lab test](/api-reference/lab-testing/patch-lab-test):
+For a team-owned panel, send either `marker_ids` (Junction IDs) or `provider_ids` (the lab's test codes) to [update the lab test](/api-reference/lab-testing/patch-lab-test). Send only one list. Include every marker you want to keep.
 
 ```bash
 curl --request PATCH \
@@ -133,7 +133,7 @@ curl --request PATCH \
   }'
 ```
 
-`marker_ids` is a replacement set, not a list of additions or removals. Include every marker that should belong to the new version.
+To replace the panel by lab code, the request body can instead be `{"provider_ids": ["001453", "001818"]}`. Use codes from the panel's lab and keep leading zeros.
 
 If the set differs from the current version, Junction creates the next version and returns it:
 
@@ -151,11 +151,11 @@ If the set differs from the current version, Junction creates the next version a
 
 This new version becomes the default for all subsequent orders. Existing orders remain pinned to their previous version.
 
-Test-kit panels cannot be edited through this endpoint.
+Testkit panels cannot be edited through this endpoint.
 
-## Identify the version used by an order
+## Identify the Version Used by an Order
 
-Order responses include the pinned version in `order.lab_test.version`:
+In the [Create Order](/api-reference/lab-testing/create-order) response below, the panel version is `order.lab_test.version`. [Get Order](/api-reference/lab-testing/get-order) returns the order directly, so the same field is `lab_test.version`.
 
 ```json
 {
@@ -179,7 +179,7 @@ GET /v3/lab_tests/5af405fc-fafb-49e8-b0bf-fe9d91df6a7d?version=2
 
 Do not assume an existing order uses the lab test's current latest version.
 
-## Custom markers and lab accounts
+## Custom Markers and Lab Accounts
 
 Account-owned custom markers require the matching `lab_account_id` when you create or update a panel version that contains them.
 
@@ -187,13 +187,13 @@ Omit `lab_account_id` when the marker set contains only standard markers. A lab 
 
 Junction rejects custom markers when the supplied account is missing, unavailable to your team, or does not own the marker. It does not fall back to another marker with the same provider code.
 
-## Pricing and checkout
+## Pricing and Checkout
 
 Pricing estimates and checkout quotes are calculated for a specific panel version. If a panel receives a newer version before checkout completes, Junction rejects the stale quote instead of silently changing the order's markers or price.
 
 Request a new quote, review the updated price and marker set, and then retry checkout.
 
-## Recommended integration practices
+## Recommended Integration Practices
 
 1. Store or log `order.lab_test.version` alongside the order ID when auditing orders.
 2. Treat `marker_ids` in an update as the full desired set.

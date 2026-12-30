@@ -1,52 +1,81 @@
 ---
-title: "Results Overview"
+title: "Results and Order Updates"
 description: "Understand how Junction receives, exposes, and notifies your integration about partial, final, critical, and unmatched lab results."
 ---
 
-Junction receives results from the partner laboratory, associates them with an order, and exposes them through the API. Your integration should use webhooks to detect changes and the results endpoints to retrieve the current result data.
+Junction links lab results to an order. Use webhooks to detect changes and the results API to retrieve the latest report.
 
-## Recommended integration flow
+## Recommended Integration Flow
 
-1. Store the `order.id` and `order_transaction.id` returned when you create an order.
-2. Subscribe to `labtest.order.updated` and the result events your workflow requires.
-3. Use each order's status and events to track its progress, and use `order_transaction.status` to track whether the full testing journey is active, completed, or cancelled.
-4. When the transaction reaches `completed`, call [Get Order Transaction Results](/api-reference/lab-testing/results/get-order-transaction-results) to retrieve the complete result across its orders.
-5. Use [Get Order Results](/api-reference/lab-testing/results/get-results) when you specifically need the result associated with one order.
-6. Store or display the structured result according to its `status`, `interpretation`, and result types.
-7. Retrieve the [order transaction results PDF](/api-reference/lab-testing/results/get-order-transaction-results-pdf) when your workflow needs the combined laboratory report and one is available.
+1. Store `order.id` and, when present, `order.order_transaction.id`.
+2. Subscribe to [`labtest.order.updated`](/event-catalog/labtest.order.updated). When results change, use the webhook's `data.id` as `order_id` in [`GET /v3/order/{order_id}/result`](/api-reference/lab-testing/results/get-results).
+3. Read `metadata.status` to distinguish `partial` from `final`. Check `missing_results` and process corrections when available.
+4. If your team has access to [combined results](/api-reference/lab-testing/results/get-order-transaction-results), use the transaction ID to retrieve results across related orders. Otherwise, fetch results for each order.
+5. [Download the result PDF](/lab/results/result-formats#pdf-results) when the lab makes one available.
 
-Treat webhook payloads as notifications that data changed. Fetch the current order or result before making a final workflow decision, and make webhook processing idempotent because delivery can be retried or arrive out of order.
+Webhooks can arrive more than once or out of order. Handle duplicates and fetch the latest order or result before acting on an update.
 
-## Result availability
+## Result Availability
 
-| Result state | What it means | Notification behavior |
+| Result State | What It Means | Notification Behavior |
 | --- | --- | --- |
 | `partial` | The laboratory has reported some, but not all, results. | Available through the results API. Partial-result webhooks are optional. |
-| `final` | The laboratory has finished reporting the result. | The order normally moves to `completed` and emits `labtest.order.updated`. |
+| `final` | The lab has issued a final report. Check `missing_results` for absent markers. | Continue to process corrections when available. |
 | Critical interpretation | The laboratory reported a critical marker or overall interpretation. | Junction emits `labtest.result.critical` when applicable. |
 
-See [Result Formats](/lab/results/result-formats) for the structured schema, PDF behavior, result types, and interpretation fields.
+See [Read Result Fields](/lab/results/result-formats) for the structured schema, PDF behavior, result types, and interpretation fields.
 
-## Partial results
+## Partial Results
 
-Partial results can be available before an order completes. By default in production, your integration may retrieve a partial result without receiving a webhook for that partial update. In sandbox, partial result webhooks are on by default. Teams that need proactive notifications in production can request [Partial Result Notifications](/lab/workflow/partials).
+Partial-result notifications are off by default in production and on by default in sandbox. If enabled, you can receive multiple `labtest.order.updated` events for one order. Fetch the latest result each time. A partial result can be available even if you received no webhook.
 
-Do not treat a partial result as final, and do not assume every ordered marker will be present until the result reaches `final`.
+| Where to Look | Example Value |
+| --- | --- |
+| Current event on the order, `last_event.status` | `sample_with_lab.walk_in_test.partial_results` |
+| Legacy order field, `status` | `sample_with_lab` |
+| Result response, `metadata.status` | `partial` |
 
-## Abnormal and critical results
+<Accordion title="Example of Two Partial Updates on One Order">
 
-Marker and overall interpretations can be `normal`, `abnormal`, `critical`, or `unknown`. Use the interpretation returned by Junction and preserve the laboratory's reference-range context. See [Critical Results](/lab/results/critical-results) and [Reference Range](/lab/results/reference-range-parsing).
+One marker may take longer to process than the others. If your team has partial notifications enabled, each update can trigger a separate `labtest.order.updated` event. This excerpt from the second event shows both entries in `data.events`.
 
-If your orders use Junction's physician network, [physician follow-up](/lab/results/follow-up) may apply to abnormal results. If you provide your own ordering or follow-up physician, your clinical workflow is responsible for the corresponding patient follow-up.
+```json
+{
+  "event_type": "labtest.order.updated",
+  "data": {
+    "id": "84d96c03-6b1c-4226-ad8f-ef44a6bc08af",
+    "status": "sample_with_lab",
+    "last_event": {
+      "id": 4,
+      "created_at": "2027-01-04T00:00:00Z",
+      "status": "sample_with_lab.walk_in_test.partial_results"
+    },
+    "events": [
+      { "id": 1, "created_at": "2027-01-01T00:00:00Z", "status": "received.walk_in_test.ordered" },
+      { "id": 2, "created_at": "2027-01-02T00:00:00Z", "status": "received.walk_in_test.requisition_created" },
+      { "id": 3, "created_at": "2027-01-03T00:00:00Z", "status": "sample_with_lab.walk_in_test.partial_results" },
+      { "id": 4, "created_at": "2027-01-04T00:00:00Z", "status": "sample_with_lab.walk_in_test.partial_results" }
+    ]
+  }
+}
+```
 
-## Redraws and related orders
+</Accordion>
 
-For supported walk-in orders, a laboratory issue can produce a `redraw_available` status and a related redraw order. The initial and redraw orders share an order transaction. Continue tracking their individual statuses, but use `order_transaction.id` to associate them and retrieve the complete result set. See [Redraws](/lab/workflow/redraws) and [Order Transactions](/lab/workflow/order-transactions).
+## Abnormal and Critical Results
 
-## Unmatched results
+When present, marker and overall interpretations can be `normal`, `abnormal`, `critical`, or `unknown`. Use the interpretation returned by Junction and preserve the laboratory's reference-range context. See [Critical Results](/lab/results/critical-results) and [Parse Reference Ranges](/lab/results/reference-range-parsing).
 
-Some incoming laboratory results cannot be matched automatically to an order. If your workflow supports customer review of these results, subscribe to the unmatched-result webhook and follow the [Unmatched Lab Results](/lab/workflow/unmatched-results) review process.
+[Check who handles critical results](/lab/results/critical-results#who-follows-up-on-critical-results) for the lab account. A `labtest.result.critical` event can arrive before the final report. In this event, the order ID is `data.order_id`.
 
-## Modality-specific results
+## Redraws and Related Orders
 
-Most modalities use the same result retrieval flow. Some products return specialized values or schemas; for example, see [Galleri Multi-Cancer Early Detection Results](/lab/results/galleri-results).
+For supported walk-in orders, a laboratory issue can produce a `redraw_available` status and a related redraw order. The initial and redraw orders share an order transaction. Track each order separately. Use the transaction ID to associate them and retrieve combined results if your team has access. See [Handle a Redraw](/lab/workflow/redraws) and [Orders and Results](/lab/overview/orders-and-results#order-transaction-and-result-status).
+
+## Unmatched Results
+
+If your team reviews results that Junction can't match to an order, subscribe to [match review created](/event-catalog/labtest.match_review.created) and [match review updated](/event-catalog/labtest.match_review.updated). See [Review Unmatched Results](/lab/workflow/unmatched-results).
+
+## Modality-Specific Results
+
+Most collection methods use the same results API. Some tests return specialized values. For an example, see [Read Galleri Results](/lab/results/galleri-results).

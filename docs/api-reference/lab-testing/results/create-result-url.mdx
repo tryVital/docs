@@ -1,0 +1,87 @@
+---
+title: "Create Order Results PDF Link"
+description: "Request a temporary link to download the results PDF for one lab order."
+openapi: "POST /v3/order/{order_id}/create_result_url"
+---
+
+import LabPdfDownload from '/snippets/lab-pdf-download.mdx';
+import LabPdfResponse from '/snippets/lab-pdf-response.mdx';
+
+If the PDF request returns `404`, check the [structured results](/api-reference/lab-testing/results/get-results). They may be available before the lab sends the PDF.
+
+<LabPdfDownload />
+
+<RequestExample>
+
+```bash cURL
+curl --request POST \
+     --url '{{BASE_URL}}/v3/order/<order_id>/create_result_url' \
+     --header 'accept: application/json' \
+     --header 'x-vital-api-key: YOUR_API_KEY'
+```
+
+```python Python
+from junction import Junction
+from junction.environment import JunctionEnvironment
+
+client = Junction(
+    api_key="YOUR_API_KEY",
+    environment=JunctionEnvironment.SANDBOX,
+)
+
+link = client.lab_tests.create_result_url(order_id="<order_id>")
+```
+
+```typescript TypeScript
+import { JunctionClient, JunctionEnvironment } from "@junction-api/sdk";
+
+const client = new JunctionClient({
+    apiKey: "YOUR_API_KEY",
+    environment: JunctionEnvironment.Sandbox,
+});
+
+const link = await client.labTests.createResultUrl({
+    orderId: "<order_id>",
+});
+```
+
+```java Java
+import com.junction.api.Junction;
+import com.junction.api.core.Environment;
+
+Junction client = Junction.builder()
+    .apiKey("YOUR_API_KEY")
+    .environment(Environment.SANDBOX)
+    .build();
+
+var link = client.labTests().createResultUrl("<order_id>");
+```
+
+```go Go
+import (
+    "context"
+    "fmt"
+
+    junction "github.com/junction-api/junction-go/v3"
+    "github.com/junction-api/junction-go/v3/client"
+    "github.com/junction-api/junction-go/v3/option"
+)
+
+c := client.NewClient(
+    option.WithApiKey("YOUR_API_KEY"),
+    option.WithBaseURL(junction.Environments.Sandbox),
+)
+
+request := &junction.CreateResultUrlLabTestsRequest{
+    OrderId: "<order_id>",
+}
+link, err := c.LabTests.CreateResultUrl(context.TODO(), request)
+if err != nil {
+    return err
+}
+fmt.Println("Link expires at", link.ExpiresAt)
+```
+
+</RequestExample>
+
+<LabPdfResponse />

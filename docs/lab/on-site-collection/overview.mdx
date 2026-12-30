@@ -1,5 +1,5 @@
 ---
-title: "Overview"
+title: "On-site Collection"
 description: "Understand how lab orders are collected at customer-managed locations such as clinics and wellness events."
 ---
 
@@ -7,25 +7,51 @@ import FeatureBeta from '/snippets/feature-beta.mdx';
 
 <FeatureBeta />
 
-With on-site collection, the patient has their sample collected at a customer-managed location rather than a laboratory-owned Patient Service Center. Collection locations can include clinics, employer health centers, and event-based wellness programs.
+With on-site collection, patients have samples collected at a location you manage, such as a clinic, employer health center, or wellness event. They can skip the trip to a lab's patient service center.
 
-## How it works
+## How It Works
 
-1. Place an order through the Junction Dashboard or the [Create Order endpoint](/api-reference/lab-testing/create-order).
-2. Junction validates the order and creates a requisition with the selected partner laboratory.
-3. The patient attends the customer-managed collection location at the time defined by the collection program.
-4. Collection staff draw the sample and arrange its delivery to the laboratory.
+1. Place an order through the Junction Dashboard or set `collection_method` to `on_site_collection` in [Create Order](/api-reference/lab-testing/create-order).
+2. [Get the order](/api-reference/lab-testing/get-order) and check `last_event.status`. An event ending in `requisition_created` means the requisition is ready. If it ends in `requisition_bypassed`, use the existing requisition.
+3. The patient visits your collection site at the time you specify.
+4. Collection staff review the [collection instructions](/lab/workflow/collection-instructions) when available, draw the sample, [label it](/api-reference/lab-testing/create-labels-url) and arrange its delivery to the laboratory. To print labels through Junction, use the order ID and set `collection_date` to the date and time of the draw.
 5. The laboratory processes the sample.
-6. Junction makes results available as structured data and a PDF. See [Result Formats](/lab/results/result-formats).
+6. [Retrieve the results](/lab/results/overview). Some labs also supply a PDF.
 
-## What to plan for
+## What to Plan For
 
 - **Collection logistics:** Your program is responsible for defining where and when collection occurs.
 - **Patient instructions:** Tell patients when and where to attend and provide any preparation instructions associated with the order.
 - **Availability:** On-site collection must be enabled and configured for your Team before you place orders.
 
-## Related guides
+<a id="order-lifecycle" />
 
-- [On-site Collection Order Lifecycle](/lab/on-site-collection/order-lifecycle)
-- [Patient Communications](/lab/workflow/communications#on-site-collection)
-- [On-site Collection Webhooks](/lab/on-site-collection/webhooks)
+## Track an On-Site Collection
+
+After `requisition_created` or `requisition_bypassed`, you can [record a completed draw](/api-reference/lab-testing/update-order-draw-completed) with `PATCH /v3/order/{order_id}/draw_completed`. Look for `sample_with_lab.on_site_collection.draw_completed`.
+
+Results can arrive without a recorded draw or a partial result. As in the [order lifecycle](/lab/workflow/lab-test-lifecycle), the last part of the event name describes the change.
+
+<Accordion title="On-Site Collection Statuses">
+
+- `ordered`: Junction received the order and started processing it asynchronously.
+- `requisition_created`: The requisition is ready.
+- `requisition_bypassed`: The order already had a requisition.
+- `draw_completed`: The draw was recorded as complete.
+- `partial_results`: The laboratory has started making partial results available.
+- `completed`: The laboratory processed the blood sample and final results are available.
+- `corrected`: Final results were amended by the laboratory after completion. Available when corrected results are enabled for your team.
+- `sample_error`: The collected sample was unprocessable by the lab.
+- `cancelled`: The order was cancelled by either the patient, Junction, or you.
+
+</Accordion>
+
+<a id="order-webhook-events" />
+
+## On-Site Order Events
+
+Subscribe to [`labtest.order.created`](/event-catalog/labtest.order.created) and [`labtest.order.updated`](/event-catalog/labtest.order.updated). For example, an on-site completion has `data.last_event.status` set to `completed.on_site_collection.completed`.
+
+Check your [partial-result notification settings](/lab/results/overview#partial-results).
+
+Check [which messages patients receive](/lab/workflow/patient-messages#on-site-collection) before sending your own notifications.

@@ -1,17 +1,12 @@
 ---
 title: "Get Lab Report Parser Job"
-description: "Retrieve lab report parser job via the Junction API. Requires authentication with your team API key."
+description: "Get the status and available results of a Lab Report Parser job. Requires authentication with your team API key."
 openapi: "GET /lab_report/v1/parser/job/{job_id}"
 ---
 
-Retrieve the status and results of a lab report parsing job. When the job status is `completed`, the `data` field will contain the extracted lab results with LOINC matches.
+Retrieve a parsing job by ID. When `status` is `completed`, check for `data` before reading the results. A result can have no LOINC match. See [Lab Report Parser](/lab/report-parsing/lab-report-parser) for a field reference.
 
-**Job Status Values:**
-
-- `upload_pending` - Job created, waiting for file upload
-- `started` - File uploaded, parsing in progress
-- `completed` - Parsing complete, results available in `data`
-- `failed` - Parsing failed
+See [job statuses and failure reasons](/lab/report-parsing/overview#job-statuses).
 
 <RequestExample>
 
@@ -59,11 +54,12 @@ var data = client.labReport().parserGetJob("<job_id>");
 
 ```go Go
 import (
+    "fmt"
     "context"
 
-    junction "github.com/junction-api/junction-go"
-    "github.com/junction-api/junction-go/client"
-    "github.com/junction-api/junction-go/option"
+    junction "github.com/junction-api/junction-go/v3"
+    "github.com/junction-api/junction-go/v3/client"
+    "github.com/junction-api/junction-go/v3/option"
 )
 
 c := client.NewClient(

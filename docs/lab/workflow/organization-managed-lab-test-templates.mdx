@@ -1,13 +1,13 @@
 ---
-title: "Organization-Managed Lab Test Templates"
+title: "Organization-Managed Panels"
 description: "Define a lab panel once, publish it to selected teams, and manage its shared lifecycle across your organization."
 ---
 
 Organization-managed lab test templates let you define a lab panel once and make the same panel available to selected teams in your organization. The template has a stable `template_id`, and its first publication creates one stable `lab_test_id` shared by every assigned team.
 
-Use templates when several teams should order the same panel and receive future panel updates together. After publication, your integration can store the organization-level `template_id` and shared `lab_test_id`, then reuse that lab test ID across assigned teams. You do not need to resolve or maintain a separate lab-test mapping for each team.
+Use templates when several teams should order the same panel and receive future panel updates together. You do not need to maintain a separate lab-test mapping for each team.
 
-## How templates work
+## How Templates Work
 
 | Concept | Description |
 | --- | --- |
@@ -23,9 +23,7 @@ A template controls the panel name, description, partner laboratory, collection 
 
 Name and description changes update the live template and managed lab test without creating a new template or lab-test version. Marker, fasting, and lab-account changes are versioned when published.
 
-The template does not replace the Lab Testing API. After publication, assigned teams use the shared `lab_test_id` with the existing pricing, quote, and order endpoints.
-
-## Template lifecycle
+## Template Lifecycle
 
 1. Create a draft with the panel definition and the teams that should receive it.
 2. Publish the draft to create the shared lab test and make it available to those teams.
@@ -36,7 +34,7 @@ The first publication creates template version `1`, one shared lab test, and lab
 
 Publication is atomic within the selected environment and region. If the panel is invalid for any selected team, Junction applies no changes.
 
-## Approval and ordering continuity
+## Approval and Ordering Continuity
 
 A marker or lab-account change may require Junction approval. In that case, publication creates a pending candidate while the last approved version remains active and orderable. Existing and new orders continue to use the active version until Junction approves the candidate.
 
@@ -44,54 +42,54 @@ Approval promotes the candidate without changing the shared `lab_test_id`. Disca
 
 If the first publication requires approval, no earlier active version exists, so assigned teams cannot resolve or order the panel until approval.
 
-## Add or remove teams
+<a id="when-a-teams-access-changes" />
 
-You can add a newly created team to an already published template without republishing the panel definition. The assignment endpoint adds the team to the desired set and immediately grants access to the existing shared `lab_test_id`.
+## Add or Remove Teams
+
+You can add a newly created team to an already published template without republishing the panel definition. The [assignment endpoint](/api-reference/org-management/lab-test-templates/assign-lab-test-template-team) adds the team to the desired set and immediately grants access to the existing shared `lab_test_id`.
 
 The operation is idempotent, so it is safe to retry after creating a team. It does not release unpublished draft changes or create a new template or lab-test version.
 
 To remove a team, replace the template's complete desired team set and publish. Removing a team hides the panel from new orders for that team but preserves the shared panel, version history, and existing order references. Re-adding the team restores access to the same `lab_test_id`.
 
-## Use the panel across teams
+## Use the Panel Across Teams
 
-The publish response and template detail both return the stable `lab_test_id`. Every assigned team uses that same ID, so clients can read it after publication and reuse it with the existing pricing, quote, and order APIs.
+The publish response and template detail return the template's `id` and the shared `lab_test_id`. Use `id` as `template_id` in template requests. Every assigned team can use `lab_test_id` for pricing, quotes, and orders.
 
-The resolver endpoints provide assignment checks rather than team-specific lab test IDs:
+To check the current assignment with a team API key, call `GET /v3/lab_test_template/{template_id}/lab_test`. To order the panel, pass the shared ID in `order_set.lab_test_ids` when you [create the order](/api-reference/lab-testing/create-order).
 
-| Resolver | Purpose | Team context |
+| Resolver | Purpose | Team Context |
 | --- | --- | --- |
 | Management API resolver | Optionally verify an explicit team's assignment. This is usually unnecessary because template detail already returns `lab_test_id` and `active_team_ids`. | Send an explicit `team_id` with Management credentials. |
 | Lab Testing API resolver | Verify that the template is currently assigned and available to the team represented by a Team API key. This avoids distributing Management credentials to team-scoped services. | The Team API key identifies the team. |
 
-Both resolvers return the same shared `lab_test_id`; neither creates or selects a team-specific lab test. The team-scoped resolver returns `404 Not Found` after the team is unassigned or the template is archived, making it useful as an authorization and availability check. Resolvers also return `404 Not Found` when the template is unpublished or outside the caller's organization, environment, or region.
+Both resolvers return the same shared `lab_test_id`. The team-scoped resolver returns `404 Not Found` after the team is unassigned or the template is archived, making it useful as an authorization and availability check. Resolvers also return `404 Not Found` when the template is unpublished or outside the caller's organization, environment, or region.
 
-We recommend storing both stable IDs after publication and calling the team-scoped resolver only when your integration needs to confirm the current assignment under a Team API key.
-
-## Updates and version history
+## Updates and Version History
 
 Every assigned team sees the same current panel definition. Publishing an update does not rewrite existing orders or quotes: each order and quote continues to reference the lab-test version that was current when it was created.
 
-Publishing an unchanged draft is idempotent and creates no version. Adding, removing, or restoring a team also creates no version. Cancelled pending versions remain visible in history but cannot be ordered. See [Lab Test Versioning](/lab/workflow/lab-test-versioning) for the behavior of pinned order and quote versions.
+Publishing an unchanged draft is idempotent and creates no version. Adding, removing, or restoring a team also creates no version. Cancelled pending versions remain visible in history but cannot be ordered. See [Update and Version a Panel](/lab/workflow/lab-test-versioning) for the behavior of pinned order and quote versions.
 
-## Managed lab tests
+## Managed Lab Tests
 
 Team-facing lab-test responses identify organization-managed panels with `managed_by_org_template: true`.
 
 A managed lab test cannot be edited through team-authorized lab-test mutation endpoints. Attempts to change its name, active state, markers, or other editable panel fields return `403 Forbidden`. Organization administrators should update managed panels through the template endpoints instead.
 
-## Scope and access
+## Scope and Access
 
 A template belongs to one organization, API environment, and region. Only teams in that scope can be assigned. Organization administrators and authorized Management Keys can manage templates; team administrators cannot read or mutate organization templates through the Management API.
 
 All assigned teams must be compatible with the shared panel configuration. Junction validates the complete team set before publishing or adding a team and does not create hidden team-specific overrides.
 
-## Archive a template
+## Archive a Template
 
-Archiving a template is irreversible in the initial release. It removes all active team bindings and prevents further edits, publications, or assignments while preserving the shared lab test, immutable versions, cancelled candidates, existing orders, and quotes.
+Archiving a template is irreversible. It removes all active team bindings and prevents further edits, publications, or assignments while preserving the shared lab test, immutable versions, cancelled candidates, existing orders, and quotes.
 
 After archive, team-scoped and explicit-team resolvers return `404 Not Found`, and assignment attempts are rejected.
 
-## Next steps
+## Next Steps
 
 - Use the [Lab Test Templates API reference](/api-reference/org-management/lab-test-templates/list-lab-test-templates) for endpoint schemas and request details.
-- Review [Creating a Lab Test](/lab/workflow/create-test) for standalone, team-owned panels.
+- Review [Create a Saved Panel](/lab/workflow/create-test) for standalone, team-owned panels.

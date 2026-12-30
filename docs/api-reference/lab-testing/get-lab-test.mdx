@@ -1,8 +1,12 @@
 ---
 title: "Get Lab Test"
-description: "Retrieve lab tests via the Junction API. Requires authentication with your team API key."
+description: "Get a saved panel by ID, optionally at an earlier version."
 openapi: "GET /v3/lab_tests/{lab_test_id}"
 ---
+
+<Note>
+  Omit `version` for the current panel. To read an earlier version, use a number returned by [version history](/api-reference/lab-testing/lab-test-version-history), for example `?version=2`. Check historical marker membership when reconciling an existing order.
+</Note>
 
 <RequestExample>
 
@@ -43,11 +47,12 @@ var data = client.labTests().getById("<lab_test_id>");
 
 ```go Go
 import (
+    "fmt"
     "context"
 
-    junction "github.com/junction-api/junction-go"
-    "github.com/junction-api/junction-go/client"
-    "github.com/junction-api/junction-go/option"
+    junction "github.com/junction-api/junction-go/v3"
+    "github.com/junction-api/junction-go/v3/client"
+    "github.com/junction-api/junction-go/v3/option"
 )
 
 c := client.NewClient(
@@ -61,7 +66,7 @@ response, err := c.LabTests.GetById(context.TODO(), &junction.GetByIdLabTestsReq
 if err != nil {
     return err
 }
-fmt.Printf("Received data %s\n", response)
+fmt.Printf("Status: %s\n", response.Status)
 ```
 
 </RequestExample>
@@ -71,8 +76,8 @@ fmt.Printf("Received data %s\n", response)
 ```json Response
 {
   "id": "5af405fc-fafb-49e8-b0bf-fe9d91df6a7d",
-  "slug": "a94e3005-new-test",
-  "name": "New test",
+  "slug": "example-panel",
+  "name": "Example panel",
   "sample_type": "serum",
   "method": "at_home_phlebotomy",
   "price": 0.0,
@@ -86,8 +91,15 @@ fmt.Printf("Received data %s\n", response)
     "first_line_address": "100 Tri State International #100",
     "city": "Lincolnshire",
     "zipcode": "60069",
-    "collection_methods": ["at_home_phlebotomy", "walk_in_test"],
-    "sample_types": ["serum", "saliva", "urine"]
+    "collection_methods": [
+      "at_home_phlebotomy",
+      "walk_in_test"
+    ],
+    "sample_types": [
+      "serum",
+      "saliva",
+      "urine"
+    ]
   },
   "markers": [
     {
@@ -118,7 +130,9 @@ fmt.Printf("Received data %s\n", response)
     }
   ],
   "is_delegated": false,
-  "auto_generated": false
+  "auto_generated": false,
+  "updated_at": "2027-01-12T12:00:00Z",
+  "version": 3
 }
 ```
 

@@ -1,0 +1,97 @@
+---
+title: "Get Mobile Phlebotomy Cancellation Reasons"
+description: "List the cancellation reasons available for the Mobile Phlebotomy appointment on this order."
+openapi: "GET /v3/order/{order_id}/phlebotomy/appointment/cancellation_reason"
+---
+
+Display each reason's `name` to the patient. Pass the selected `code` as `cancellation_reason` when you [cancel the appointment](/api-reference/lab-testing/at-home-phlebotomy/appointment-cancelling). The available reasons can vary by appointment.
+
+If the request returns `400`, [check the appointment](/api-reference/lab-testing/at-home-phlebotomy/get-appointment). The order may have no appointment yet, or the appointment may already be cancelled.
+
+<RequestExample>
+
+```bash cURL
+curl --request GET \
+     --url '{{BASE_URL}}/v3/order/<order_id>/phlebotomy/appointment/cancellation_reason' \
+     --header 'accept: application/json' \
+     --header 'x-vital-api-key: YOUR_API_KEY'
+```
+
+```python Python
+from junction import Junction
+from junction.environment import JunctionEnvironment
+
+client = Junction(
+    api_key="YOUR_API_KEY",
+    environment=JunctionEnvironment.SANDBOX,
+)
+
+order_id = "<order_id>"
+reasons = client.lab_tests.get_phlebotomy_cancellation_reasons(order_id)
+```
+
+```typescript TypeScript
+import { JunctionClient, JunctionEnvironment } from "@junction-api/sdk";
+
+const client = new JunctionClient({
+    apiKey: "YOUR_API_KEY",
+    environment: JunctionEnvironment.Sandbox,
+});
+
+const orderId = "<order_id>";
+const reasons = await client.labTests.getPhlebotomyCancellationReasons({ orderId });
+```
+
+```java Java
+import com.junction.api.Junction;
+import com.junction.api.core.Environment;
+
+Junction client = Junction.builder()
+    .apiKey("YOUR_API_KEY")
+    .environment(Environment.SANDBOX)
+    .build();
+
+var orderId = "<order_id>";
+var reasons = client.labTests().getPhlebotomyCancellationReasons(orderId);
+```
+
+```go Go
+import (
+    "fmt"
+    "context"
+
+    junction "github.com/junction-api/junction-go/v3"
+    "github.com/junction-api/junction-go/v3/client"
+    "github.com/junction-api/junction-go/v3/option"
+)
+
+c := client.NewClient(
+    option.WithApiKey("YOUR_API_KEY"),
+    option.WithBaseURL(junction.Environments.Sandbox),
+)
+
+orderID := "<order_id>"
+reasons, err := c.LabTests.GetPhlebotomyCancellationReasons(context.TODO(), &junction.GetPhlebotomyCancellationReasonsLabTestsRequest{
+    OrderId: orderID,
+})
+if err != nil {
+    return err
+}
+fmt.Printf("Reasons: %d\n", len(reasons))
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json Response Excerpt
+[
+  {
+    "code": "scheduled_time_no_longer_works",
+    "name": "Scheduled time no longer works",
+    "is_refundable": true
+  }
+]
+```
+
+</ResponseExample>

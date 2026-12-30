@@ -1,11 +1,11 @@
 ---
-title: "Galleri Multi-Cancer Early Detection Results (GRAIL)"
+title: "Read Galleri Results"
 description: "Understand the unique result structure for the Galleri multi-cancer early detection test, which returns coded enum values instead of numeric biomarkers."
 ---
 
 ## Overview
 
-The Galleri test (by GRAIL) is a multi-cancer early detection blood test available exclusively through the Quest lab provider. Unlike standard lab biomarkers that return numeric values with reference ranges, Galleri results use coded values (enums) to indicate cancer detection status, predicted cancer signal origin, and anatomical subcategories.
+Galleri is a multi-cancer early detection blood test available through Quest. It reports whether a cancer signal was detected. Related results can include a predicted origin, a subcategory, and additional comments.
 
 ## Result Structure Comparison
 
@@ -36,7 +36,7 @@ Typical lab results for biomarkers like cholesterol follow this structure:
 }
 ```
 
-Notice the `type` is `"numeric"`, the `result` contains a numeric string, `value` contains the actual number, and `unit` specifies the measurement unit.
+Here, `type` is `"numeric"`, `result` is the string `"195"`, and `unit` is `"mg/dL"`. The deprecated `value` field holds the number `195`.
 
 ### Galleri Result - No Cancer Signal Detected
 
@@ -67,7 +67,7 @@ When no cancer signal is detected, you receive a single result:
 
 ### Galleri Results - Cancer Signal Detected
 
-When a cancer signal is detected, you receive **multiple related biomarker results** that provide detailed information about the detection:
+A detected signal can have several related entries. This example includes the predicted origin, subcategory, and a comment.
 
 #### 1. Cancer Signal Detection
 
@@ -169,43 +169,43 @@ When a cancer signal is detected, you receive **multiple related biomarker resul
 }
 ```
 
-## Key Differences from Standard Biomarkers
+## Key Differences From Standard Biomarkers
 
-Understanding these differences is crucial for proper integration:
+Use `type` to decide how to read `result`.
 
 ### Result Type
 
-- **Standard biomarkers**: `type` is `"numeric"` or `"range"`
+- **Numeric test examples**: `"numeric"` or `"range"`
 - **Galleri results**: `type` is `"coded_value"` or `"comment"`
 
 ### Result Field
 
-- **Standard biomarkers**: Contains numeric values as strings (e.g., `"195"`, `"<1.2"`)
-- **Galleri results**: Contains enum constant names in uppercase with underscores (e.g., `"DETECTED"`, `"HEAD_AND_NECK"`)
+- **Numeric test examples**: A string such as `"195"` or `"<1.2"`
+- **Galleri results**: A code such as `"DETECTED"` or `"HEAD_AND_NECK"` for `coded_value`, or free text for `comment`
 
 ### Value Field
 
-- **Standard biomarkers**: Contains actual numeric value (e.g., `195`)
-- **Galleri results**: Always `-1` (placeholder value; actual information is in the `result` field)
+- **Numeric test examples**: Can contain a number, such as `195`
+- **Galleri results**: `-1` is a placeholder.
 
 <Warning>
-The `value` field is deprecated and will eventually be removed. For Galleri results, always use the `result` field to extract meaningful information.
+The `value` field is deprecated. Read `result` for the reported value.
 </Warning>
 
 ### Unit Field
 
-- **Standard biomarkers**: Contains measurement units (e.g., `"mg/dL"`, `"mmol/L"`)
+- **Numeric test examples**: Measurement units such as `"mg/dL"` or `"mmol/L"`
 - **Galleri results**: Always `null`
 
 ### Interpretation Field
 
-- **Standard biomarkers**: Can be `"normal"`, `"abnormal"`, or `"critical"` based on reference ranges
-- **Galleri results**: `"normal"` when not detected, `"critical"` when cancer signal detected
+- **Numeric test examples**: `"normal"`, `"abnormal"`, `"critical"`, or `"unknown"`
+- **Galleri results**: `"normal"` when no signal is detected, `"critical"` when a signal is detected
 
 ### Result Multiplicity
 
 - **Standard biomarkers**: Typically one result per biomarker tested
-- **Galleri positive results**: Multiple related results (signal + origin + subcategory + comments)
+- **Galleri positive results**: The signal and any reported origin, subcategory, or comments
 
 ### Provider ID Pattern
 
@@ -214,7 +214,8 @@ Galleri results use a consistent `provider_id` pattern to distinguish between th
 - `"86038987"` - Base cancer signal detection result
 - `"86038987_1"` - Cancer signal origin
 - `"86038987_2"` - Cancer signal subcategory
-- `"86038987_3"` - Additional information/comments
+- `"86038987_3"` - Additional prediction information (comment)
+- `"86038987_4"` - Additional prediction details (comment)
 
 ## Enum Value Reference
 
@@ -307,13 +308,13 @@ Galleri results can be identified in the API response by:
 
 1. The `type` field will be `"coded_value"` or `"comment"`
 2. The `provider_id` will start with `"86038987"`
-3. The slug values will be: `"galleri-cancer-signal"`, `"galleri-cancer-origin"`, or `"galleri-cancer-subcategory"`
+3. Slugs such as `"galleri-cancer-signal"`, `"galleri-cancer-origin"`, and `"galleri-cancer-subcategory"` are examples. Use `provider_id` to distinguish entries.
 
 ### Handling Multiple Related Results
 
-When a cancer signal is detected, you will receive multiple related biomarker results that should be grouped and displayed together. The `provider_id` field distinguishes between them:
+Display related results from the same report together. Use `provider_id` to identify each entry. Some details may be absent.
 
 - `"86038987"` - The main cancer signal detection result
 - `"86038987_1"` - The predicted origin of the cancer signal
 - `"86038987_2"` - The specific subcategory with detailed anatomical information
-- `"86038987_3"`, `"86038987_4"`, etc. - Additional information and comments
+- `"86038987_3"` and `"86038987_4"` - Additional information and comments

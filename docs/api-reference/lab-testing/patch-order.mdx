@@ -1,22 +1,22 @@
 ---
-title: "Update An Order"
-description: "Update an order via the Junction API. Requires authentication with your team API key."
+title: "Update Order"
+description: "Change the activation date of a scheduled order or release it for processing."
 openapi: "PATCH /v3/order/{order_id}"
 ---
 
 <Note>
-  You can only update an order while its [low-level status](/lab/workflow/lab-test-lifecycle#statuses) is `ordered` or `awaiting_registration`. 
+  Change `activate_by` while an order is `ordered` or `awaiting_registration`. Use today's date or a future date to reschedule an existing scheduled order. You can't schedule an order created for immediate processing. Set `activate_by` to `null` to [activate a scheduled order](/lab/workflow/scheduled-orders). A kit awaiting registration still needs to be registered.
 </Note>
 
-<RequestExample> 
+<RequestExample>
 
 ```bash cURL
 curl --request PATCH \
-  --url https://api.sandbox.junction.com/v3/order/<order_id> \
+  --url '{{BASE_URL}}/v3/order/{order_id}' \
   --header 'x-vital-api-key: YOUR_API_KEY' \
   --header 'Content-Type: application/json' \
   --data '{
-    "activate_by": "2026-06-01"
+    "activate_by": "2027-04-01"
   }'
 ```
 
@@ -24,14 +24,33 @@ curl --request PATCH \
 
 <ResponseExample>
 
-```json Response
+```json Response Excerpt
 {
   "order": {
-    "id": "0ee312e2-6773-4a21-a6e1-506882cd98ed",
-    "team_id": "cbb64555-af07-46c1-be09-ef89308e9b60",
-    "user_id": "94e2d9f2-d600-4a23-9f08-536df378e2c7",
-    "activate_by": "2026-06-01",
-    "status": "received"
+    "id": "413d7205-f8a9-42ed-aa4a-edb99e481ca0",
+    "user_id": "63661a2b-2bb3-4125-bb1a-b590f64f057f",
+    "lab_test": {
+      "id": "5b41f610-ebc5-4803-8f0c-a61c3bdc7faf",
+      "version": 1,
+      "method": "walk_in_test"
+    },
+    "details": {
+      "type": "walk_in_test"
+    },
+    "sample_id": null,
+    "events": [
+      {
+        "id": 1,
+        "created_at": "2027-01-12T12:00:00Z",
+        "status": "received.walk_in_test.ordered"
+      }
+    ],
+    "last_event": {
+      "id": 1,
+      "created_at": "2027-01-12T12:00:00Z",
+      "status": "received.walk_in_test.ordered"
+    },
+    "activate_by": "2027-04-01"
   },
   "status": "success",
   "message": "order updated"

@@ -1,0 +1,84 @@
+---
+title: "Place a Mobile Phlebotomy Order"
+description: "Order individual tests, a saved panel, or both. Check availability in the patient's ZIP code and the 14-tube limit per draw."
+---
+
+With Quest, Labcorp, and BioReference, you can order individual tests (markers) for Mobile Phlebotomy without creating a saved panel. You can also order a saved panel on its own or include add-on tests.
+
+## How the 14-Tube Limit Works
+
+**The limit is 14 tubes per draw.** Junction estimates how many tubes the phlebotomist needs for all the tests on the order, including add-ons. Several tests can share one tube.
+
+For example, a panel that needs 12 tubes is still within the limit if the add-ons bring the count to 14. If the estimate reaches **15 tubes or more**, the order exceeds the limit.
+
+When an order fails this check, the API returns `400 Bad Request`. Junction doesn't create the order or send it for manual review. [Revise the tests and resubmit the order](#if-a-mobile-phlebotomy-order-fails).
+
+If your team has access to [collection instructions for a saved panel](/api-reference/lab-testing/lab-test-collection-instructions), check `total_tubes` for the panel's estimated tube count. It excludes tests you add when placing the order.
+
+## Before You Order
+
+1. [Check whether Mobile Phlebotomy is available](/api-reference/lab-testing/area-info) in the patient's ZIP code. Confirm that `phlebotomy.is_served` is `true`.
+2. Include the patient's full street address, US phone number, and email address. For patients under 18, [check the requirements for minors](/lab/workflow/order-requirements#minors).
+3. Select a [billing type](/lab/overview/lab-accounts#billing-types) that the lab account supports in the patient's state. You can't use `patient_bill` for Mobile Phlebotomy.
+
+## Find Eligible Markers
+
+Choose active markers from one lab. Each marker needs a lab test code (`provider_id`) and must be orderable (`is_orderable` is `true`). Junction also needs the lab's collection requirements for each marker to estimate the tube count.
+
+Unless you use a [delegated lab account](/lab/overview/lab-accounts#delegated-status), each marker must be available to order individually (à la carte). For example, this [List Lab Markers](/api-reference/lab-testing/biomarkers) request finds Quest markers available à la carte.
+
+```http
+GET /v3/lab_tests/markers?lab_slug=quest&a_la_carte_enabled=true
+```
+
+If you select a specific lab account, pass the same `lab_account_id` to List Lab Markers and Create Order.
+
+A marker can be available à la carte but unavailable for Mobile Phlebotomy. Check `restrictions` on each marker in the response.
+
+| `restrictions` | Meaning |
+| --- | --- |
+| Contains `at_home_phlebotomy_unavailable` | Exclude this marker from the order. |
+| `[]` | Junction found no catalog restrictions for this marker and lab account. Patient-specific checks still apply. |
+| `null` | Junction hasn't checked this marker for restrictions. You can't determine eligibility from this field alone. |
+
+When you place the order, Junction checks the patient's age, state, and billing type. Even if `restrictions` is empty, a marker can be eligible as part of a panel but unavailable on its own.
+
+## Place the Order
+
+In [Create Order](/api-reference/lab-testing/create-order) (`POST /v3/order`), set `collection_method` to `at_home_phlebotomy`. Use `order_set` to specify the tests.
+
+| Selection | Fields to Send |
+| --- | --- |
+| Individual markers | Send lab test codes in `order_set.add_on.provider_ids` or Junction marker IDs in `order_set.add_on.marker_ids`. Use one list. Omit `lab_test_id` and `order_set.lab_test_ids`. |
+| Saved panel | Send the [active panel ID](/lab/workflow/create-test#approval-status) in `order_set.lab_test_ids`. If the panel is `pending_approval`, wait for approval. |
+| Panel and add-ons | Send the panel ID in `order_set.lab_test_ids` and the extra tests in `order_set.add_on`. Use the same lab for both. |
+
+This example shows the test selection for an order without a saved panel. Replace `<test_code>` with a `provider_id` from [List Lab Markers](/api-reference/lab-testing/biomarkers). Keep leading zeros and put all the codes in the same list.
+
+```json
+{
+	"collection_method": "at_home_phlebotomy",
+	"order_set": {
+		"add_on": {
+			"provider_ids": ["<test_code>"]
+		}
+	}
+}
+```
+
+Include the [patient and address fields](/lab/overview/quickstart#3-create-the-order) in the same request. Check the [order requirements](/lab/workflow/order-requirements) and include [answers to any lab questions](/lab/workflow/aoe).
+
+Creating the order doesn't book an appointment. Save `order.id` from the response. Unless your team has [early booking enabled](/lab/at-home-phlebotomy/order-appointment-lifecycle#scheduling-appointments-before-a-requisition-has-been-created), wait for the [order event](/lab/at-home-phlebotomy/order-appointment-lifecycle#order-lifecycle) `received.at_home_phlebotomy.requisition_created` before you [book or request a visit](/lab/at-home-phlebotomy/service-tiers).
+
+<a id="if-an-at-home-request-fails" />
+
+## If a Mobile Phlebotomy Order Fails
+
+| Response | What to Do |
+| --- | --- |
+| `400` for an estimate of 15 tubes or more | Revise the tests so the estimated tube count is 14 or fewer. Submit the changed request with a new `X-Idempotency-Key`. |
+| `400` for an ineligible marker | Remove the restricted test or choose an eligible alternative. |
+| `400` because Junction can't estimate the tube count | Check the lab test codes. If collection data is missing, [contact support](/home/getting-support) with the lab name and test codes. |
+| `503` with `Collection guidance is temporarily unavailable` | Wait briefly, then [retry the same request with the same `X-Idempotency-Key`](/lab/overview/idempotency). |
+
+A missing [collection guide](/lab/workflow/collection-instructions) doesn't mean the order failed. The guide is a separate PDF for the phlebotomist. If the PDF is unavailable, [check the order status](/api-reference/lab-testing/get-order).

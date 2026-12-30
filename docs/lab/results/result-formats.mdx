@@ -1,64 +1,55 @@
 ---
-title: "Result Formats"
+title: "Read Result Fields"
 description: "Retrieve lab test results in two formats: raw PDF reports from partner labs and structured JSON data through the Junction API."
 ---
 
-Junction's API returns results in two different formats.
+import LabPdfDownload from '/snippets/lab-pdf-download.mdx';
 
-- `PDF`
-- `JSON`
+Retrieve the structured result for each order. If the lab supplies a PDF, you can also download its report.
 
 ## PDF Results
 
-We return the raw results in PDF form that we receive directly from our partner labs. This can be retrieved as follows:
+| Report | Request |
+| --- | --- |
+| One order | [`POST /v3/order/{order_id}/create_result_url`](/api-reference/lab-testing/results/create-result-url) |
+| Related orders, if enabled for your team | [`POST /v3/order_transaction/{transaction_id}/create_result_url`](/api-reference/lab-testing/results/create-order-transaction-result-url) |
 
-```bash Get order results PDF
-curl --request GET \
-     --url {{BASE_URL}}/v3/order/{order_id}/result/pdf \
-     --header 'Accept: application/json' \
-     --header 'Content-Type: application/pdf' \
-     --header 'x-vital-api-key: <your_api_key>'
+For example, to request a link for one order, replace `<order_id>` with the order's ID.
+
+```bash Create Order Results PDF Link
+curl --request POST \
+     --url '{{BASE_URL}}/v3/order/<order_id>/create_result_url' \
+     --header 'accept: application/json' \
+     --header 'x-vital-api-key: YOUR_API_KEY'
 ```
 
-<Note>
-Some laboratories do not issue PDFs for partial results, and only provide PDF reports once all results are finalized.
-</Note>
+<LabPdfDownload />
 
-An example result:
-
-<img src="/img/test_result.jpg" className="w-2/3 h-2/3" />
+Some labs supply a PDF only when the final report is ready. If there's no PDF yet, check [the structured results](/api-reference/lab-testing/results/get-results).
 
 ## JSON Results
 
-We also return the parsed results in JSON format, so you can use them to generate your own forms.
-
-See [Get Order Results](/api-reference/lab-testing/results/get-results) for the structured response schema.
-
-<Warning>The `results` field, according to the spec, can return either a `list[BiomarkerResult]` or an untyped `dict`. This is due to backwards compatibility, and you can disregard the untyped `dict`.</Warning>
+Use [Get Order Results](/api-reference/lab-testing/results/get-results) to retrieve the latest structured results. Check that `results` is an array before iterating over markers. Older responses can contain an object.
 
 ### Result Status
 
-The `status` field can be one of the following:
+Read `metadata.status` independently of the order status.
 
-1. `ResultStatus.PARTIAL` - The results are partial.
-    Labs can return results before all biomarkers are available.
-    Junction makes these results available to you as soon as we receive them. Webhook notifications for `partial` results are off by default in production and on by default in sandbox, and can be enabled for your team. See [Partial Result Notifications](/lab/workflow/partials).
-
-    This means that if you probe the API for results, you might get a `partial` result, even if there was no webhook for a `labtest.order.updated` event.
-
-    This is done due to the possibility of [critical values](/lab/results/critical-results) in the results.
-
-2. `ResultStatus.FINAL` - The results are complete.
-    This means that all biomarkers are available, and the results are final. You will receive a `labtest.order.updated` webhook notification for this event.
+- `partial` means the lab has issued some results. These can include [critical values](/lab/results/critical-results). A partial result can be available even if you don't receive [partial-result notifications](/lab/results/overview#partial-results).
+- `final` means the lab has issued a final report. Check `missing_results` for ordered markers that have no result. If your team receives corrections, keep listening for updates.
 
 ### BiomarkerResult
 
-A `BiomarkerResult` has the following definition:
+Read `result` as a string and use `type` to decide how to display it. The deprecated `value` field can be `null` or a placeholder for a non-numeric result.
 
-```python
+<Accordion title="BiomarkerResult Fields">
+
+The following field list uses Python type notation. Optional values can be absent or `null`.
+
+```text
 name: str
 slug: str
-value: float  # deprecated
+value: float | None  # deprecated
 result: str
 type: ResultType
 unit: str | None
@@ -69,217 +60,196 @@ min_range_value: float | None
 max_range_value: float | None
 is_above_max_range: bool | None
 is_below_min_range: bool | None
-interpretation: str = Interpretation.NORMAL
+interpretation: str
+source_interpretation: str
 loinc: str | None
 loinc_slug: str | None
 provider_id: str | None
-source_markers: List[ParentBiomarkerData] | None 
+source_markers: list[ParentBiomarkerData] | None
+performing_laboratory: str | None
+source_sample_id: str | None
 ```
+
+</Accordion>
 
 #### ResultType
 
-Results can fall into one of the following categories:
-
-1. `ResultType.NUMERIC` - A numeric result, e.g., `1.2`
-
-    In this case, the `result` field will be a string representation of the number, and the `value` field will be a float representation of the number.
-
-2. `ResultType.RANGE` - A range result, e.g., `<1.2`
-
-    In this case, the `result` field will be a string representation of the range value, and the `value` field will be `-1`.
-
-    Note that you will also find the `<1.2` value in the `notes` field.
-
-    A range result will always be a value following the pattern `^([<>]=?\d*(\.\d+)?|(\d*(\.\d+)?-\d*(\.\d+)?))$`.
-
-
-3. `ResultType.COMMENT` - A text result, e.g., `Positive`
-
-    In this case, the `result` field will be a string representation of the text, and the `value` field will be `-1` or `null`.
-
-    Note that you will also find the `Positive` value in the `notes` field.
-
-4. `ResultType.CODED_VALUE` - A coded value result using enum constants, e.g., `DETECTED`, `HEAD_AND_NECK`
-
-    In this case, the `result` field will be an enum constant name, and the `value` field will be `-1`.
-
-    This type is used for specialized tests like the Galleri multi-cancer early detection test. See the [Galleri Results](/lab/results/galleri-results) documentation for detailed information.
-
-<Warning>The `value` field is deprecated and will eventually be removed.</Warning>
+| `type` | Example `result` | How to Read It |
+| --- | --- | --- |
+| `numeric` | `"1.2"` | Parse as a number if needed. Preserve the reported unit. |
+| `range` | `"<1.2"` | Keep the comparison or interval. The boundary isn't a measured value. |
+| `comment` | `"Positive"` | Display the reported text. |
+| `coded_value` | `"DETECTED"` | Use the code set for that test. See [Galleri results](/lab/results/galleri-results). |
 
 #### Interpretation
 
-Interpretation is a string value that can be one of the following:
+The `interpretation` field describes the lab's assessment of a result.
 
-1. `Interpretation.NORMAL` - The result is within normal parameters.
-2. `Interpretation.ABNORMAL` - The result is outside of normal parameters.
-3. `Interpretation.CRITICAL` - The result is outside of critical parameters.
-    In this case, refer to the [critical values](/lab/results/critical-results) section.
-4. `Interpretation.UNKNOWN` - The lab did not provide an interpretation, for example for some comment-type results.
+1. `normal` indicates a result within normal parameters.
+2. `abnormal` indicates a result outside normal parameters.
+3. If you receive `critical`, follow your [critical results workflow](/lab/results/critical-results).
+4. `unknown` means the lab didn't provide an interpretation, as can happen with text results.
 
+Preserve the lab's `reference_range` and [check the boundary notation](/lab/results/reference-range-parsing) when displaying ranges.
 
 #### Standardization - LOINC
 
 It's possible to test the same biomarkers across different laboratories. For these to match, we use the [LOINC](https://loinc.org/) standard.
 
-In the `BiomarkerResult` object, you can see two fields `loinc_slug` and `loinc`. These fields refer to the LOINC standard. Customers should use this standard, so it's possible to match results across different laboratories.
-You can expect that the `slug` field is what the laboratory returns to us - and the `loinc_slug` is the standardized version.
-
-An example:
+When available, `loinc` identifies the observation and `loinc_slug` supplies its standardized slug. The same biomarker can have different `slug` values across laboratories.
 
 | Lab | Slug | LOINC | LOINC Slug |
 | --- | --- | --- | --- |
 | Labcorp | hdl-cholesterol | 2085-9 | cholesterol-in-hdl-mass-vol |
-| USSL | hdl | 2085-9 | cholesterol-in-hdl-mass-vol |
-
-As you can see, the same biomarker `HDL Cholesterol` can have different slugs across different laboratories. However, it's represented by the same LOINC value.
+| Another lab | hdl | 2085-9 | cholesterol-in-hdl-mass-vol |
 
 <Warning>
-LOINC codes may be missing in some results due to our LOINC compendium still being expanded and updated, labs providing data in formats our system does not recognize, or labs not including LOINC codes in their data at all. We are actively improving both the completeness of our compendium and our ability to interpret data variations, but missing LOINCs can still occur. Integrations should be built to handle cases where LOINC codes are not guaranteed.
+  A lab may omit the LOINC code, or Junction may be unable to map a result. Both `loinc` and `loinc_slug` can be `null`. Keep the lab's original result name and code when no mapping is available.
 </Warning>
 
 #### Expected Results
 
-When ordering a `lab_test`, you can see which `markers` each test orders. These can either be `panels` composed of multiple `biomarkers` or just individual `biomarkers`.
+A marker can represent one biomarker or a panel of several biomarkers. Check the markers in your `lab_test` to see which results to expect.
 
-This means that a `lab_test` with only one associated `marker`, such as `Lipid Panel`, can return multiple `result markers`. We call these expected results.
-Each `marker` can thus be composed of multiple `expected results` which match to a `loinc`.
+For example, a single `Lipid Panel` marker can return several results. Each entry in `expected_results` describes one possible result. Check `required` to see which results count toward marker completion.
 
-As an example, here are the expected results for the `Lipid Panel` marker:
+<Accordion title="Lipid Panel Example">
+
+This marker excerpt shows the expected results for a lipid panel.
 
 ```json
-"expected_results":[
-   {
-      "id":1108,
-      "name":"VLDL Cholesterol Cal",
-      "slug":"vldl-cholesterol-cal",
-      "lab_id":6,
-      "provider_id":"011919",
-      "loinc":{
-         "id":5062,
-         "name":"Cholesterol in VLDL Calc [Mass/Vol]",
-         "slug":"cholesterol-in-vldl-calc-mass-vol",
-         "code":"13458-5",
-         "unit":"mg/dL"
-      }
-   },
-   {
-      "id":1109,
-      "name":"Cholesterol, Total",
-      "slug":"cholesterol-total",
-      "lab_id":6,
-      "provider_id":"001065",
-      "loinc":{
-         "id":11940,
-         "name":"Cholesterol [Mass/Vol]",
-         "slug":"cholesterol-mass-vol",
-         "code":"2093-3",
-         "unit":"mg/dL"
-      }
-   },
-   {
-      "id":1110,
-      "name":"HDL Cholesterol",
-      "slug":"hdl-cholesterol",
-      "lab_id":6,
-      "provider_id":"011817",
-      "loinc":{
-         "id":11858,
-         "name":"Cholesterol in HDL [Mass/Vol]",
-         "slug":"cholesterol-in-hdl-mass-vol",
-         "code":"2085-9",
-         "unit":"mg/dL"
-      }
-   },
-   {
-      "id":1112,
-      "name":"Triglycerides",
-      "slug":"triglycerides",
-      "lab_id":6,
-      "provider_id":"001172",
-      "loinc":{
-         "id":16384,
-         "name":"Triglyceride [Mass/Vol]",
-         "slug":"triglyceride-mass-vol",
-         "code":"2571-8",
-         "unit":"mg/dL"
-      }
-   },
-   {
-      "id":1113,
-      "name":"LDL Chol Calc (NIH)",
-      "slug":"ldl-chol-calc-nih",
-      "lab_id":6,
-      "provider_id":"012059",
-      "loinc":{
-         "id":5060,
-         "name":"Cholesterol in LDL Calc [Mass/Vol]",
-         "slug":"cholesterol-in-ldl-calc-mass-vol",
-         "code":"13457-7",
-         "unit":"mg/dL"
-      }
-   }
-]
+{
+  "expected_results": [
+    {
+      "id": 1108,
+      "name": "VLDL Cholesterol Cal",
+      "slug": "vldl-cholesterol-cal",
+      "lab_id": 6,
+      "provider_id": "011919",
+      "loinc": {
+        "id": 5062,
+        "name": "Cholesterol in VLDL Calc [Mass/Vol]",
+        "slug": "cholesterol-in-vldl-calc-mass-vol",
+        "code": "13458-5",
+        "unit": "mg/dL"
+      },
+      "required": true
+    },
+    {
+      "id": 1109,
+      "name": "Cholesterol, Total",
+      "slug": "cholesterol-total",
+      "lab_id": 6,
+      "provider_id": "001065",
+      "loinc": {
+        "id": 11940,
+        "name": "Cholesterol [Mass/Vol]",
+        "slug": "cholesterol-mass-vol",
+        "code": "2093-3",
+        "unit": "mg/dL"
+      },
+      "required": true
+    },
+    {
+      "id": 1110,
+      "name": "HDL Cholesterol",
+      "slug": "hdl-cholesterol",
+      "lab_id": 6,
+      "provider_id": "011817",
+      "loinc": {
+        "id": 11858,
+        "name": "Cholesterol in HDL [Mass/Vol]",
+        "slug": "cholesterol-in-hdl-mass-vol",
+        "code": "2085-9",
+        "unit": "mg/dL"
+      },
+      "required": true
+    },
+    {
+      "id": 1112,
+      "name": "Triglycerides",
+      "slug": "triglycerides",
+      "lab_id": 6,
+      "provider_id": "001172",
+      "loinc": {
+        "id": 16384,
+        "name": "Triglyceride [Mass/Vol]",
+        "slug": "triglyceride-mass-vol",
+        "code": "2571-8",
+        "unit": "mg/dL"
+      },
+      "required": true
+    },
+    {
+      "id": 1113,
+      "name": "LDL Chol Calc (NIH)",
+      "slug": "ldl-chol-calc-nih",
+      "lab_id": 6,
+      "provider_id": "012059",
+      "loinc": {
+        "id": 5060,
+        "name": "Cholesterol in LDL Calc [Mass/Vol]",
+        "slug": "cholesterol-in-ldl-calc-mass-vol",
+        "code": "13457-7",
+        "unit": "mg/dL"
+      },
+      "required": true
+    }
+  ]
+}
 ```
 
-You can use this information to verify if the final results are composed of all expected results.
+</Accordion>
 
-In order to obtain this data, you can use the following endpoints:
+To look up expected results, use either of these endpoints.
 
-1. [GET /v3/lab_tests/markers](/api-reference/lab-testing/biomarkers)
-    
-    This allows you to search markers based on laboratory or name.
-
-2. [GET /v3/lab_tests/\{id\}/markers](/api-reference/lab-testing/lab-test-markers)
-
-    This allows you to see all markers associated with a lab test and its expected results.
+1. [`GET /v3/lab_tests/markers`](/api-reference/lab-testing/biomarkers) searches markers by lab or name.
+2. [`GET /v3/lab_tests/{lab_test_id}/markers`](/api-reference/lab-testing/lab-test-markers) lists the markers and expected results for a saved lab test.
 
 #### Source Markers
 
-As mentioned above, a marker can be composed of one or more results. This means that if you order a `Lipid Panel`, there will be no `Lipid Panel` result returned, but instead a series of markers that originate from the `Lipid Panel`.
+A `Lipid Panel` order returns the individual results that make up the panel. Use `source_markers` to associate each result with the marker you ordered.
 
-Junction identifies the source marker via the `source_markers` field.
+This example shows a result from a different panel, `Testosterone Free, Profile I`.
 
 ```json
+{
+  "name": "Sex Horm Binding Glob, Serum",
+  "slug": "sex-horm-binding-glob-serum",
+  "value": 30.4,
+  "result": "30.4",
+  "type": "numeric",
+  "unit": "nmol/L",
+  "timestamp": "2027-01-17T09:08:00Z",
+  "notes": "Final",
+  "min_range_value": 24.6,
+  "max_range_value": 122,
+  "is_above_max_range": false,
+  "is_below_min_range": false,
+  "interpretation": "normal",
+  "loinc": "13967-5",
+  "loinc_slug": "sex-hormone-binding-globulin-moles-vol",
+  "provider_id": "082016",
+  "source_markers": [
     {
-      "name": "Sex Horm Binding Glob, Serum",
-      "slug": "sex-horm-binding-glob-serum",
-      "value": 30.4,
-      "result": "30.4",
-      "type": "numeric",
-      "unit": "nmol/L",
-      "timestamp": "2024-10-31T09:08:00+00:00",
-      "notes": "Final",
-      "min_range_value": 24.6,
-      "max_range_value": 122,
-      "is_above_max_range": false,
-      "is_below_min_range": false,
-      "interpretation": "normal",
-      "loinc": "13967-5",
-      "loinc_slug": "sex-hormone-binding-globulin-moles-vol",
-      "provider_id": "082016",
-      "source_markers": [
-        {
-          "marker_id": 229,
-          "name": "Testosterone Free, Profile I",
-          "slug": "testosterone-free-profile-i",
-          "provider_id": "140226"
-        }
-      ]
-    },
+      "marker_id": 229,
+      "name": "Testosterone Free, Profile I",
+      "slug": "testosterone-free-profile-i",
+      "provider_id": "140226"
+    }
+  ]
+}
 ```
 
-When Junction cannot identify the source, then this field will be `null`, indicating that this is an unsolicited result.
-There may also be more than one `source` marker, if there are two or more ordered markers that contain the same underlying result, using the same testing method.
-
+A result can have more than one source marker if two ordered panels contain the same underlying test. If `source_markers` is `null`, Junction couldn't establish a mapping. Avoid inferring a source from the result name alone.
 
 #### Missing Results
 
-At times, labs will make mistakes, and expected results will be missing. Junction identifies these and parses them into a separate structure, named `missing_results`.
+A final report can still have missing results. For each item in `missing_results`, check the marker, `inferred_failure_type`, and any `note` from the lab. A missing result doesn't mean the value was zero or normal.
 
-This data has the following format:
+<Accordion title="MissingBiomarkerResult Fields">
 
-```python
+```text
 name: str
 slug: str
 inferred_failure_type: FailureType
@@ -287,48 +257,24 @@ note: str | None = None
 loinc: str | None = None
 loinc_slug: str | None = None
 provider_id: str | None = None
-source_markers: List[ParentBiomarkerData] | None = None
+source_markers: list[ParentBiomarkerData] | None = None
 ```
 
-`inferred_failure_type` is the Junction-assigned error type.
-The error type is inferred from the comments received from the lab. They are to help assess possible root causes of missing results, and aid the customer in identifying issues in aggregate. The way that we infer these error types is subject to change as we continue to refine and achieve a more granular understanding of failure modes, and new values may be added to this list.
+</Accordion>
 
-1. `quantity_not_sufficient_failure` or `insufficient_volume`
+Junction infers `inferred_failure_type` from the lab's comments. This can help you spot patterns across orders. Check the lab's note for the individual case and allow for new failure types.
 
-   The lab could not process this result due to an insufficient quantity of collected sample. This could be due to the patient refusing to collect more, the phlebotomist being unable to collect the proper volume of blood from the patient, or the phlebotomist not collecting all of the sample they were meant to collect.
+| `inferred_failure_type` | What the Lab Information Suggests |
+| --- | --- |
+| `quantity_not_sufficient_failure`, `insufficient_volume` | The sample volume was too small for the lab to run the test. |
+| `collection_process_failure` | A collection or preparation issue, such as improper centrifugation or refrigeration, may have affected the sample. |
+| `drop_off_failure` | The sample reached the lab in poor condition. Possible causes include a transport delay or a temperature issue. |
+| `internal_lab_failure` | An issue at the lab, such as a misplaced sample, prevented processing. |
+| `order_entry_failure` | The lab didn't receive the correct order for the test. |
+| `non_failure` | The lab may have omitted a duplicate test. Check the note before requesting another draw. |
+| `unknown_failure` | The lab supplied too little information to identify a cause. |
+| `patient_condition_failure` | The lab reported a patient or sample condition. Handling issues can produce similar findings. |
+| `missing_result_calc_failure` | A calculation required another result that was missing or outside the usable range. |
+| `missing_demo_aoe_calc_failure` | A calculation required patient details, such as age, or an [answer to a lab question](/lab/workflow/aoe). |
 
-2. `collection_process_failure`
-   
-   This is indicative of potential failures to follow the entire phlebotomy process, often immediately following the collection. For example, improper centrifugation of the collected sample or improper refrigeration. While these are the most likely causes, there are other reasons why sample quality may have been degraded.
-
-3. `drop_off_failure`
-   
-   This speaks to a specific form of collection process failures. Specifically, the sample was not received by the lab in proper condition. Possible issues correspond to improper freezing, refrigeration, or exposure to excessive transport delay.
-
-4. `internal_lab_failure`
-   
-   This speaks to failures that are most likely to have happened internally at the lab. This includes issues such as misplacing a collected sample, or errors that could not best be attributed to any external cause.
-
-5. `order_entry_failure`
-
-   The test was not performed because it was not properly ordered at the lab.
-
-6. `non_failure`
-
-   This speaks to a failure that should not impact the patient. For example, it may indicate that a duplicate test was ordered.
-
-7. `unknown_failure`
-
-   This is a failure that could not be properly attributed to any specific failure mode. Potentially the results were simply left out and Junction was not provided any additional information.
-
-8. `patient_condition_failure`
-
-   This speaks to a failure to result due to specifics of the patient's physical condition. For example, the patient may have had some food very high in fats immediately prior to a collection. It is possible that improper storage and handling can cause samples to fail in ways that appear to be a patient condition failure.
-
-9. `missing_result_calc_failure`
-
-   This failure indicates that a calculated field is missing because the underlying tests required to perform the calculation were either unable to be processed, or yielded a result outside of the allowable parameters to perform the calculation.
-
-10. `missing_demo_aoe_calc_failure`
-   
-   Some results may require additional information — such as age — reported in AOE (ask on order entry) in order to be properly calculated.
+Check for a [redraw](/lab/workflow/redraws) before creating another order. Some missing results can be resolved without another collection.

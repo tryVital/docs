@@ -1,16 +1,16 @@
 ---
-title: "Lab Testing API changelog"
+title: "Lab Testing API Changelog"
 sidebarTitle: "API"
 description: "Changelog of Junction Lab Testing API updates including custom requisition comments, report parsing, and order management enhancements."
 ---
 
-### Patient email templates (Dec 2026)
+### Patient Email Templates (Dec 2026)
 
 You can now edit Junction's patient emails with the Org Management API. List a Team's editable emails with `GET /v1/org/{org_id}/team/{team_id}/{environment}/email_template`, save your wording per language, preview it, reset it, and turn single emails on or off with `PUT .../email_template/{template}/sending`.
 
 See [Edit email templates](/lab/workflow/communications#edit-email-templates).
 
-### Patient communication preferences (Dec 2026)
+### Patient Communication Preferences (Dec 2026)
 
 You can now set the channel Junction uses for each category of patient message: `order_updates`, `reminders` and `results`. Each is `none`, `sms`, `email` or `both`.
 
@@ -21,45 +21,47 @@ You can now set the channel Junction uses for each category of patient message: 
 
 See [Configure patient communications](/lab/workflow/communications#configure-patient-communications).
 
-### Test kit fulfillments (Dec 2026)
+<a id="test-kit-fulfillments-dec-2026" />
+
+### Testkit Fulfillments (Dec 2026)
 
 <Note>
-  Test kit fulfillments are in early access. Contact Junction to enable them for your team. Until they're enabled, `POST /v3/testkit_fulfillment` returns `400 Bad Request`.
+  Testkit fulfillments are in early access. Contact Junction to enable them for your team. Until they're enabled, `POST /v3/testkit_fulfillment` returns `400 Bad Request`.
 </Note>
 
-You can now order many registrable test kits for one destination with a single [`POST /v3/testkit_fulfillment`](/api-reference/lab-testing/testkit-fulfillment/create-testkit-fulfillment) request, instead of one [`POST /v3/order/testkit`](/api-reference/lab-testing/create-unregistered-order) request per kit. Junction creates one child order per kit, ships the kits together, and reports delivery for every parcel.
+You can now order many registrable testkits for one destination with a single [`POST /v3/testkit_fulfillment`](/api-reference/lab-testing/testkit-fulfillment/create-testkit-fulfillment) request, instead of one [`POST /v3/order/testkit`](/api-reference/lab-testing/create-unregistered-order) request per kit. Junction creates one child order per kit, ships the kits together, and reports delivery for every parcel.
 
 - Track the delivery with the fulfillment read endpoints and the new [`labtest.testkit_fulfillment.created`](/event-catalog/labtest.testkit_fulfillment.created), [`labtest.testkit_fulfillment.updated`](/event-catalog/labtest.testkit_fulfillment.updated) and [`labtest.testkit_fulfillment.cancellation_failed`](/event-catalog/labtest.testkit_fulfillment.cancellation_failed) webhooks.
 - Child orders have `user_id: null` and send team-scoped order webhooks until you [register](/api-reference/lab-testing/register-order) each kit for a patient.
 - Cancel the whole fulfillment with [`POST /v3/testkit_fulfillment/{testkit_fulfillment_id}/cancel`](/api-reference/lab-testing/testkit-fulfillment/cancel-testkit-fulfillment). Child orders cannot be cancelled individually.
 
-See [Ordering Multiple Registrable Test Kits](/lab/testkits/fulfillments).
+See [Fulfill Kits in Bulk](/lab/testkits/fulfillments).
 
-### Spanish for patients (Dec 2026)
+### Spanish for Patients (Dec 2026)
 
-You can now offer your patients Spanish (`es-US`) as well as English. Patients who prefer Spanish get their order SMS, emails, login codes and the Junction User Portal in Spanish. A native-speaking medical translator reviewed all of Junction's Spanish wording, including consent and HIPAA text.
+You can now offer your patients Spanish (`es-US`) as well as English. Patients who prefer Spanish get their order SMS, emails, login codes and the patient portal in Spanish. A native-speaking medical translator reviewed all of Junction's Spanish wording, including consent and HIPAA text.
 
 - Turn on **Spanish** under **Team settings → General → Patient languages** in the Junction Dashboard, or set `patient_languages` when you [create](/api-reference/org-management/team/create-team) or [update](/api-reference/org-management/team/update-team) a Team. `patient_languages` must include `en-US`. Teams offer English only by default.
-- Set `preferred_language` when you [create](/api-reference/user/create-user) or update the user. Patients can also change the language in the User Portal, and Junction remembers their choice. Patients whose preferred language your Team doesn't offer get English.
+- Set `preferred_language` when you [create](/api-reference/user/create-user) or update the user. Patients can also change the language in the patient portal, and Junction remembers their choice. Patients whose preferred language your Team doesn't offer get English.
 - Custom SMS templates are translated with AI when you save them, and you can review and edit each translation under **Team settings → Communication**. Junction sends a custom message in English when it has no translation, or when the English changed after it was translated.
 
 See [Patient languages](/lab/workflow/communications#patient-languages).
 
-### PSC location names in appointment responses (Nov 2026)
+### PSC Location Names in Appointment Responses (Nov 2026)
 
 PSC appointments booked or rescheduled through Junction are now linked to the selected patient service center. `location_name` is returned on later appointment reads, cancellation responses and [`labtest.appointment.updated`](/event-catalog/labtest.appointment.updated) webhooks, not only in the booking and rescheduling responses.
 
 `location_name` is the current name of the linked PSC. It is `null` for appointments with no linked PSC, including bookings made before this change that have not been rescheduled. See [PSC appointment scheduling](/lab/walk-in/psc-appointment-scheduling).
 
-### Appointment cancellation reason (Nov 2026)
+### Appointment Cancellation Reason (Nov 2026)
 
 Appointment events now include `cancellation_reason`, which says why Junction cancelled an appointment. It is only set on `cancelled` events that Junction initiated for a known reason, and is `null` otherwise. This enum is non-exhaustive.
 
 - `site_closed`: the patient service center is closed. Junction cancels confirmed upcoming bookings at disabled Quest, Sonora Quest and Labcorp sites, and texts the patient a link to rebook at another location.
 
-These cancellations arrive through the existing [`labtest.appointment.updated`](/event-catalog/labtest.appointment.updated) webhook, so no new subscription is needed. See [Walk-in webhooks](/lab/walk-in/webhooks#junction-initiated-cancellations).
+These cancellations arrive through the existing [`labtest.appointment.updated`](/event-catalog/labtest.appointment.updated) webhook, so no new subscription is needed. See [Walk-in webhooks](/lab/walk-in/order-lifecycle#junction-initiated-cancellations).
 
-### Improved diagnosis code search (Nov 2026)
+### Improved Diagnosis Code Search (Nov 2026)
 
 [Get search diagnosis](/api-reference/lab-testing/insurance/search-diagnosis) (`GET /v3/insurance/search/diagnosis`) now finds ICD-10-CM codes using the terms clinicians actually search for, not only the official code descriptions:
 
@@ -70,14 +72,14 @@ These cancellations arrive through the existing [`labtest.appointment.updated`](
 
 The response format is unchanged and returns up to 50 active codes. Codes are updated from the CDC's annual ICD-10-CM release.
 
-### Lab account `owner` and order `lab_account_id` (Oct 2026)
+### Lab Account `owner` and Order `lab_account_id` (Oct 2026)
 
 Two additive fields make it easier to see which [Lab Account](/lab/overview/lab-accounts) applies:
 
 - Lab account objects now include `owner`, which is `platform` for Junction platform lab accounts and `customer` for your own lab accounts. This enum is non-exhaustive.
 - Order objects now include `lab_account_id`, the lab account used for the order. It is `null` when no lab account is recorded.
 
-### Lab test version history (Oct 2026)
+### Lab Test Version History (Oct 2026)
 
 Lab tests now keep an immutable version history of their marker set.
 
@@ -92,20 +94,18 @@ Existing lab tests start at version 1.
 You can now retrieve marker and panel pricing and estimate costs before creating lab orders.
 
 - Add `include_pricing=true` to [Get Available Biomarkers](/api-reference/lab-testing/biomarkers) or [Get Available Tests](/api-reference/lab-testing/tests-paginated) to include pricing in catalog responses.
-- Use [Estimate order set pricing](/api-reference/lab-testing/estimate-order-set-pricing) (`POST /v3/lab_test/estimate_order_set_pricing`) to estimate one or more order sets, with aggregate and component pricing based on parameters such as billing type, STAT priority, and US state.
+- Use [Estimate Order Set Pricing](/api-reference/lab-testing/estimate-order-set-pricing) (`POST /v3/lab_test/estimate_order_set_pricing`) to estimate one or more order sets, with aggregate and component pricing based on parameters such as billing type, STAT priority, and US state.
 - Pass `lab_account_id` to retrieve pricing for a specific lab account. By default, pricing uses Junction platform lab accounts.
 
 Prices are estimates, and final charges can vary based on service conditions and order details. Check out the [Order Pricing guide](/lab/overview/order-pricing) for more details on the pricing object schema, and how pricing works in sandbox.
 
-### Labcorp AccuDraw collection instructions (Oct 2026)
+### Labcorp Collection Instructions (Oct 2026)
 
-When enabled for your team, Junction generates a specimen collection guide PDF using Labcorp AccuDraw for orders using `at_home_phlebotomy` or `on_site_collection` modalities. The guide helps phlebotomists or clinical staff collect and prepare specimens, with container quantities, collection sequence, special draw instructions, and transport and shipping details based on the order's test codes and selected [Lab Accounts](/lab/overview/lab-accounts) configuration.
+If enabled for your team, Junction can generate a collection guide PDF for Labcorp `at_home_phlebotomy` or `on_site_collection` orders. The guide covers specimen collection, preparation, and transport.
 
-Junction attempts to generate the guide before requisition submission. A guide generation failure does not prevent the requisition from being submitted. Download the saved guide through [Get Collection Instructions PDF for Order](/api-reference/lab-testing/order-collection-instructions-pdf).
+Junction attempts to save the guide before submitting the requisition. A missing guide alone does not prevent submission. [Check guide availability and download the PDF](/lab/workflow/collection-instructions), or [contact Junction support](/home/getting-support) to enable collection instructions and PDF access.
 
-See [Collection Instructions: Labcorp](/lab/workflow/collection-instructions#labcorp) for generation timing, availability, and partial-guide behavior, or [contact Junction support](/home/getting-support) to enable collection instructions and PDF access.
-
-### Set fasting requirements when creating an order (Oct 2026)
+### Set Fasting Requirements When Creating an Order (Oct 2026)
 
 You can now set `order_set.parameters.fasting` to `fasting_required` or `fasting_not_required` when creating an order, without changing your saved lab tests.
 
@@ -113,15 +113,15 @@ If the parameter is omitted or `null`, orders using only `lab_test_ids` require 
 
 See [Fasting requirement](/lab/workflow/ordering#fasting-requirement) for details and an example.
 
-### Copy production panels into sandbox and promote sandbox panels (Oct 2026)
+### Copy Production Panels Into Sandbox and Promote Sandbox Panels (Oct 2026)
 
 When enabled for your team, **Copy from production** on the sandbox **Your Panels** page lets you select up to 25 active production panels across pages, including shared and default panels. Each panel receives its own success or error result.
 
 **Promote to Production** supports active, customer-created sandbox panels, with production marker availability and approval rules applied. Both actions create independent panels with new IDs and destination pricing and settings. Already-linked panels cannot be copied or promoted again, and a sandbox copy of a production panel cannot be promoted back as a new production panel.
 
-The two actions are enabled separately. See [Copying and promoting panels](/lab/workflow/create-test#copying-and-promoting-panels-in-the-dashboard) for instructions and restrictions, or [contact Junction support](/home/getting-support) if an action is unavailable.
+The two actions are enabled separately. See [Copying and promoting panels](/lab/overview/sandbox#copy-or-promote-a-panel) for instructions and restrictions, or [contact Junction support](/home/getting-support) if an action is unavailable.
 
-### New order status details for lab rejections (Sept 2026)
+### New Order Status Details for Lab Rejections (Sept 2026)
 
 We added `status_detail` values that give the reason when a lab rejects a sample or an order:
 
@@ -137,9 +137,9 @@ We added `status_detail` values that give the reason when a lab rejects a sample
 | `collection_site_unrecognised` | The lab could not attribute the sample to a known collection site. |
 | `rejected_on_request` | The order was rejected at the request of the patient or the ordering party. |
 
-These values are additive. Integrations that match `status_detail` exhaustively should add them or handle unknown values gracefully. See [Test Kit Status Details](/lab/testkits/status-details) for the existing values.
+These values are additive. Integrations that match `status_detail` exhaustively should add them or handle unknown values gracefully. See [Troubleshoot Kit Statuses](/lab/testkits/status-details) for the existing values.
 
-### New Galleri cancer signal origin and subcategory values (Aug 2026)
+### New Galleri Cancer Signal Origin and Subcategory Values (Aug 2026)
 
 We added two Galleri predicted cancer signal origin values and their corresponding subcategory values:
 
@@ -175,7 +175,7 @@ We introduced the Unmatched Results API for reviewing lab results that could not
   See the [Unmatched Results integration guide](/lab/workflow/unmatched-results) for the complete review workflow.
 </Accordion>
 
-### Lab account delegation status enforced (May 2026)
+### Lab Account Delegation Status Enforced (May 2026)
 
 We will soon be enforcing that at least one physician is supplied on order creation for Labcorp, Quest, and Sonora Quest labs _if your order is configured to use a delegated lab account_. Up until now, even if the order should be delegated, we would allow a fallback to using Junction physicians if a physician wasn't provided in the order. Going forward, non-delegated orders will use Junction physicians, but delegated orders must supply a physician.
 
@@ -190,39 +190,35 @@ There will be a grace period to give you time to ensure your integration is alwa
 
   Here are some example scenarios.
 
-  #### You haven't created any client lab accounts and you place a Labcorp order
+  #### You Haven't Created Any Client Lab Accounts and You Place a Labcorp Order
 
   This order will use Junction's Labcorp account and Junction physicians. You don't need to specify the lab account ID or include physicians in the request.
 
-  #### You are using a non-delegated Junction subaccount and place a Quest order
+  #### You Are Using a Non-Delegated Junction Subaccount and Place a Quest Order
 
   This order will use the Junction subaccount. Please provide the lab account ID. Since the lab account isn't delegated, you don't need to supply physicians in the request.
 
   ```json
   {
-    "order" {
-      ...
+    "order": {
       "lab_account_id": "<UUID of the subaccount you want to use>"
-      ...
     }
   }
   ```
 
-  #### You are using your own delegated Quest account
+  #### You Are Using Your Own Delegated Quest Account
 
   This order will use your own account. Please provide the lab account ID. Since the lab account is delegated, you must supply physician information in the request.
 
   ```json
   {
-    "order" {
-      ...
+    "order": {
       "lab_account_id": "<UUID of the lab account you want to use>",
       "physician": {
         "first_name": "<physician's first name>",
         "last_name": "<physician's last name>",
-        "npi": "<physician's NPI>",
+        "npi": "<physician's NPI>"
       }
-      ...
     }
   }
   ```
@@ -242,20 +238,22 @@ We have introduced three opt-in features to the PSC Appointment Scheduling API t
   Check out the [PSC Appointment Scheduling: Opt-in Features](/lab/walk-in/psc-appointment-scheduling-opt-ins) for details.
 </Accordion>
 
-### Status details for order events and top-level `last_event` field (Mar 2026)
+### Status Details for Order Events and Top-Level `last_event` Field (Mar 2026)
 
 Each order event in API responses and webhook bodies now has a nullable `status_detail` field. If populated, it will contain more granular information about the status.
 
 The latest event for an order is now available on the order body. It holds the same data as the last item in the `events` list.
 
-### Access Notes & Appointment Notes for At-Home Phlebotomy (Mar 2026)
+<a id="access-notes-&-appointment-notes-for-at-home-phlebotomy-mar-2026" />
 
-You can now provide instructions for phlebotomists through two new optional fields on at-home phlebotomy appointments.
+### Access Notes & Appointment Notes for Mobile Phlebotomy (Mar 2026)
+
+You can now provide instructions for phlebotomists through two new optional fields on Mobile Phlebotomy appointments.
 
 <Accordion title="Details" defaultOpen icon="notes" iconType="duotone">
   ## New Fields
 
-  - **`access_notes`** (on patient address) – Set at order creation. Provides location access instructions such as gate codes, parking details, or entrance directions. Automatically forwarded to the phlebotomy provider on every booking and reschedule.
+  - **`access_notes`** (on patient address) – Set at order creation. Provides location access instructions such as gate codes, parking details, or entrance directions. Automatically forwarded to the Mobile Phlebotomy provider on every booking and reschedule.
   - **`appointment_notes`** (on appointment) – Set at booking, request, or reschedule time. Provides per-appointment special instructions such as "Please bring photo ID" or "Patient prefers left arm". Can be updated on each reschedule.
 
   ## Updated Endpoints
@@ -265,7 +263,7 @@ You can now provide instructions for phlebotomists through two new optional fiel
   - **POST /v3/order/&#123;order_id&#125;/phlebotomy/appointment/request** – Request body now accepts an optional `appointment_notes` field.
   - **PATCH /v3/order/&#123;order_id&#125;/phlebotomy/appointment/reschedule** – Request body now accepts an optional `appointment_notes` field.
 
-  Both fields are returned in the appointment response. See the [At-Home Phlebotomy overview](/lab/at-home-phlebotomy/overview#instructions-for-the-phlebotomist) for details.
+  Both fields are returned in the appointment response. See the [Mobile Phlebotomy overview](/lab/at-home-phlebotomy/overview#instructions-for-the-phlebotomist) for details.
 </Accordion>
 
 ### Custom Comments on Requisitions (Mar 2026)
@@ -358,7 +356,7 @@ We've added idempotency behavior on the order endpoint, to prevent duplicate ord
   Check out the [documentation](/lab/overview/idempotency).
 </Accordion>
 
-### Enhanced Lab Order Management with Result Interpretation Filtering (June 2025)
+### Enhanced Lab Order Management With Result Interpretation Filtering (June 2025)
 
 We've enhanced the Orders page with new filtering and visualization capabilities for lab test result interpretations, making it easier to identify and prioritize critical patient results.
 
@@ -452,10 +450,12 @@ Refer to the [documentation](/lab/results/result-formats).
 
 ### PSC Appointment Scheduling API (Oct 2024)
 
-Walk-in Phlebotomy orders now allow for appointment booking directly with Junction.
+You can now book appointments for walk-in orders directly with Junction.
 Refer to the [documentation](/lab/walk-in/order-lifecycle).
 
-### Phlebotomy Availability API - Start Date Query (Sep 2024)
+<a id="phlebotomy-availability-api-start-date-query-sep-2024" />
+
+### Mobile Phlebotomy Availability API - Start Date Query (Sep 2024)
 
 You can now supply a `start_date` to the [Appointment Availability API](/api-reference/lab-testing/at-home-phlebotomy/appointment-availability).
 The API always responds with 14 days' worth of slots.
@@ -465,7 +465,7 @@ The API always responds with 14 days' worth of slots.
 Junction now supports ordering à la carte, as well as a revamped ordering flow.
 
 <Accordion title="Details" defaultOpen icon="billboard" iconType="duotone">
-  See [Configuring Lab Orders](/lab/workflow/ordering) for the supported options.
+  See [Choose Tests and Markers](/lab/workflow/ordering) for the supported options.
 </Accordion>
 
 ### Partial Results Webhook (Jul 2024)
@@ -473,7 +473,7 @@ Junction now supports ordering à la carte, as well as a revamped ordering flow.
 Junction now supports sending webhooks for partial results, on a team-by-team configuration.
 
 <Accordion title="Details" defaultOpen icon="billboard" iconType="duotone">
-  Check out the [Partial Results Notifications](/lab/workflow/partials) documentation.
+  Check out the [Partial Results Notifications](/lab/results/overview#partial-results) documentation.
 </Accordion>
 
 ### Patient Service Center (PSC) Availability API (Jul 2024)

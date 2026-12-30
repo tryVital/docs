@@ -1,14 +1,13 @@
 ---
-title: "Ordering Multiple Registrable Test Kits"
-sidebarTitle: "Test Kit Fulfillments"
-description: "Order many registrable test kits for one destination with a single request, track their shared delivery, and register each kit when its patient is known."
+title: "Fulfill Kits in Bulk"
+description: "Request a shipment of testkits, follow each parcel, and assign individual kits to patients."
 ---
 
 <Note>
-  Test kit fulfillments are in early access. Contact Junction to enable them for your team. Until they're enabled, `POST /v3/testkit_fulfillment` returns `400 Bad Request`.
+  Testkit fulfillments are in early access. Contact Junction to enable them for your team. Until they're enabled, `POST /v3/testkit_fulfillment` returns `400 Bad Request`.
 </Note>
 
-A test kit fulfillment ships many registrable test kits to one destination, such as a clinic, with a single API request. Use it when you would otherwise call [`POST /v3/order/testkit`](/api-reference/lab-testing/create-unregistered-order) once per kit and then wait for each kit to be registered.
+A testkit fulfillment ships many registrable testkits to one destination, such as a clinic, with a single API request. Use it when you would otherwise call [`POST /v3/order/testkit`](/api-reference/lab-testing/create-unregistered-order) once per kit and then wait for each kit to be registered.
 
 When you create a fulfillment, Junction creates:
 
@@ -16,30 +15,30 @@ When you create a fulfillment, Junction creates:
 - one **child order** for every physical kit;
 - one or more **shipments**, each with one or more **parcels**, once the kits are packed.
 
-Each child order is an ordinary test kit order with no patient yet. Once you register it for a patient, it follows the existing [registrable test kit lifecycle](/lab/testkits/order-lifecycle#registrable-test-kits) for return shipping, lab processing and results.
+Each child order is an ordinary testkit order with no patient yet. Once you register it for a patient, it follows the existing [registrable testkit lifecycle](/lab/testkits/order-lifecycle#registrable-testkits) for return shipping, lab processing and results.
 
 The single-kit APIs and lifecycle are unchanged.
 
-### Current limits
+### Current Limits
 
-- One destination and one test kit per fulfillment.
-- Up to 100 kits per request. This safety limit may change.
+- One destination and one kit type per fulfillment.
+- The default maximum is 100 kits per request. Check with Junction before submitting a larger batch.
 - API only. Fulfillments cannot be created from the Junction Dashboard.
 - Each kit is returned and processed individually.
 
-## How it works
+## How It Works
 
-1. [Create a fulfillment](#create-a-fulfillment) with a destination, a test kit and a quantity. The `201 Created` response contains the fulfillment and one child order ID per kit.
+1. [Create a fulfillment](#create-a-fulfillment) with a destination, a testkit and a quantity. The `201 Created` response contains the fulfillment and one child order ID per kit.
 2. Junction submits the fulfillment to its logistics provider in the background. `submission_status` becomes `accepted` or `failed`.
 3. When the kits are packed, the fulfillment gains shipments and parcels. Each kit receives a `sample_id` and is linked to the parcel that contains it.
 4. Track the delivery using [fulfillment webhooks](#webhooks) or [`GET /v3/testkit_fulfillment/{testkit_fulfillment_id}`](/api-reference/lab-testing/testkit-fulfillment/get-testkit-fulfillment). Each parcel has its own tracking details.
 5. When a kit is given to a patient, [register it](#register-a-kit) using its `sample_id` and that patient's Junction `user_id`.
 
-## Create a fulfillment
+## Create a Fulfillment
 
 Call [`POST /v3/testkit_fulfillment`](/api-reference/lab-testing/testkit-fulfillment/create-testkit-fulfillment) with your team API key. User-scoped credentials are rejected.
 
-Send an `X-Idempotency-Key` header so that a retried request cannot create a second set of kits. See [Ordering Idempotency](/lab/overview/idempotency).
+Send an `X-Idempotency-Key` header so that a retried request cannot create a second set of kits. See [Retry Requests Safely](/lab/overview/idempotency).
 
 ```bash cURL
 curl --request POST \
@@ -71,10 +70,10 @@ curl --request POST \
 
 | Field | Required | Description |
 | --- | --- | --- |
-| `shipping_details` | Yes | Destination address and contact phone number, validated like a single test kit order. Fulfillment SMS messages go to this phone number. |
+| `shipping_details` | Yes | Destination address and contact phone number, validated like a single testkit order. Fulfillment SMS messages go to this phone number. |
 | `items` | Yes | Exactly one item. |
-| `items[].lab_test_id` | Yes | A test kit lab test available to your team. |
-| `items[].quantity` | Yes | Number of physical kits, from 1 to 100. |
+| `items[].lab_test_id` | Yes | The ID of a Testkit panel available to your team. |
+| `items[].quantity` | Yes | Number of physical kits, from 1 to 100 by default. |
 | `items[].lab_account_id` | No | Lab account to use for every child order of the item. |
 
 The request has no `user_id`, because no patient is known yet. It also has no `activate_by`: Junction submits a fulfillment as soon as it is created.
@@ -121,7 +120,7 @@ Store the fulfillment ID and every child order ID. `submission_status: pending` 
 
 An invalid destination, kit, quantity or field fails before anything is created, using the standard Lab Testing API error format.
 
-## Track delivery
+## Track Delivery
 
 [`GET /v3/testkit_fulfillment/{testkit_fulfillment_id}`](/api-reference/lab-testing/testkit-fulfillment/get-testkit-fulfillment) returns the fulfillment with its shipments and parcels. The kits can arrive in several parcels. A fulfillment has no single tracking link; each parcel has its own.
 
@@ -160,7 +159,7 @@ In this example, one of two parcels has been delivered and the other is still in
           "status": "with_customer",
           "outbound_tracking_number": "1Z999AA10123456784",
           "outbound_tracking_url": "https://carrier.example/track/1Z999AA10123456784",
-          "outbound_courier": "ups",
+          "outbound_courier": "Example Courier",
           "delivered_at": "2026-12-03T15:42:00Z"
         },
         {
@@ -168,7 +167,7 @@ In this example, one of two parcels has been delivered and the other is still in
           "status": "transit_customer",
           "outbound_tracking_number": "1Z999AA10123456791",
           "outbound_tracking_url": "https://carrier.example/track/1Z999AA10123456791",
-          "outbound_courier": "ups",
+          "outbound_courier": "Example Courier",
           "delivered_at": null
         }
       ]
@@ -184,7 +183,7 @@ In this example, one of two parcels has been delivered and the other is still in
 
 A fulfillment that does not exist or belongs to another team returns `404 Not Found`.
 
-### Submission status
+### Submission Status
 
 `submission_status` reports whether the logistics provider accepted the fulfillment. It is separate from delivery `status`, so a rejected submission is never confused with a delivery problem.
 
@@ -195,7 +194,7 @@ A fulfillment that does not exist or belongs to another team returns `404 Not Fo
 | `failed` | The logistics provider rejected the fulfillment. [Cancel it](#cancel-a-fulfillment) and create a new fulfillment after resolving the problem. |
 | `cancelled` | The fulfillment was cancelled before the logistics provider accepted it. |
 
-### Fulfillment status
+### Fulfillment Status
 
 | Value | Meaning |
 | --- | --- |
@@ -210,11 +209,11 @@ A fulfillment that does not exist or belongs to another team returns `404 Not Fo
 
 When parcels are in different states, the fulfillment status is the first that applies: `failure_to_deliver_to_customer`, `problem_in_transit_customer`, `with_customer` (all delivered), `out_for_delivery`, then `transit_customer`. A fulfillment is complete when its status is `with_customer`. If a parcel is added later, the status and `delivered_at` are recalculated.
 
-### Shipment and parcel status
+### Shipment and Parcel Status
 
 Shipments and parcels use `pre_transit`, `transit_customer`, `out_for_delivery`, `problem_in_transit_customer`, `with_customer` and `failure_to_deliver_to_customer`. A parcel starts in `pre_transit` when it is first reported, even before tracking details are available. It moves to `transit_customer` only when the carrier confirms movement. A shipment's status is derived from its parcels in the same way as the fulfillment's.
 
-## Child orders
+## Child Orders
 
 Each child order is a standard [order](/api-reference/lab-testing/get-order) with these differences before registration:
 
@@ -224,27 +223,27 @@ Each child order is a standard [order](/api-reference/lab-testing/get-order) wit
 - Its status mirrors its parcel: `ordered`, then `awaiting_registration` once the kit is packed, then `transit_customer`, `out_for_delivery` and `with_customer`. After registration or once the return journey starts, the parcel no longer changes the child's status.
 - It cannot be cancelled on its own. [`POST /v3/order/{order_id}/cancel`](/api-reference/lab-testing/cancel-order) returns `409 Conflict`; [cancel the fulfillment](#cancel-a-fulfillment) instead.
 
-## Register a kit
+## Register a Kit
 
 When a kit is given to a patient, create or find the patient's Junction user and call [`POST /v3/order/testkit/register`](/api-reference/lab-testing/register-order) with the kit's `sample_id`. For a child order, `user_id` is required and must be an existing user on the same team. A missing `user_id` returns `400 Bad Request`.
 
-Registration assigns the existing child order to the patient. It does not create a new order. The order then follows the [registrable test kit lifecycle](/lab/testkits/order-lifecycle#registrable-test-kits) for return shipping, lab processing and results. See [Ordering a Registrable Test Kit](/lab/workflow/order-registrable-testkit) for the full registration request, and [Proxy and Inventory Workflows](/lab/workflow/registrable-testkit-proxy-inventory-workflows) for tracking kits in your inventory.
+Registration assigns the existing child order to the patient. It does not create a new order. The order then follows the [registrable testkit lifecycle](/lab/testkits/order-lifecycle#registrable-testkits) for return shipping, lab processing and results. See [Register a Kit](/lab/workflow/order-registrable-testkit) for the full registration request, and [Assign Kits From Inventory](/lab/workflow/registrable-testkit-proxy-inventory-workflows) for tracking kits in your inventory.
 
-## Cancel a fulfillment
+## Cancel a Fulfillment
 
-Cancel all kits at once with [`POST /v3/testkit_fulfillment/{testkit_fulfillment_id}/cancel`](/api-reference/lab-testing/testkit-fulfillment/cancel-testkit-fulfillment). See [Cancelling an Order](/lab/workflow/cancelling-an-order#test-kit-fulfillments) for when cancellation is possible and how its outcome is reported.
+Cancel all kits at once with [`POST /v3/testkit_fulfillment/{testkit_fulfillment_id}/cancel`](/api-reference/lab-testing/testkit-fulfillment/cancel-testkit-fulfillment). See [Cancel an Order or Visit](/lab/workflow/cancelling-an-order#testkit-fulfillments) for when cancellation is possible and how its outcome is reported.
 
 ## Webhooks
 
 Fulfillments send three team-scoped events. Their envelope contains `event_type`, `team_id` and `data`, and has no `user_id` or `client_user_id`.
 
-| Event | Sent when | `data` |
+| Event | Sent When | `data` |
 | --- | --- | --- |
 | [`labtest.testkit_fulfillment.created`](/event-catalog/labtest.testkit_fulfillment.created) | The fulfillment and its child orders are created. | The fulfillment. |
 | [`labtest.testkit_fulfillment.updated`](/event-catalog/labtest.testkit_fulfillment.updated) | Its submission, delivery, shipments, parcels or cancellation change. | The fulfillment after the change. |
 | [`labtest.testkit_fulfillment.cancellation_failed`](/event-catalog/labtest.testkit_fulfillment.cancellation_failed) | A cancellation request could not be completed. | `testkit_fulfillment_id`, the current `status` and a `message` explaining why. |
 
-Retries and provider updates that do not change the fulfillment do not send another event. The example below omits `shipping_details`, `items` and `created_at`, which every event includes.
+Retries and provider updates that do not change the fulfillment do not send another event. This `updated` event excerpt omits `shipping_details`, `items`, and `created_at`. A `cancellation_failed` event contains only the three fields listed above in `data`.
 
 ```json labtest.testkit_fulfillment.updated
 {
@@ -265,7 +264,7 @@ Retries and provider updates that do not change the fulfillment do not send anot
             "status": "with_customer",
             "outbound_tracking_number": "1Z999AA10123456784",
             "outbound_tracking_url": "https://carrier.example/track/1Z999AA10123456784",
-            "outbound_courier": "ups",
+            "outbound_courier": "Example Courier",
             "delivered_at": "2026-12-03T15:42:00Z"
           },
           {
@@ -273,7 +272,7 @@ Retries and provider updates that do not change the fulfillment do not send anot
             "status": "transit_customer",
             "outbound_tracking_number": "1Z999AA10123456791",
             "outbound_tracking_url": "https://carrier.example/track/1Z999AA10123456791",
-            "outbound_courier": "ups",
+            "outbound_courier": "Example Courier",
             "delivered_at": null
           }
         ]
@@ -285,15 +284,15 @@ Retries and provider updates that do not change the fulfillment do not send anot
 }
 ```
 
-Every child order also sends the standard [`labtest.order.created`](/event-catalog/labtest.order.created) and [`labtest.order.updated`](/event-catalog/labtest.order.updated) events, so expect one `labtest.order.created` per kit. Before registration these events are sent to your team rather than a user. See [Test kit webhooks](/lab/testkits/webhooks#unregistered-test-kits-before-patient-assignment).
+Every child order also sends the standard [`labtest.order.created`](/event-catalog/labtest.order.created) and [`labtest.order.updated`](/event-catalog/labtest.order.updated) events, so expect one `labtest.order.created` per kit. Before registration these events are sent to your team rather than a user. See [Testkit Webhooks](/lab/testkits/order-lifecycle#unregistered-testkits-before-patient-assignment).
 
 <Note>
-  Child order webhooks are always sent. Outbound SMS is different: Junction sends one SMS per fulfillment status change to the destination phone number, instead of one per kit. See [Patient Communications](/lab/workflow/communications#test-kit-fulfillments).
+  Each child order has its own webhooks. For `ordered`, `transit_customer`, `out_for_delivery`, and `cancelled`, Junction sends one text per fulfillment update to the destination phone number. See [Testkit Fulfillments](/lab/workflow/patient-messages#testkit-fulfillments).
 </Note>
 
-## Failures and recovery
+## Failures and Recovery
 
-| Situation | What happens |
+| Situation | What Happens |
 | --- | --- |
 | Invalid request | The request fails and nothing is created. |
 | Logistics provider rejects the fulfillment | `submission_status` becomes `failed` and an `updated` event is sent. Cancel the fulfillment and create a new one. |
@@ -307,7 +306,7 @@ Junction does not create replacement kits automatically. You decide whether to c
 
 In sandbox, use [`POST /v3/order/{order_id}/test`](/api-reference/lab-testing/simulate-order) on a child order to simulate its delivery through one test parcel without changing the other child orders. Before registration, simulation can advance a child order up to `with_customer`.
 
-## Integration checklist
+## Integration Checklist
 
 1. Store each `testkit_fulfillment_id` and every child `order_id`.
 2. Accept `user_id: null` on child orders before registration.

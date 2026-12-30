@@ -1,8 +1,12 @@
 ---
 title: "Get Order PSC Info"
-description: "Retrieve order PSC info via the Junction API. Requires authentication with your team API key."
+description: "Find patient service centers using the lab and ZIP code from an existing order."
 openapi: "GET /v3/order/{order_id}/psc/info"
 ---
+
+<Note>
+  Junction uses the order's lab and the patient's ZIP code. For a search before ordering, use [Get PSC Info](/api-reference/lab-testing/psc-info). Distances are in whole miles. Check `supported_bill_types` and use the `site_code` to [search appointments](/api-reference/lab-testing/psc-scheduling/appointment-psc-availability).
+</Note>
 
 <RequestExample>
 
@@ -50,11 +54,12 @@ var data = client.labTests().getOrderPscInfo("<order_id>");
 
 ```go Go
 import (
+    "fmt"
     "context"
 
-    junction "github.com/junction-api/junction-go"
-    "github.com/junction-api/junction-go/client"
-    "github.com/junction-api/junction-go/option"
+    junction "github.com/junction-api/junction-go/v3"
+    "github.com/junction-api/junction-go/v3/client"
+    "github.com/junction-api/junction-go/v3/option"
 )
 
 c := client.NewClient(
@@ -68,7 +73,7 @@ response, err := c.LabTests.GetOrderPscInfo(context.TODO(), &junction.GetOrderPs
 if err != nil {
     return err
 }
-fmt.Printf("Received data %s\n", response)
+fmt.Printf("Items returned: %d\n", len(response.PatientServiceCenters))
 ```
 
 </RequestExample>
@@ -82,18 +87,24 @@ fmt.Printf("Received data %s\n", response)
   "patient_service_centers": [
     {
       "metadata": {
-        "name": "LABCORP",
+        "name": "Example service center",
         "state": "AZ",
         "city": "Phoenix",
-        "zip_code": "85006",
-        "first_line": "1300 N 12th St",
-        "second_line": "Ste 300",
-        "phone_number": "480-878-3988",
-        "fax_number": "844-346-5903",
-        "hours": null
+        "zip_code": "85004",
+        "first_line": "100 Example Street"
       },
-      "distance": "25",
-      "capabilities": ["stat"]
+      "site_code": "EX123",
+      "location": {
+        "lng": -112.07,
+        "lat": 33.45
+      },
+      "distance": 4,
+      "supported_bill_types": [
+        "client_bill"
+      ],
+      "capabilities": [
+        "appointment_scheduling_via_junction"
+      ]
     }
   ]
 }

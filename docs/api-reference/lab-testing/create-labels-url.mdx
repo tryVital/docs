@@ -1,0 +1,101 @@
+---
+title: "Create Sample Labels PDF Link"
+description: "Generate printable sample labels for an order and get a temporary download link."
+openapi: "POST /v3/order/{order_id}/create_labels_url"
+---
+
+import LabPdfDownload from '/snippets/lab-pdf-download.mdx';
+import LabPdfResponse from '/snippets/lab-pdf-response.mdx';
+
+The order must have a sample ID. Pass the collection date and time in the `collection_date` query parameter. Set `number_of_labels` to change the default of three labels.
+
+<LabPdfDownload />
+
+<RequestExample>
+
+```bash cURL
+curl --request POST \
+     --url '{{BASE_URL}}/v3/order/<order_id>/create_labels_url?collection_date=2027-01-15T14:30:00Z' \
+     --header 'accept: application/json' \
+     --header 'x-vital-api-key: YOUR_API_KEY'
+```
+
+```python Python
+from datetime import datetime, timezone
+
+from junction import Junction
+from junction.environment import JunctionEnvironment
+
+client = Junction(
+    api_key="YOUR_API_KEY",
+    environment=JunctionEnvironment.SANDBOX,
+)
+
+link = client.lab_tests.create_order_labels_url(
+    order_id="<order_id>",
+    collection_date=datetime(2027, 1, 15, 14, 30, tzinfo=timezone.utc),
+)
+```
+
+```typescript TypeScript
+import { JunctionClient, JunctionEnvironment } from "@junction-api/sdk";
+
+const client = new JunctionClient({
+    apiKey: "YOUR_API_KEY",
+    environment: JunctionEnvironment.Sandbox,
+});
+
+const link = await client.labTests.createOrderLabelsUrl({
+    orderId: "<order_id>",
+    collectionDate: new Date("2027-01-15T14:30:00Z"),
+});
+```
+
+```java Java
+import com.junction.api.Junction;
+import com.junction.api.core.Environment;
+import com.junction.api.resources.labtests.requests.CreateOrderLabelsUrlLabTestsRequest;
+import java.time.OffsetDateTime;
+
+Junction client = Junction.builder()
+    .apiKey("YOUR_API_KEY")
+    .environment(Environment.SANDBOX)
+    .build();
+
+var link = client.labTests().createOrderLabelsUrl(
+    "<order_id>",
+    CreateOrderLabelsUrlLabTestsRequest.builder()
+        .collectionDate(OffsetDateTime.parse("2027-01-15T14:30:00Z"))
+        .build()
+);
+```
+
+```go Go
+import (
+    "context"
+    "fmt"
+
+    junction "github.com/junction-api/junction-go/v3"
+    "github.com/junction-api/junction-go/v3/client"
+    "github.com/junction-api/junction-go/v3/option"
+)
+
+c := client.NewClient(
+    option.WithApiKey("YOUR_API_KEY"),
+    option.WithBaseURL(junction.Environments.Sandbox),
+)
+
+request := &junction.CreateOrderLabelsUrlLabTestsRequest{
+    OrderId:        "<order_id>",
+    CollectionDate: junction.MustParseDateTime("2027-01-15T14:30:00Z"),
+}
+link, err := c.LabTests.CreateOrderLabelsUrl(context.TODO(), request)
+if err != nil {
+    return err
+}
+fmt.Println("Link expires at", link.ExpiresAt)
+```
+
+</RequestExample>
+
+<LabPdfResponse />

@@ -1,24 +1,25 @@
 ---
-title: "Cancel Appointment"
-description: "Cancel an order phlebotomy appointment via the Junction API. Requires authentication with your team API key."
+title: "Cancel Mobile Phlebotomy Appointment"
+description: "Cancel a Mobile Phlebotomy appointment and keep the lab order open."
 openapi: "PATCH /v3/order/{order_id}/phlebotomy/appointment/cancel"
 ---
+
+<Note>
+  [Look up the order's cancellation reasons](/api-reference/lab-testing/at-home-phlebotomy/get-appointment-cancellation-reasons). Pass the selected `code` as `cancellation_reason`. These examples assume the patient chose `scheduled_time_no_longer_works`. Sending both `cancellation_reason` and `cancellation_reason_id` returns `422`.
+</Note>
 
 <RequestExample>
 ```bash cURL
 curl --request PATCH \
-     --url '{{BASE_URL}}/v3/order/413d7205-f8a9-42ed-aa4a-edb99e481ca0/phlebotomy/appointment/cancel' \
-     --header 'accept: application/json' \
-     --header 'x-vital-api-key: YOUR_API_KEY' \
-     --data '
-{
-    "cancellation_reason_id": "7dfd7da5-ed6e-40bb-a7e4-c8003f0c10a9"
-}
-'
+  --url '{{BASE_URL}}/v3/order/{order_id}/phlebotomy/appointment/cancel' \
+  --header 'accept: application/json' \
+  --header 'x-vital-api-key: YOUR_API_KEY' \
+  --header 'Content-Type: application/json' \
+  --data '{"cancellation_reason":"scheduled_time_no_longer_works"}'
 ```
 
 ```python Python
-from junction import Junction
+from junction import Junction, PhlebotomyAppointmentCancellationReasonCode
 from junction.environment import JunctionEnvironment
 
 client = Junction(
@@ -26,9 +27,15 @@ client = Junction(
     environment=JunctionEnvironment.SANDBOX,
 )
 
+order_id = "<order_id>"
+reasons = client.lab_tests.get_phlebotomy_cancellation_reasons(order_id)
+selected = PhlebotomyAppointmentCancellationReasonCode.SCHEDULED_TIME_NO_LONGER_WORKS
+if not any(reason.code == selected for reason in reasons):
+    raise ValueError("Choose a reason available for this appointment")
+
 data = client.lab_tests.cancel_phlebotomy_appointment(
-    "<order_id>",
-    cancellation_reason_id="<cancellation_reason_id>",
+    order_id,
+    cancellation_reason=selected,
 )
 ```
 
@@ -40,15 +47,23 @@ const client = new JunctionClient({
     environment: JunctionEnvironment.Sandbox,
 });
 
+const orderId = "<order_id>";
+const reasons = await client.labTests.getPhlebotomyCancellationReasons({ orderId });
+const selected = "scheduled_time_no_longer_works";
+if (!reasons.some(reason => reason.code === selected)) {
+    throw new Error("Choose a reason available for this appointment");
+}
+
 const data = await client.labTests.cancelPhlebotomyAppointment({
-    orderId: "<order_id>",
-    cancellationReasonId: "<cancellation_reason_id>",
+    orderId,
+    cancellationReason: selected,
 });
 ```
 
 ```java Java
 import com.junction.api.Junction;
 import com.junction.api.core.Environment;
+import com.junction.api.types.PhlebotomyAppointmentCancellationReasonCode;
 import com.junction.api.resources.labtests.requests.ApiApiV1EndpointsVitalApiLabTestingOrdersHelpersAppointmentCancelRequest;
 
 Junction client = Junction.builder()
@@ -56,21 +71,29 @@ Junction client = Junction.builder()
     .environment(Environment.SANDBOX)
     .build();
 
+var orderId = "<order_id>";
+var reasons = client.labTests().getPhlebotomyCancellationReasons(orderId);
+var selected = PhlebotomyAppointmentCancellationReasonCode.SCHEDULED_TIME_NO_LONGER_WORKS;
+if (reasons.stream().noneMatch(reason -> selected.equals(reason.getCode()))) {
+    throw new IllegalArgumentException("Choose a reason available for this appointment");
+}
+
 var data = client.labTests().cancelPhlebotomyAppointment(
-    "<order_id>",
+    orderId,
     ApiApiV1EndpointsVitalApiLabTestingOrdersHelpersAppointmentCancelRequest.builder()
-        .cancellationReasonId("<cancellation_reason_id>")
+        .cancellationReason(selected)
         .build()
 );
 ```
 
 ```go Go
 import (
+    "fmt"
     "context"
 
-    junction "github.com/junction-api/junction-go"
-    "github.com/junction-api/junction-go/client"
-    "github.com/junction-api/junction-go/option"
+    junction "github.com/junction-api/junction-go/v3"
+    "github.com/junction-api/junction-go/v3/client"
+    "github.com/junction-api/junction-go/v3/option"
 )
 
 c := client.NewClient(
@@ -78,43 +101,55 @@ c := client.NewClient(
     option.WithBaseURL(junction.Environments.Sandbox),
 )
 
-response, err := c.LabTests.CancelPhlebotomyAppointment(context.TODO(), &junction.ApiApiV1EndpointsVitalApiLabTestingOrdersHelpersAppointmentCancelRequest{
-    OrderId:              "<order_id>",
-    CancellationReasonId: "<cancellation_reason_id>",
+orderID := "<order_id>"
+reasons, err := c.LabTests.GetPhlebotomyCancellationReasons(context.TODO(), &junction.GetPhlebotomyCancellationReasonsLabTestsRequest{
+    OrderId: orderID,
 })
 if err != nil {
     return err
 }
-fmt.Printf("Received data %s\n", response)
+selected := junction.PhlebotomyAppointmentCancellationReasonCodeScheduledTimeNoLongerWorks
+accepted := false
+for _, reason := range reasons {
+    if reason != nil && reason.Code == selected {
+        accepted = true
+        break
+    }
+}
+if !accepted {
+    return fmt.Errorf("choose a reason available for this appointment")
+}
+
+response, err := c.LabTests.CancelPhlebotomyAppointment(context.TODO(), &junction.ApiApiV1EndpointsVitalApiLabTestingOrdersHelpersAppointmentCancelRequest{
+    OrderId:            orderID,
+    CancellationReason: &selected,
+})
+if err != nil {
+    return err
+}
+fmt.Printf("Status: %s\n", response.Status)
 ```
 
 </RequestExample>
 
 <ResponseExample>
-```json Response
+
+```json Appointment Excerpt
 {
-    "id": "413d7205-f8a9-42ed-aa4a-edb99e481ca0",
-    "user_id": "202b2c2f-fb4c-44dc-a4f8-621186fde227",
-    "address": {
-        "first_line": "West Lincoln Street",
-        "second_line": "",
-        "city": "Phoenix",
-        "state": "AZ",
-        "zip_code": "85004",
-        "unit": "14"
-    },
-    "location": {
-        "lng": -112.0772235,
-        "lat": 33.4421912
-    },
-    "start_at": "2023-05-17T20:00:00+00:00",
-    "end_at": "2023-05-17T22:00:00+00:00",
-    "iana_timezone": "America/Phoenix",
-    "type": "phlebotomy",
-    "provider": "getlabs",
-    "status": "cancelled",
-    "provider_id": "e89eb489-7382-4966-bb14-7ab4763eba6c",
-    "can_reschedule": true
+  "id": "00000000-0000-4000-8000-000000000005",
+  "order_id": "413d7205-f8a9-42ed-aa4a-edb99e481ca0",
+  "type": "phlebotomy",
+  "status": "cancelled",
+  "event_status": "cancelled",
+  "start_at": "2027-01-15T14:00:00Z",
+  "end_at": "2027-01-15T16:00:00Z",
+  "events": [
+    {
+      "created_at": "2027-01-12T15:00:00Z",
+      "status": "cancelled"
+    }
+  ]
 }
 ```
+
 </ResponseExample>

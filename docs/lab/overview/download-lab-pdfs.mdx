@@ -1,0 +1,35 @@
+---
+title: "Download Lab PDFs"
+description: "Use a temporary link to download lab forms, collection guides, sample labels, or results."
+---
+
+The PDFs available for an order depend on the lab, the order's status, and your team's access.
+
+## Request a Link
+
+Check that the user can access the document. From your backend, send an [authenticated `POST` request](/api-details/junction-api#authentication) to the endpoint for the PDF you need. The link itself authorizes the download.
+
+| PDF | What the PDF Contains | Required Parameters |
+| --- | --- | --- |
+| [Order Requisition](/api-reference/lab-testing/create-requisition-url) | A lab order form listing the patient's details and the requested tests. | `order_id` |
+| [Advance Beneficiary Notice of Noncoverage (ABN)](/api-reference/lab-testing/create-abn-url) | A notice explaining why Medicare may not cover a test and how much the patient could owe. | `order_id` |
+| [Order Sample Labels](/api-reference/lab-testing/create-labels-url) | Printable specimen labels for the supplied `order_id`. Each label includes the patient's name, date of birth, sample ID, and the collection date and time you provide. | `order_id` and `collection_date` (date and time) |
+| [Order Collection Instructions](/api-reference/lab-testing/create-order-collection-instruction-url) | Collection and handling instructions for the patient's ordered tests. | `order_id` |
+| [Lab Test Collection Instructions](/api-reference/lab-testing/create-lab-test-collection-instruction-url) | The tubes and handling requirements for the tests in the saved panel. | `lab_test_id` |
+| [Order Results](/api-reference/lab-testing/results/create-result-url) | The clinical results PDF the lab provides for this order. | `order_id` |
+| [Order Transaction Results](/api-reference/lab-testing/results/create-order-transaction-result-url) | The clinical results PDFs the lab provides for orders in this transaction, combined into one file. | `transaction_id` |
+
+## Download the File
+
+The response includes a signed URL (`file_url`) and its expiration time (`expires_at`). The URL contains a short-lived secret. Anyone with the URL can download the PDF until it expires, so keep it out of logs and analytics.
+
+<Warning>
+  **Do not send your [Team API Key](/api-details/junction-api#authentication) or any other credentials when downloading the PDF.** Use the full `file_url` exactly as returned, including the query string.
+</Warning>
+
+- **In a browser**, pass `file_url` from your backend to the frontend and use it as the `href` of a link. The browser downloads the PDF directly, so your backend doesn't need to proxy the file.
+- **On your server**, send a `GET` request to `file_url` with an HTTP client that doesn't add authentication headers.
+
+## Handle Expired Links
+
+Links last up to five minutes. Check `expires_at` for the exact cutoff. Request the link when the user is ready to download the PDF. If it expires, repeat the original `POST` request to get a new one.

@@ -1,15 +1,56 @@
 ---
 title: "Get Lab Accounts"
 openapi: "GET /v3/lab_test/lab_account"
-description: "Retrieve lab test lab account via the Junction API. Requires authentication with your team API key."
+description: "List available lab accounts and see which account your team can use when ordering."
 ---
+
+<Note>
+  Use a team API key and filter by `lab_slug` to see accounts for one lab.
+
+  Subaccounts appear in `data` with `"owner": "platform"`. The fields `selection_state` and `selected_account_id` only reflect active customer-owned accounts in `customer_accounts`. To [order with a subaccount](/lab/overview/lab-accounts#ordering-with-a-lab-account-id), pass its `id` from `data` as `lab_account_id`.
+</Note>
 
 <RequestExample>
 
 ```bash cURL
 curl --request GET \
-     --url '{{BASE_URL}}/v3/lab_test/lab_account' \
-     --header 'x-vital-api-key: {YOUR_KEY}'
+     --url '{{BASE_URL}}/v3/lab_test/lab_account?lab_slug=quest' \
+     --header 'x-vital-api-key: YOUR_API_KEY'
 ```
 
 </RequestExample>
+
+<ResponseExample>
+
+```json Response Excerpt
+{
+  "data": [
+    {
+      "id": "1dc36683-eafa-4974-923e-a3d98078a8ea",
+      "lab": "quest",
+      "owner": "platform",
+      "account_name": "Example Clinic",
+      "org_id": "27bcc096-794b-4b48-8271-80aa99337490",
+      "status": "active"
+    },
+    {
+      "id": "3ca483e4-64b8-4397-8e4d-2bd27f8d2de4",
+      "lab": "quest",
+      "owner": "customer",
+      "status": "active"
+    }
+  ],
+  "customer_accounts": [
+    {
+      "id": "3ca483e4-64b8-4397-8e4d-2bd27f8d2de4",
+      "lab": "quest",
+      "owner": "customer",
+      "status": "active"
+    }
+  ],
+  "selection_state": "implicit",
+  "selected_account_id": "3ca483e4-64b8-4397-8e4d-2bd27f8d2de4"
+}
+```
+
+</ResponseExample>

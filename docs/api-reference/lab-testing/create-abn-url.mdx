@@ -1,0 +1,88 @@
+---
+title: "Create ABN PDF Link"
+description: "Request a temporary link to download an order's Advance Beneficiary Notice (ABN)."
+openapi: "POST /v3/order/{order_id}/create_abn_url"
+version: beta
+---
+
+import LabPdfDownload from '/snippets/lab-pdf-download.mdx';
+import LabPdfResponse from '/snippets/lab-pdf-response.mdx';
+
+Retrieving ABNs is in closed beta. Check that `has_abn` is `true` on [the order](/api-reference/lab-testing/get-order) before requesting the PDF link.
+
+<LabPdfDownload />
+
+<RequestExample>
+
+```bash cURL
+curl --request POST \
+     --url '{{BASE_URL}}/v3/order/<order_id>/create_abn_url' \
+     --header 'accept: application/json' \
+     --header 'x-vital-api-key: YOUR_API_KEY'
+```
+
+```python Python
+from junction import Junction
+from junction.environment import JunctionEnvironment
+
+client = Junction(
+    api_key="YOUR_API_KEY",
+    environment=JunctionEnvironment.SANDBOX,
+)
+
+link = client.lab_tests.create_order_abn_url(order_id="<order_id>")
+```
+
+```typescript TypeScript
+import { JunctionClient, JunctionEnvironment } from "@junction-api/sdk";
+
+const client = new JunctionClient({
+    apiKey: "YOUR_API_KEY",
+    environment: JunctionEnvironment.Sandbox,
+});
+
+const link = await client.labTests.createOrderAbnUrl({
+    orderId: "<order_id>",
+});
+```
+
+```java Java
+import com.junction.api.Junction;
+import com.junction.api.core.Environment;
+
+Junction client = Junction.builder()
+    .apiKey("YOUR_API_KEY")
+    .environment(Environment.SANDBOX)
+    .build();
+
+var link = client.labTests().createOrderAbnUrl("<order_id>");
+```
+
+```go Go
+import (
+    "context"
+    "fmt"
+
+    junction "github.com/junction-api/junction-go/v3"
+    "github.com/junction-api/junction-go/v3/client"
+    "github.com/junction-api/junction-go/v3/option"
+)
+
+c := client.NewClient(
+    option.WithApiKey("YOUR_API_KEY"),
+    option.WithBaseURL(junction.Environments.Sandbox),
+)
+
+request := &junction.CreateOrderAbnUrlLabTestsRequest{
+    OrderId: "<order_id>",
+}
+link, err := c.LabTests.CreateOrderAbnUrl(context.TODO(), request)
+if err != nil {
+    return err
+}
+fmt.Println("Link expires at", link.ExpiresAt)
+```
+
+</RequestExample>
+
+<LabPdfResponse />

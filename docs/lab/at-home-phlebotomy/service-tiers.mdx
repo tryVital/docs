@@ -1,35 +1,28 @@
 ---
-title: "Phlebotomy Service Tiers"
-description: "Compare the two phlebotomy service tiers: Appointment Ready for synchronous scheduling and Appointment Request for asynchronous assignment."
+title: "Schedule Mobile Phlebotomy"
+description: "Check Mobile Phlebotomy coverage at the patient's address, then book a time or request a visit."
 ---
 
-Junction offers multiple Tiers of phlebotomy services, with different coverage capabilities:
+Junction offers two ways to schedule a Mobile Phlebotomy visit.
 
-- **Appointment Ready:** An appointment is booked in Junction using the patient's address and the appointment's date and time. The scheduling is completely synchronous and fully controlled by Junction's customers through our API.
-- **Appointment Request:** An appointment is requested through the Junction system using the patient's address. A phlebotomist will eventually assign themselves to the appointment and define the appointment's date and time with the patient.
+- **Appointment Ready** lets the patient choose from available time slots. Your integration books the slot for the patient's address.
+- **Appointment Request** lets the patient request a visit at their address. The phlebotomist coordinates a date and time with the patient.
 
-The following Providers are available for each Tier:
+[Check coverage](/api-reference/lab-testing/area-info) for the patient's ZIP code. If `phlebotomy.is_served` is `true`, inspect `phlebotomy.providers[].service_types`. Offer only the options returned for that location.
 
-|  | Getlabs | Phlebfinders (Beta) |
-| :--- | :---: | :---: |
-| Appointment Ready | X |  |
-| Appointment Request |  | X |
+## Appointment Scheduling Flow
 
-<Info>`appointment-request` appointments will start in the `pending` status, and won't have any time or date information.</Info>
+[Place the Mobile Phlebotomy order](/lab/at-home-phlebotomy/ordering). Unless your team supports [booking before a requisition is ready](/lab/at-home-phlebotomy/order-appointment-lifecycle#scheduling-appointments-before-a-requisition-has-been-created), wait for `requisition_created` before booking or requesting a visit.
 
-## Appointment scheduling flow
+<Accordion title="See the Scheduling Flow After Order Creation">
 
-<Frame caption="Phlebotomy Flow.">
-    <img src="/img/phlebotomy-flow.png"/>
+<Frame caption="Mobile Phlebotomy scheduling after the requisition is ready.">
+  <img src="/img/phlebotomy-flow.png" alt="After requisition creation, check coverage and either request a visit or book an available slot, then track the appointment and results." />
 </Frame>
 
-<br />
+</Accordion>
 
-The recommended high-level flow for selecting an appointment at Junction is:
-
-- Place a Mobile Phlebotomy order with the [`POST /v3/order`](/api-reference/lab-testing/create-order) endpoint.
-- Wait for the `Requisition Ready` status updates through our Webhooks.
-- Fetch Provider data via the [`GET /v3/order/area/info`](/api-reference/lab-testing/area-info) endpoint. The response payload should look like this:
+This [Area Info](/api-reference/lab-testing/area-info) excerpt shows two options for the same ZIP code. Check the `service_types` on each entry in `phlebotomy.providers`.
 
 ```json
 {
@@ -38,19 +31,28 @@ The recommended high-level flow for selecting an appointment at Junction is:
     "is_served": true,
     "providers": [
       {
-        "name": "getlabs",
-        "tier": ["appointment-ready"]
+        "service_types": [
+          "appointment-ready"
+        ]
       },
       {
-        "name": "phlebfinders",
-        "tier": ["appointment-request"]
+        "service_types": [
+          "appointment-request"
+        ]
       }
     ]
   }
 }
 ```
 
-- Select the Provider that best fits your needs.
-    - If you use the [`POST /v3/order/{order_id}/phlebotomy/appointment/book`](/api-reference/lab-testing-at-home-phlebotomy/appointment-booking) endpoint, an `appointment-ready` provider is chosen on your behalf.
-    - If you use the [`POST /v3/order/{order_id}/phlebotomy/appointment/request`](/api-reference/lab-testing-at-home-phlebotomy/appointment-request) endpoint, you must select a provider that offers an `appointment-request` tier.
-- Wait for the `Appointment Webhooks` and `Order Webhooks` described in the [Webhooks](/lab/at-home-phlebotomy/webhooks) section.
+### Book a Time
+
+For `appointment-ready`, [check availability](/api-reference/lab-testing/at-home-phlebotomy/appointment-availability) with the patient's address. When the patient chooses a time, [book the visit](/api-reference/lab-testing/at-home-phlebotomy/appointment-booking) with that slot's `booking_key` before `expires_at`. If the key is missing or expired, check availability again. Junction selects a provider for the booking.
+
+### Request a Visit
+
+Choose an entry in `phlebotomy.providers` whose `service_types` includes `appointment-request`. To [request a visit](/api-reference/lab-testing/at-home-phlebotomy/appointment-request), send the patient's `address` and use that entry's `name` as `provider`. The request starts as `pending` without a confirmed date or time.
+
+## Confirm the Visit
+
+[Track the appointment](/lab/at-home-phlebotomy/order-appointment-lifecycle#mobile-phlebotomy-webhooks). Once the appointment's `status` is `confirmed`, use `start_at` and `end_at` to show the patient the visit time. If neither service type is available, don't offer a booking.

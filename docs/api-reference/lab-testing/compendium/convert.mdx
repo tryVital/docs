@@ -1,8 +1,28 @@
 ---
-title: "Compendium Convert"
-description: "Create or submit compendium convert via the Junction API. Requires authentication with your team API key."
+title: "Map Tests Across Labs"
+description: "Find candidate tests at another lab using a saved panel or known lab codes."
 openapi: "POST /v3/compendium/convert"
 ---
 import FeatureBeta from '/snippets/feature-beta.mdx';
 
 <FeatureBeta />
+
+Your team needs compendium access. Send either `lab_test_id` or a non-empty list of `provider_ids` with `target_lab`. Keep leading zeros in lab codes. Check `unresolved_provider_ids` and review the candidates in `by_source_provider_id` before using a mapping. If you only have a test name, [search the compendium](/api-reference/lab-testing/compendium/search).
+
+<RequestExample>
+
+```bash cURL
+curl --request POST \
+  --url '{{BASE_URL}}/v3/compendium/convert' \
+  --header 'x-vital-api-key: YOUR_API_KEY' \
+  --header 'Content-Type: application/json' \
+  --data '{
+  "provider_ids": [
+    "001453"
+  ],
+  "target_lab": "quest",
+  "limit": 3
+}'
+```
+
+</RequestExample>

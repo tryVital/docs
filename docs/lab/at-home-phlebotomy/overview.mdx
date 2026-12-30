@@ -1,41 +1,42 @@
 ---
-title: "Overview"
-description: "Understand how a mobile phlebotomist visits a patient to collect a sample for laboratory testing."
+title: "Plan a Mobile Phlebotomy Visit"
+description: "Check coverage and plan a Mobile Phlebotomy visit at the patient's home or office."
 ---
 
-With mobile phlebotomy, a phlebotomist visits the patient's home or office, collects the sample, and delivers it to the partner laboratory. This modality requires an appointment at a supported address.
+With Mobile Phlebotomy, a phlebotomist visits the patient's home or office, collects the sample, and delivers it to the laboratory. Set `collection_method` to `at_home_phlebotomy` and schedule an appointment at a supported address.
 
-Use an active saved lab test or [choose individual tests for a home visit](/lab/workflow/ordering#at-home-phlebotomy-auto-approval).
+Use an active panel, individual markers, or both. [Check the Mobile Phlebotomy ordering requirements](/lab/at-home-phlebotomy/ordering) before you book.
 
-## How it works
+## How It Works
 
 1. Place an order through the Junction Dashboard or the [Create Order endpoint](/api-reference/lab-testing/create-order).
 2. Junction validates the order and creates a requisition with the selected partner laboratory.
-3. After the order reaches `requisition_created`, the patient can receive [instructions for booking the draw](/lab/workflow/communications#mobile-phlebotomy).
-4. Book or request an appointment with a phlebotomy provider. See [Service Tiers](/lab/at-home-phlebotomy/service-tiers) for the available scheduling workflows.
+3. After the order reaches `requisition_created`, the patient can receive [instructions for booking the draw](/lab/workflow/patient-messages#mobile-phlebotomy).
+4. [Schedule Mobile Phlebotomy](/lab/at-home-phlebotomy/service-tiers) by booking a time or requesting a visit.
 5. The phlebotomist visits the patient, collects the sample, and delivers it to the laboratory.
-6. Junction makes results available as structured data and a PDF. See [Result Formats](/lab/results/result-formats).
+6. Retrieve the structured results and, if the lab provides one, the PDF report. See [Read Result Fields](/lab/results/result-formats).
 
 <Note>
   Some Teams can schedule an appointment before the requisition is created. See [Scheduling Appointments Before a Requisition Has Been Created](/lab/at-home-phlebotomy/order-appointment-lifecycle#scheduling-appointments-before-a-requisition-has-been-created).
 </Note>
 
-## What to plan for
+## What to Plan For
 
-- Check the patient's ZIP code with [Get Area Info](/api-reference/lab-testing/area-info) before offering a visit.
-- For patients under 18, [enable ordering for minors and provide medical proxy details](/lab/workflow/order-requirements#minors). Check the provider's age and consent requirements. [Getlabs accepts children over age 5](https://support.getlabs.com/hc/en-us/articles/35370745459227-Does-Getlabs-provide-pediatric-draws-for-children) with parental consent. A parent or guardian must stay for the entire visit.
+- Check the patient's ZIP code with [Get Area Info](/api-reference/lab-testing/area-info). If `phlebotomy.is_served` is `true`, check `phlebotomy.providers[].service_types` to see whether the patient can [choose a time or request a visit](/lab/at-home-phlebotomy/service-tiers).
+- For patients under 18, [enable ordering for minors and provide medical proxy details](/lab/workflow/order-requirements#minors). Confirm that the visit meets the age and consent requirements for the service you choose.
 - Include the street number and any unit number when checking appointment availability.
 - A patient can have only one active appointment per provider.
 
-## Instructions for the phlebotomist
+## Instructions for the Phlebotomist
 
 Use the following fields to provide information to the phlebotomist:
 
 - Set `access_notes` on the patient's address when creating the order. Use this field for gate codes, parking instructions, entrances, and other details needed to reach the collection location. Junction forwards these notes to the provider when an appointment is booked or rescheduled.
 - Set `appointment_notes` when booking, requesting, or rescheduling an appointment. Use this field for instructions specific to that appointment. Appointment notes can be changed when the appointment is rescheduled.
 
-## Related guides
+## Related Guides
 
-- [Mobile Phlebotomy Order and Appointment Lifecycle](/lab/at-home-phlebotomy/order-appointment-lifecycle)
-- [Patient Communications](/lab/workflow/communications#mobile-phlebotomy)
-- [Mobile Phlebotomy Webhooks](/lab/at-home-phlebotomy/webhooks)
+- [Place a Mobile Phlebotomy Order](/lab/at-home-phlebotomy/ordering)
+- [Schedule Mobile Phlebotomy](/lab/at-home-phlebotomy/service-tiers)
+- [Track a Mobile Phlebotomy Visit](/lab/at-home-phlebotomy/order-appointment-lifecycle)
+- [Check which messages patients receive](/lab/workflow/patient-messages#mobile-phlebotomy)

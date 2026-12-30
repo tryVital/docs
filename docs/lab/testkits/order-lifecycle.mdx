@@ -1,75 +1,100 @@
 ---
-title: "Order Lifecycle"
-description: "Reference for all order lifecycle statuses in the at-home test kit flow, including shipping, sample collection, and lab processing stages."
+title: "Track a Testkit"
+description: "Follow shipment, registration, and results for patient orders and kits from inventory."
 ---
 
-At-home test kits have separate lifecycles depending on whether the kit is registered to a patient before shipment or registered after delivery.
+For Testkits, the order lifecycle depends on whether the kit is registered to a patient before shipment or after delivery.
 
-## Order lifecycle
+## Order Lifecycle
 
-As described in [Order Status and Lifecycle](/lab/workflow/lab-test-lifecycle#statuses),
-each lab testing modality has the following format:
+Read `order.last_event.status` for the [current order event](/lab/workflow/lab-test-lifecycle#statuses). For example, `received.testkit.ordered` means Junction has received the order. The lists below use the last part of the event name.
 
-`[HIGH-LEVEL STATUS].[TEST MODALITY].[LOW-LEVEL STATUS]`
+<a id="registered-test-kits" />
 
-The following low-level statuses apply to at-home test kit orders.
+### Registered Testkits
 
-
-### Registered test kits
-
-- `ordered`: Junction received the order, stored it into our system, and started processing it asynchronously.
-- `requisition_created`: An order requisition form was validated and created with the partner laboratory, making the order available to be carried out.
-- `requisition_bypassed`: An order requisition form wasn't created when the order was placed with us because it already existed.
-- `transit_customer`: The test kit is shipped and in transit to the customer.
-- `out_for_delivery`: The test kit is out for delivery.
-- `with_customer`: The test kit is delivered to the customer.
-- `transit_lab`: The customer has sent the test kit back to the lab.
-- `delivered_to_lab`: The lab has received the test kit.
-- `failure_to_deliver_to_customer`: The shipping company was unable to deliver the test kit to the customer.
-- `failure_to_deliver_to_lab`: The shipping company was unable to deliver the test kit to the lab.
-- `problem_in_transit_customer`: The shipping company encountered a problem while delivering the test kit to the customer.
-- `problem_in_transit_lab`: The shipping company encountered a problem while delivering the test kit to the lab.
+- `ordered`: Junction received the order.
+- `requisition_created`: The requisition is ready.
+- `requisition_bypassed`: Junction skipped requisition creation because a requisition already existed.
+- `transit_customer`: The testkit is shipped and in transit to the customer.
+- `out_for_delivery`: The testkit is out for delivery.
+- `with_customer`: The testkit is delivered to the customer.
+- `transit_lab`: The customer has sent the testkit back to the lab.
+- `delivered_to_lab`: The lab has received the testkit.
+- `failure_to_deliver_to_customer`: The shipping company was unable to deliver the testkit to the customer.
+- `failure_to_deliver_to_lab`: The shipping company was unable to deliver the testkit to the lab.
+- `problem_in_transit_customer`: The shipping company encountered a problem while delivering the testkit to the customer.
+- `problem_in_transit_lab`: The shipping company encountered a problem while delivering the testkit to the lab.
 - `lab_processing_blocked`: The lab encountered an issue while processing the sample.
 - `sample_error`: The collected sample was unprocessable by the lab.
-- `completed`: The laboratory processed the blood sample and final results are available.
+- `completed`: The laboratory processed the sample and final results are available.
 - `corrected`: Final results were amended by the laboratory after completion. Available when corrected results are enabled for your team.
 - `cancelled`: The order was cancelled by either the patient, Junction, or you.
 
-The Finite State Machine that defines the possible transitions for the low-level statuses described above is illustrated
-in the following diagram.
+The diagram shows a common path for a kit assigned to a patient before shipment.
 
-<Frame caption="Possible state transitions for registered at-home test kit order low-level statuses.">
-    <img src="/img/testkit_lifecycle.png"/>
+<Frame caption="Common events for a registered testkit.">
+    <img src="/img/testkit_lifecycle.png" alt="A registered kit from shipment to processing" />
 </Frame>
 
-### Registrable test kits
+<a id="registrable-test-kits" />
 
-- `ordered`: Junction received the order, stored it into our system, and started processing it asynchronously.
-- `awaiting_registration`: Order is created but no user has been registered yet.
-- `transit_customer`: The test kit is shipped and in transit to the customer.
-- `out_for_delivery`: The test kit is out for delivery.
-- `with_customer`: The test kit is delivered to the customer.
-- `registered`: Order has been registered, and a requisition will be created.
-- `requisition_created`: An order requisition form was validated and created with the partner laboratory, making the order available to be carried out.
-- `transit_lab`: The customer has sent the test kit back to the lab.
-- `delivered_to_lab`: The lab has received the test kit.
-- `failure_to_deliver_to_customer`: The shipping company was unable to deliver the test kit to the customer.
-- `failure_to_deliver_to_lab`: The shipping company was unable to deliver the test kit to the lab.
-- `problem_in_transit_customer`: The shipping company encountered a problem while delivering the test kit to the customer.
-- `problem_in_transit_lab`: The shipping company encountered a problem while delivering the test kit to the lab.
-- `lab_processing_blocked`: The lab encountered an issue while processing the sample.
-- `sample_error`: The collected sample was unprocessable by the lab.
-- `completed`: The laboratory processed the blood sample and final results are available.
-- `corrected`: Final results were amended by the laboratory after completion. Available when corrected results are enabled for your team.
-- `cancelled`: The order was cancelled by either the patient, Junction, or you.
+### Registrable Testkits
 
-The Finite State Machine that defines the possible transitions for the low-level statuses described above is illustrated
-in the following diagram.
+A registrable kit uses the same shipping, processing, and result statuses as a [registered kit](#registered-testkits). Shipping can progress before you [register the kit](/lab/workflow/order-registrable-testkit).
 
-<Frame caption="Possible state transitions for registrable at-home test kit order low-level statuses.">
-    <img src="/img/testkit_lifecycle_registrable.png"/>
-</Frame>
+- `awaiting_registration` means the kit is waiting for a patient to register.
+- `requisition_created` means the lab requisition is ready.
+- `registered` means the kit is registered. In the usual registration flow, this event follows `requisition_created`.
 
-<br />
+A successful registration assigns the patient. The requisition and registration events can arrive later. The diagram shows a common path for these events.
 
-<Info>In **sandbox**, there is no async transition from the `ordered` state to the `requisition_created` state. This must be **manually triggered** via the **Junction Dashboard**.</Info>
+```mermaid
+flowchart LR
+    A[awaiting_registration] --> B[requisition_created]
+    B --> C[registered]
+    C --> D[transit_lab]
+    D --> E[delivered_to_lab]
+```
+
+<a id="order-webhook-events" />
+
+<a id="test-kit-webhooks" />
+
+## Testkit Webhooks
+
+Subscribe to [order created](/event-catalog/labtest.order.created) and [order updated](/event-catalog/labtest.order.updated). Track kit shipments separately with [fulfillment updates](/event-catalog/labtest.testkit_fulfillment.updated).
+
+<a id="unregistered-test-kits-before-patient-assignment" />
+
+### Unregistered Testkits Before Patient Assignment
+
+A registrable testkit ordered through a [testkit fulfillment](/lab/testkits/fulfillments) has no patient until it is registered. During this temporary state:
+
+- `data.user_id` is `null`.
+- The top-level `user_id` and `client_user_id` fields are omitted.
+- The event is delivered to the team that owns the order.
+
+<Accordion title="Unassigned Kit Webhook Example">
+
+This excerpt shows the identity fields before assignment.
+
+```json Unassigned Testkit Order Created
+{
+  "data": {
+    "id": "e1c380c1-7df4-487f-869e-f1be0193ca25",
+    "team_id": "f07f59d2-2903-4bcd-a2ac-3e87fa47c4bc",
+    "user_id": null
+  },
+  "event_type": "labtest.order.created",
+  "team_id": "f07f59d2-2903-4bcd-a2ac-3e87fa47c4bc"
+}
+```
+
+</Accordion>
+
+After registration, new order events include the patient's `user_id` and `client_user_id`. A pre-registration event can arrive later without those fields. Match it by order ID and compare event timestamps. See [`labtest.order.updated`](/event-catalog/labtest.order.updated) for the complete payload.
+
+## Test in Sandbox
+
+In sandbox, advance supported kit transitions in the dashboard or with [Simulate Order](/api-reference/lab-testing/simulate-order). Assign the patient before simulating patient-specific results.

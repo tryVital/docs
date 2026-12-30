@@ -1,14 +1,14 @@
 ---
-title: "Lab Accounts"
+title: "Lab Accounts and Physicians"
 description: "Manage lab accounts that link your team to partner laboratories for order routing and result delivery configuration."
 ---
-Lab accounts contain the configuration Junction needs to place orders and receive results from a specific lab. Each customer-owned lab account belongs to an Org and can be linked to one or more Teams. Junction platform accounts are managed by Junction and are not owned by a customer Org.
+Lab accounts contain the configuration Junction needs to place orders and receive results from a specific lab. Each customer-owned lab account belongs to an Org and can be linked to one or more Teams. Junction manages both shared platform accounts and subaccounts linked to a specific organization.
 
 A Team can have multiple lab accounts linked, including multiple accounts for the same lab, but each order uses only one lab account.
 
-## Lab account statuses
+## Lab Account Statuses
 
-A lab account's [`status`](/api-reference/org-management/lab-accounts/get-lab-accounts#parameter-one-of-0) indicates whether it is being configured (`pending`), ready to launch (`ready_to_launch`), available for ordering (`active`), or disabled (`suspended`).
+A lab account's [`status`](/api-reference/org-management/lab-accounts/get-lab-accounts#parameter-one-of-0) tells you whether you can use it to place an order.
 
 | Status | Meaning |
 | --- | --- |
@@ -17,56 +17,56 @@ A lab account's [`status`](/api-reference/org-management/lab-accounts/get-lab-ac
 | `active` | The account is live and can be used for ordering. |
 | `suspended` | The account is disabled and can't be used to place an order. |
 
-## Delegated status
+## Delegated Status
 
-A lab account's `delegated_flow` specifies whether your physicians or Junction's physician network are responsible for ordering and critical-result follow-up. “Delegated” means that responsibility sits with you. This is separate from the account's operational `status` described above.
+A lab account's `delegated_flow` specifies whether your physicians or Junction's physician network are responsible for ordering and critical-result follow-up. “Delegated” means that responsibility sits with you. If you supply the ordering physician, check whether your setup requires their NPI on the request.
 
-- **`fully_delegated`**: You supply the ordering physicians and handle critical-result follow-up.
-- **`order_delegated`**: You supply the ordering physicians; Junction handles critical-result follow-up.
-- **`result_delegated`**: Junction's physician network handles ordering; you handle critical-result follow-up.
-- **`not_delegated`**: Junction handles both ordering physicians and critical-result follow-up.
+| `delegated_flow` | Ordering Physician | Critical-Result Follow-Up |
+| --- | --- | --- |
+| `not_delegated` | Junction | Junction |
+| `fully_delegated` | Your team | Your team |
+| `result_delegated` | Junction | Your team |
+| `order_delegated` | Your team | Junction |
 
-## Ordering with a lab account ID
+For critical results, [check who must contact the patient](/lab/results/critical-results#who-follows-up-on-critical-results).
+
+## Ordering With a Lab Account ID
+
+To select a specific account, pass its `id` as [`lab_account_id`](/api-reference/lab-testing/create-order#body-lab-account-id-one-of-0) when you create the order. The account must match the selected lab, be available to your team and have a status of `active` or `ready_to_launch`.
 
 <Note>
-  You only need to provide `lab_account_id` if you have your own account with a core lab. If your Team uses Junction's platform accounts, you do not need to provide it when placing an order.
+  **Subaccounts** follow the same ordering rules as customer-owned accounts, even though [Get Lab Accounts](/api-reference/lab-testing/lab_accounts) returns `"owner": "platform"`. Find your subaccount in `data`. Only active customer-owned accounts appear in `customer_accounts`.
 </Note>
 
-If you have your own core lab account, provide [`lab_account_id`](/api-reference/lab-testing/create-order#body-lab-account-id-one-of-0) when you want an order to be placed with that account rather than Junction's platform account. This makes your intended account explicit and ensures that Junction uses that lab account's configuration when routing the order. Your lab account must have an orderable status (`active` or `ready_to_launch`), be linked to your Team, and be associated with the lab selected for the order.
-
-The relevant fields in the [Create Order](/api-reference/lab-testing/create-order) request are:
+This [Create Order](/api-reference/lab-testing/create-order) example uses the `id` of the Example Clinic subaccount in the [sample response](/api-reference/lab-testing/lab_accounts).
 
 ```json
 {
-  "lab_account_id": "<lab_account_id>",
+  "lab_account_id": "1dc36683-eafa-4974-923e-a3d98078a8ea",
   "order_set": {
-    "lab_test_ids": ["<lab_test_id>"]
+    "lab_test_ids": ["5b41f610-ebc5-4803-8f0c-a61c3bdc7faf"]
   }
 }
 ```
 
-Before placing an order, use the [Get Lab Accounts (Team-level)](/api-reference/lab-testing/lab_accounts) endpoint to retrieve the lab accounts available to your Team and select the appropriate `id`.
+Filter by `lab_slug` and check `account_name` and `status` to identify the right account. Use its `id` for the order. The lab's own account number (`provider_account_id`) is a different identifier.
 
-### How Junction selects a lab account when `lab_account_id` is omitted
+### How Junction Selects a Lab Account When `lab_account_id` Is Omitted
 
-When `lab_account_id` is omitted from a [Create Order](/api-reference/lab-testing/create-order) request, Junction evaluates the lab accounts linked to your Team for the lab selected by the order:
+If you omit `lab_account_id` when you [create an order](/api-reference/lab-testing/create-order), Junction uses your team's configured default for that lab where applicable. Otherwise, apply the rules below. Include linked subaccounts in the count.
 
-| Lab accounts linked to your Team for the selected lab | Account selection |
+| Lab Accounts Linked to Your Team for the Selected Lab | Account Selection |
 | --- | --- |
 | No lab accounts are linked | Junction uses its platform account when one is available to your Team for that lab. |
 | Exactly one orderable lab account is linked | Junction uses your linked account. |
-| More than one orderable lab account is linked | When multiple accounts are available, provide `lab_account_id` to specify which account to use. Otherwise, depending on the ordering lab, Junction may default to placing the order through a Junction platform account. |
+| More than one orderable account is linked | Specify `lab_account_id`. The request can be rejected if you omit it. |
 | Lab accounts are linked, but none has an orderable status | Junction does not fall back to its platform account. |
 
-<Warning>
-  If more than one orderable lab account is linked to your Team for the selected lab, the order may be rejected unless you provide `lab_account_id`. Junction cannot place the order if no orderable account is available.
-</Warning>
-
-## Billing types
+## Billing Types
 
 For an explanation of each available `billing_type`, see [Billing Types in Junction's System](https://support.junction.com/articles/7563195327-billing-types).
 
-Each lab account defines the billing types it supports and the states where each type is available. Each lab account object returned by [Get Lab Accounts (Team-level)](/api-reference/lab-testing/lab_accounts) includes an `allowed_billing` field such as:
+Each lab account defines the billing types it supports and the states where each type is available. The [team account list](/api-reference/lab-testing/lab_accounts) includes `allowed_billing` for each account.
 
 ```json
 {
@@ -79,24 +79,24 @@ Each lab account defines the billing types it supports and the states where each
 
 Each key is a supported `billing_type`, and its value lists the patient states where that billing type is available for the account. If a billing type is absent, the lab account does not support it. If the patient's state is absent from its list, that billing type is not available for the account in that state.
 
-The `billing_type` in a [Create Order](/api-reference/lab-testing/create-order) request must be supported by the lab account used for the order. For the additional requirements associated with `commercial_insurance`, see [Insurance Ordering](/lab/overview/insurance).
+The `billing_type` in a [Create Order](/api-reference/lab-testing/create-order) request must be supported by the lab account used for the order. For the additional requirements associated with `commercial_insurance`, see [Order With Insurance](/lab/overview/insurance).
 
-## Retrieving and managing lab accounts
+## Retrieving and Managing Lab Accounts
 
 Use the Team-level endpoint to retrieve the accounts available to your Team for ordering. Use the Org-level endpoint to retrieve accounts across your Org and review which Teams are linked to each account.
 
-| Topic | [Org-level Get Lab Accounts](/api-reference/org-management/lab-accounts/get-lab-accounts) | [Team-level Get Lab Accounts](/api-reference/lab-testing/lab_accounts) |
+| Topic | [Org-Level Get Lab Accounts](/api-reference/org-management/lab-accounts/get-lab-accounts) | [Team-Level Get Lab Accounts](/api-reference/lab-testing/lab_accounts) |
 | ----- | ----- | ----- |
 | Scope | Returns lab accounts for the Org, across Teams | Returns lab accounts available to the current Team |
 | Typical user | Org admin or platform integrator | Team-scoped integration |
 | Best use case | Org-wide visibility and management | Team-specific runtime operations |
-| Team linkage | Shows which Teams are linked to each account | Returns only accounts linked to the current Team |
+| Team linkage | Shows which Teams are linked to each account | Includes accounts linked to your team and available shared platform accounts |
 
 Manage Team linkage through the [Update Lab Account Teams (Org-level)](/api-reference/org-management/lab-accounts/update-lab-account-teams) endpoint. There is no Team-level endpoint for updating lab account linkage.
 
 You can also view lab accounts tied to your Org on the [Lab Interface Requests page of your Org Config](https://app.junction.com/org/lab-interface-requests) in the Junction dashboard.
 
-## Lab certification
+## Lab Certification
 
 Before a customer-owned lab account can be used operationally through Junction, the laboratory may require certification. Certification is an end-to-end test that confirms the account is configured correctly and that Junction can successfully place an order with the lab and receive the resulting report.
 
@@ -106,7 +106,6 @@ Junction cannot begin certification until your production access has been approv
 
 You can also continue building using Junction's platform accounts while certification for your own lab account is in progress.
 
-
 <Note>
-  [Contact Junction Customer Support](/home/getting-support#getting-support) to create a lab account or resolve a lab account issue.
+  [Contact Junction Customer Support](/home/getting-support) to create a lab account or resolve a lab account issue.
 </Note>

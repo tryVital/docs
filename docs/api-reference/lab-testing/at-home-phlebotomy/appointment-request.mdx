@@ -1,8 +1,12 @@
 ---
-title: "Create Appointment Request"
-description: "Create or submit order phlebotomy appointment request via the Junction API. Requires authentication with your team API key."
+title: "Request Mobile Phlebotomy Appointment"
+description: "Request a Mobile Phlebotomy visit when the service needs to confirm the time separately."
 openapi: "POST /v3/order/{order_id}/phlebotomy/appointment/request"
 ---
+
+<Note>
+  Use [Get Area Info](/api-reference/lab-testing/area-info) for the patient's ZIP code. Replace `<name_from_area_info>` in the cURL request with the `name` of a provider whose `service_types` includes `appointment-request`. An appointment can be `pending` with no start or end time. [Wait for confirmation](/lab/at-home-phlebotomy/order-appointment-lifecycle#mobile-phlebotomy-webhooks).
+</Note>
 
 <RequestExample>
 ```bash cURL
@@ -10,30 +14,39 @@ curl --request POST \
      --url '{{BASE_URL}}/v3/order/413d7205-f8a9-42ed-aa4a-edb99e481ca0/phlebotomy/appointment/request' \
      --header 'accept: application/json' \
      --header 'x-vital-api-key: YOUR_API_KEY' \
+     --header 'Content-Type: application/json' \
      --data '
 {
     "address":
     {
-        "first_line": "256 West Lincoln Street",
+        "first_line": "123 Main St",
         "second_line": "14",
-        "city": "Phoenix",
-        "state": "AZ",
-        "zip_code": "85004"
+        "city": "San Francisco",
+        "state": "CA",
+        "zip_code": "94105"
     },
-    "provider": "phlebfinders",
+    "provider": "<name_from_area_info>",
     "appointment_notes": "Please bring photo ID"
 }
 '
 ```
 
 ```python Python
-from junction import AppointmentProvider, Junction, UsAddress
+from junction import Junction, UsAddress
 from junction.environment import JunctionEnvironment
 
 client = Junction(
     api_key="YOUR_API_KEY",
     environment=JunctionEnvironment.SANDBOX,
 )
+
+area = client.lab_tests.get_area_info(zip_code="94105")
+service = next(
+    (item for item in area.phlebotomy.providers if "appointment-request" in item.service_types),
+    None,
+)
+if not area.phlebotomy.is_served or service is None:
+    raise ValueError("This address doesn't support appointment requests")
 
 data = client.lab_tests.request_phlebotomy_appointment(
     "<order_id>",
@@ -43,7 +56,7 @@ data = client.lab_tests.request_phlebotomy_appointment(
         state="CA",
         zip_code="94105",
     ),
-    provider=AppointmentProvider.PHLEBFINDERS,
+    provider=service.name,
 )
 ```
 
@@ -55,6 +68,14 @@ const client = new JunctionClient({
     environment: JunctionEnvironment.Sandbox,
 });
 
+const area = await client.labTests.getAreaInfo({ zipCode: "94105" });
+const service = area.phlebotomy.providers.find(
+    (item) => item.serviceTypes.includes("appointment-request"),
+);
+if (!area.phlebotomy.isServed || !service) {
+    throw new Error("This address doesn't support appointment requests");
+}
+
 const data = await client.labTests.requestPhlebotomyAppointment({
     orderId: "<order_id>",
     address: {
@@ -63,7 +84,7 @@ const data = await client.labTests.requestPhlebotomyAppointment({
         state: "CA",
         zipCode: "94105",
     },
-    provider: "phlebfinders",
+    provider: service.name,
 });
 ```
 
@@ -71,13 +92,25 @@ const data = await client.labTests.requestPhlebotomyAppointment({
 import com.junction.api.Junction;
 import com.junction.api.core.Environment;
 import com.junction.api.resources.labtests.requests.RequestAppointmentRequest;
-import com.junction.api.types.AppointmentProvider;
+import com.junction.api.resources.labtests.requests.GetAreaInfoLabTestsRequest;
+import com.junction.api.types.AppointmentServiceType;
 import com.junction.api.types.UsAddress;
 
 Junction client = Junction.builder()
     .apiKey("YOUR_API_KEY")
     .environment(Environment.SANDBOX)
     .build();
+
+var area = client.labTests().getAreaInfo(
+    GetAreaInfoLabTestsRequest.builder().zipCode("94105").build()
+).getPhlebotomy();
+if (!area.getIsServed()) {
+    throw new IllegalArgumentException("No service at this address");
+}
+var service = area.getProviders().stream()
+    .filter(item -> item.getServiceTypes().contains(AppointmentServiceType.APPOINTMENT_REQUEST))
+    .findFirst()
+    .orElseThrow(() -> new IllegalArgumentException("Appointment requests unavailable"));
 
 var data = client.labTests().requestPhlebotomyAppointment(
     "<order_id>",
@@ -90,7 +123,7 @@ var data = client.labTests().requestPhlebotomyAppointment(
                 .zipCode("94105")
                 .build()
         )
-        .provider(AppointmentProvider.PHLEBFINDERS)
+        .provider(service.getName())
         .build()
 );
 ```
@@ -98,16 +131,38 @@ var data = client.labTests().requestPhlebotomyAppointment(
 ```go Go
 import (
     "context"
+    "fmt"
+    "slices"
 
-    junction "github.com/junction-api/junction-go"
-    "github.com/junction-api/junction-go/client"
-    "github.com/junction-api/junction-go/option"
+    junction "github.com/junction-api/junction-go/v3"
+    "github.com/junction-api/junction-go/v3/client"
+    "github.com/junction-api/junction-go/v3/option"
 )
 
 c := client.NewClient(
     option.WithApiKey("YOUR_API_KEY"),
     option.WithBaseURL(junction.Environments.Sandbox),
 )
+
+area, err := c.LabTests.GetAreaInfo(context.TODO(), &junction.GetAreaInfoLabTestsRequest{
+    ZipCode: "94105",
+})
+if err != nil {
+    return err
+}
+if area.Phlebotomy == nil || !area.Phlebotomy.IsServed {
+    return fmt.Errorf("no service at this address")
+}
+var provider junction.AppointmentProvider
+for _, entry := range area.Phlebotomy.Providers {
+    if entry != nil && slices.Contains(entry.ServiceTypes, junction.AppointmentServiceTypeAppointmentRequest) {
+        provider = entry.Name
+        break
+    }
+}
+if provider == "" {
+    return fmt.Errorf("appointment requests unavailable")
+}
 
 response, err := c.LabTests.RequestPhlebotomyAppointment(context.TODO(), &junction.RequestAppointmentRequest{
     OrderId: "<order_id>",
@@ -117,40 +172,34 @@ response, err := c.LabTests.RequestPhlebotomyAppointment(context.TODO(), &juncti
         State:     "CA",
         ZipCode:   "94105",
     },
-    Provider: junction.AppointmentProviderPhlebfinders,
+    Provider: provider,
 })
 if err != nil {
     return err
 }
-fmt.Printf("Received data %s\n", response)
+fmt.Printf("Status: %s\n", response.Status)
 ```
 
 </RequestExample>
 
 <ResponseExample>
-```json Response
+
+```json Appointment Excerpt
 {
-    "id": "413d7205-f8a9-42ed-aa4a-edb99e481ca0",
-    "user_id": "202b2c2f-fb4c-44dc-a4f8-621186fde227",
-    "address": {
-        "first_line": "West Lincoln Street",
-        "second_line": "",
-        "city": "Phoenix",
-        "state": "AZ",
-        "zip_code": "85004",
-        "unit": "14",
-        "access_notes": "Gate code #1234, use side entrance"
-    },
-    "location": {
-        "lng": -112.0772235,
-        "lat": 33.4421912
-    },
-    "type": "phlebotomy",
-    "provider": "phlebfinders",
-    "status": "pending",
-    "provider_id": "e89eb489-7382-4966-bb14-7ab4763eba6c",
-    "can_reschedule":false,
-    "appointment_notes": "Please bring photo ID"
+  "id": "00000000-0000-4000-8000-000000000005",
+  "order_id": "413d7205-f8a9-42ed-aa4a-edb99e481ca0",
+  "type": "phlebotomy",
+  "status": "pending",
+  "event_status": "pending",
+  "start_at": null,
+  "end_at": null,
+  "events": [
+    {
+      "created_at": "2027-01-12T15:00:00Z",
+      "status": "pending"
+    }
+  ]
 }
 ```
+
 </ResponseExample>

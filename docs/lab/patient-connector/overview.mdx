@@ -1,13 +1,14 @@
 ---
 title: "Patient MCP Server"
-description: "Add lab testing to your AI assistant or agent. Patients find a panel, pay, book a visit and get their results in the conversation, through Junction's Model Context Protocol server."
+hidden: true
+description: "Use Junction's Patient MCP Server to help patients find tests, pay for an order, book a visit, and view results."
 ---
 
 import FeatureBeta from '/snippets/feature-beta.mdx';
 
 <FeatureBeta />
 
-Junction's Patient MCP server lets your agent take a patient through the whole lab testing journey without leaving the conversation: finding the right panel, paying, booking a visit at a patient service center, tracking the order and reading the results. It speaks the [Model Context Protocol](https://modelcontextprotocol.io) (MCP), so you can add lab testing to your product without building your own ordering, payment, scheduling and results stack.
+Junction's Patient MCP Server lets your agent help a patient find a panel, pay, book a visit at a patient service center, track the order and read the results. It speaks the [Model Context Protocol](https://modelcontextprotocol.io) (MCP), so you can add lab testing to your product without building your own ordering, payment, scheduling and results stack.
 
 It's built for:
 
@@ -17,34 +18,34 @@ It's built for:
 
 Your agent owns the conversation. Junction handles the lab network, physician oversight, payment, scheduling and results.
 
-## What your agent can do
+## What Your Agent Can Do
 
 <CardGroup cols={2}>
-  <Card title="Find and price panels" icon="magnifying-glass">
+  <Card title="Find and Price Panels" icon="magnifying-glass">
     Search the panels you offer, with each one's markers, fasting needs, expected turnaround and price for the patient's state.
   </Card>
-  <Card title="Take payment" icon="credit-card">
-    Open a checkout with itemized pricing that meets each state's disclosure rules. Patients pay on a hosted Stripe page, or in the conversation with Stripe Link.
+  <Card title="Take Payment" icon="credit-card">
+    Show the patient the itemized price and ask them to confirm before opening checkout. The patient reviews the details and completes payment.
   </Card>
-  <Card title="Book the visit" icon="calendar">
+  <Card title="Book the Visit" icon="calendar">
     Find slots at nearby Quest and Labcorp patient service centers, then book, move or cancel them. Patients can also walk in with their requisition.
   </Card>
-  <Card title="Track the order" icon="list-check">
+  <Card title="Track the Order" icon="list-check">
     Report where each order stands and flag anything that needs the patient's attention, such as a redraw or a refund.
   </Card>
-  <Card title="Share results" icon="file-medical">
-    Return structured results marker by marker, with reference ranges and flags, alongside the lab's PDF report.
+  <Card title="Share Results" icon="file-medical">
+    Return structured results marker by marker, with reference ranges and flags, alongside the lab's PDF report when available.
   </Card>
-  <Card title="Support patients" icon="headset">
+  <Card title="Support Patients" icon="headset">
     Point patients to the right support contact, and manage their account and data deletion.
   </Card>
 </CardGroup>
 
-## Two ways to integrate
+## Two Ways to Integrate
 
 <Tabs>
-  <Tab title="Embedded in your agent">
-    Your backend calls the MCP server with your team's API key, and your agent calls Junction as one of its own tools or skills. You keep full control of the agent experience and of your users.
+  <Tab title="Embedded in Your Agent">
+    Your backend calls the MCP server with your team's API key. Keep this key on your server. Your agent calls Junction as one of its own tools or skills. You keep full control of the agent experience and of your users.
 
     - **Anonymous browsing.** Panel search, pricing and appointment availability need no patient account, so users can explore before they share anything.
     - **Your own user IDs.** User-scoped calls name the patient by your own identifier. You never have to store Junction IDs.
@@ -64,15 +65,15 @@ Your agent owns the conversation. Junction handles the lab network, physician ov
 
 In both models, every order runs on the same Junction infrastructure, and a sandbox lets you build and test end to end before any order reaches a real lab.
 
-## What Junction handles
+## What Junction Handles
 
 - **Patient consent.** Before their first order, Junction collects the patient's details, terms acceptance and HIPAA authorization through a secure hosted link, so you don't hold that consent yourself.
-- **Payment.** Card details never pass through your agent. Receipts are itemized, and retries are idempotent, so a patient is never charged twice.
+- **Payment.** Junction handles checkout and provides an itemized receipt. Check the payment status before asking a patient to retry.
 - **Physician oversight and lab ordering.** Junction handles ordering through its physician network and labs.
-- **Patient updates.** Junction keeps patients informed about appointments and results by email and SMS, alongside what your agent tells them.
+- **Patient updates.** Junction can send [appointment and result updates](/lab/workflow/patient-messages) by email and SMS, depending on the channels enabled and the patient's contact details.
 - **Safe results.** Results come with fixed disclaimer wording. Junction's guidance tells your agent to report them as the lab gives them, without interpreting them, and to point the patient to a clinician.
 
-## Agent experience
+## Agent Experience
 
 Junction provides guidance on how an agent should take a patient through ordering, booking and results, including how to explain each order status, alert and error. Connector integrations read it as an MCP resource. Embedded integrations get it to include in their own prompts or skills.
 
@@ -83,9 +84,9 @@ Whichever model you use, your agent should:
 - Report results without interpreting them or giving medical advice.
 - Tell a patient who describes a possible emergency to call 911 or go to the nearest emergency room, before anything else.
 
-## Getting access
+## Getting Access
 
-The Patient MCP server is in closed beta. Contact your Junction account team to enable it. We'll work with you to configure:
+The Patient MCP Server is in closed beta in the US. Contact your Junction account team to enable it. We'll work with you to configure:
 
 - the integration model that fits your product
 - the panels your patients can order, and their pricing
@@ -94,13 +95,13 @@ The Patient MCP server is in closed beta. Contact your Junction account team to 
 
 Once you're enabled, we'll share the full tool reference, the agent guidance and server details for your integration.
 
-## At a glance
+## At a Glance
 
 | | |
 | --- | --- |
 | Protocol | [Model Context Protocol](https://modelcontextprotocol.io), Streamable HTTP |
 | Authentication | Team API key, acting on behalf of your users, or patient OAuth 2.0 with PKCE |
 | Regions | US |
-| Payment | Hosted Stripe checkout, or Stripe Link in the conversation |
+| Payment | Patient checkout with itemized pricing |
 | Collection | Visits at Quest and Labcorp patient service centers, including Sonora Quest in Arizona |
-| Results | Structured results with reference ranges and flags, plus the lab's PDF report |
+| Results | Structured results with reference ranges and flags, plus the lab's PDF report when available |

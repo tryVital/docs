@@ -1,27 +1,27 @@
 ---
-title: "Reference Range"
+title: "Parse Reference Ranges"
 description: "Parse the reference_range string field in lab results to determine boundary inclusivity and build custom result interpretation logic."
 ---
 <Note>
-The Junction API already returns the `interpretation` field (e.g., "normal", "abnormal", "critical") in the [`BiomarkerResult`](/lab/results/result-formats#biomarkerresult) object. This documentation is intended for teams that want to build their own interpretation logic and need to parse the `reference_range` field along with `min_range_value` and `max_range_value` to determine whether results are within normal limits.
+Use `interpretation` on each [`BiomarkerResult`](/lab/results/result-formats#biomarkerresult) for the reported assessment, such as `normal`, `abnormal`, or `critical`. If you also need to compare a value with a boundary, check the lab's `reference_range`.
 </Note>
 
-The `reference_range` field in Order results contains a string representation of the normal range for a lab test result. This field is critical for determining whether a result is within normal limits, but it requires parsing to understand the inclusivity/exclusivity of boundary values.
+The `reference_range` string preserves the range as the lab reported it. Keep the original text even if you parse the bounds.
 
 
-## Why Parsing is Needed
+## Why Parsing Is Needed
 
-The `min_range_value` and `max_range_value` fields contain the boundary numbers from the lab, but they **do not indicate whether those boundaries are inclusive or exclusive**. This information is only available in the `reference_range` string, which requires parsing to determine the correct comparison operator.
+`min_range_value` and `max_range_value` give the numeric bounds. To tell whether a boundary value is included, read the comparison operator in `reference_range`.
 
 ### Example
 
-For a result with:
+Consider this result.
 - `reference_range`: `"<5.7"`
 - `max_range_value`: `5.7`
-- `min_range_value`: None
+- `min_range_value`: `null`
 - `result`: `"5.7"`
 
-Without knowing the inclusivity, you cannot determine if `5.7` is normal or abnormal. The boundary value `5.7` is the same whether the range is `<=5.7` (inclusive, normal) or `<5.7` (exclusive, abnormal). You must parse the `reference_range` string to know which operator to use.
+Both `<5.7` and `<=5.7` have the same `max_range_value`. A result of `5.7` falls outside the first range and inside the second.
 
 ## Reference Range Formats
 
@@ -65,22 +65,19 @@ The parsed information, combined with `min_range_value` and `max_range_value`, d
 
 ## Example Implementation
 
-Here's an example implementation showing how to parse the `reference_range` field:
-
-<Note>
-This example uses Python's `re` module for regular expression matching.
-</Note>
+This Python 3.10 example checks a few common formats. Keep the original range. If a value is absent or unrecognized, the function returns `None`.
 
 ```python
 import re
 
-def parse_reference_range(reference_range_string):
-    # Pattern 1: Handle comparison operators: <5, <=10.5, >3, >=7.25
-    comparison_match = re.match(r"([<>]=?)(\d+(\.\d+)?)", reference_range_string)
+def parse_reference_range(reference_range_string: str | None) -> dict[str, float | bool | None] | None:
+    if not reference_range_string:
+        return None
+    comparison_match = re.fullmatch(r"([<>]=?)(\d+(\.\d+)?)", reference_range_string.strip())
     if comparison_match:
         comparison_operator, boundary_value, _ = comparison_match.groups()
         boundary_value_float = float(boundary_value)
-        
+
         if comparison_operator in ["<", "<="]:
             # Upper bound: < or <=
             return {
@@ -97,24 +94,24 @@ def parse_reference_range(reference_range_string):
                 "lower_included": comparison_operator == ">=",  # >= is inclusive, > is exclusive
                 "upper_included": False,
             }
-    
+
     # Pattern 2: Handle range notation: 1-10, 3.5-7.8
-    range_match = re.match(r"(\d+(\.\d+)?)-(\d+(\.\d+)?)", reference_range_string)
+    range_match = re.fullmatch(r"(\d+(\.\d+)?)-(\d+(\.\d+)?)", reference_range_string.strip())
     if range_match:
         lower_bound_str, _, upper_bound_str, _ = range_match.groups()
         return {
             "lower_bound": float(lower_bound_str),
             "upper_bound": float(upper_bound_str),
-            "lower_included": True,  # Range notation is always inclusive on both sides
+            "lower_included": True,  # Treat hyphenated ranges as inclusive in this example
             "upper_included": True,
         }
-    
+
     # Pattern 3: Handle alternative comparison syntax: < OR = 9.9, > OR = 2
-    alternative_match = re.match(r"([<>]) OR = (\d+(\.\d+)?)", reference_range_string, re.IGNORECASE)
+    alternative_match = re.fullmatch(r"([<>]) OR = (\d+(\.\d+)?)", reference_range_string.strip(), re.IGNORECASE)
     if alternative_match:
         comparison_operator, boundary_value, _ = alternative_match.groups()
         boundary_value_float = float(boundary_value)
-        
+
         if comparison_operator == "<":
             # < OR = means <= (inclusive upper bound)
             return {
@@ -131,86 +128,32 @@ def parse_reference_range(reference_range_string):
                 "lower_included": True,
                 "upper_included": False,
             }
-    
-    # If no pattern matches, return empty bounds
-    return {
-        "lower_bound": None,
-        "upper_bound": None,
-        "lower_included": False,
-        "upper_included": False,
-    }
+
+    return None
 ```
 
 <Warning>
-This code should be used as a starting point and not directly used in production. It demonstrates parsing logic for the formats shown in this documentation, but may not handle all edge cases or variations that labs might use. For example, it does not cover signed ranges (e.g., `-5.0 - +2.0`) or other format variations. You should thoroughly test and extend this implementation based on your specific needs.
+  This example doesn't cover signed ranges such as `-5.0 - +2.0` or every format a lab can return. Keep the original `reference_range` and leave the bounds unknown if parsing fails.
 </Warning>
 
 ## Parsing Examples
 
-Here are examples of what the above parsing function returns for different `reference_range` formats:
-
-### Example 1: Exclusive Upper Bound
+The upper bound is the same for `<5.7` and `<=5.7`. The `upper_included` field tells you whether to include the boundary.
 
 ```python
-reference_range_string = "<5.7"
-parsed = parse_reference_range(reference_range_string)
-# Returns: {
+parsed = parse_reference_range("<5.7")
+# Returns {
 #     "lower_bound": None,
 #     "upper_bound": 5.7,
 #     "lower_included": False,
-#     "upper_included": False  # < means exclusive
-# }
-```
-
-### Example 2: Inclusive Upper Bound
-
-```python
-reference_range_string = "<=5.7"
-parsed = parse_reference_range(reference_range_string)
-# Returns: {
-#     "lower_bound": None,
-#     "upper_bound": 5.7,
-#     "lower_included": False,
-#     "upper_included": True  # <= means inclusive
-# }
-```
-
-### Example 3: Range with Both Bounds
-
-```python
-reference_range_string = "2.6-24.9"
-parsed = parse_reference_range(reference_range_string)
-# Returns: {
-#     "lower_bound": 2.6,
-#     "upper_bound": 24.9,
-#     "lower_included": True,  # Range notation is inclusive
-#     "upper_included": True
-# }
-```
-
-### Example 4: Lower Bound Only
-
-```python
-reference_range_string = ">3.0"
-parsed = parse_reference_range(reference_range_string)
-# Returns: {
-#     "lower_bound": 3.0,
-#     "upper_bound": None,
-#     "lower_included": False,  # > means exclusive
 #     "upper_included": False
 # }
 ```
 
-### Example 5: Alternative Syntax
-
-```python
-reference_range_string = "< OR = 9.9"
-parsed = parse_reference_range(reference_range_string)
-# Returns: {
-#     "lower_bound": None,
-#     "upper_bound": 9.9,
-#     "lower_included": False,
-#     "upper_included": True  # < OR = means <= (inclusive)
-# }
-```
-
+| Input | `lower_bound` | `upper_bound` | `lower_included` | `upper_included` |
+| --- | --- | --- | --- | --- |
+| `<5.7` | `None` | `5.7` | `False` | `False` |
+| `<=5.7` | `None` | `5.7` | `False` | `True` |
+| `2.6-24.9` | `2.6` | `24.9` | `True` | `True` |
+| `>3.0` | `3.0` | `None` | `False` | `False` |
+| `< OR = 9.9` | `None` | `9.9` | `False` | `True` |

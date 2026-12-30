@@ -1,0 +1,77 @@
+overlay: 1.1.0
+info:
+  title: Lab Testing Field Descriptions and Examples
+  version: 1.0.0
+extends: ./swagger.json
+actions:
+  - target: $.paths['/v3/order/phlebotomy/appointment/availability'].post.requestBody.content['application/json'].schema.description
+    update: Address for the Mobile Phlebotomy appointment.
+  - target: $.components.schemas.RequestAppointmentRequest.properties.address.description
+    update: Address for the Mobile Phlebotomy appointment.
+  - target: $.components.schemas.ClientFacingAtHomePhlebotomyOrder.description
+    update: A Mobile Phlebotomy order returned as part of `ClientFacingOrder`.
+  - target: $.components.schemas.ClientFacingAtHomePhlebotomyOrder.properties.id.description
+    update: The Junction ID for the Mobile Phlebotomy order.
+  - target: $.components.schemas.ClientFacingMarkerComplete.properties.restrictions.description
+    update: >-
+      Catalog restrictions evaluated for the effective lab account. Currently reports
+      Mobile Phlebotomy unavailability across all states. A null value means restrictions
+      weren't evaluated. An empty list means no supported catalog restriction applies.
+      Patient-specific restrictions are checked when ordering.
+  - target: $.components.schemas.GetOrderPhlebotomyAppointmentCancellationReasonsResponse.description
+    update: The reasons you can use to cancel this order's Mobile Phlebotomy appointment.
+  - target: $.components.schemas.TimeSlot.properties.price.description
+    update: >-
+      This value is nonzero only if you use your own Mobile Phlebotomy provider account.
+      Otherwise, use the Estimate Order Set Pricing API for draw fees.
+
+  # The event example is a confirmed Quest visit. Its latest event must be scheduled.
+  - target: $.components.schemas.ClientFacingAppointment.example
+    update:
+      type: patient_service_center
+      provider: quest
+      iana_timezone: America/Los_Angeles
+      start_at: "2022-01-03T18:00:00Z"
+      end_at: "2022-01-03T18:20:00Z"
+      address:
+        zip_code: "94103"
+        second_line: "Suite 208"
+        access_notes: "Use the side entrance."
+  - target: $.components.schemas.ClientFacingAppointment.example.address.country
+    remove: true
+  - target: $.components.schemas.ClientFacingAppointment.example.events[0].status
+    update: pending
+  - target: $.components.schemas.ClientFacingAppointment.example.events[1].status
+    update: scheduled
+
+  # Keep the sample Testkit transaction in sync with the order it describes.
+  - target: $.components.schemas.ClientFacingOrder[?@.details.type == 'testkit'].order_transaction.orders[?@.origin == 'initial'].id
+    copy: $.components.schemas.ClientFacingOrder.example.id
+  - target: $.components.schemas.ClientFacingOrder[?@.details.type == 'testkit'].order_transaction.orders[?@.origin == 'redraw']
+    remove: true
+  - target: $.components.schemas.ClientFacingOrder[?@.details.type == 'testkit'].order_transaction.orders[0]['updated_at','low_level_status_created_at']
+    copy: $.components.schemas.ClientFacingOrder.example.last_event.created_at
+  - target: $.components.schemas.ClientFacingOrder.example.updated_at
+    copy: $.components.schemas.ClientFacingOrder.example.last_event.created_at
+
+  # Use the same placeholder format as the tracking numbers in these examples.
+  - target: $.components.schemas.ClientFacingOrder.example.details.data.shipment
+    update:
+      inbound_courier: "<inbound_courier>"
+      outbound_courier: "<outbound_courier>"
+  - target: $.components.schemas.ClientFacingTestkitOrder.example.shipment
+    update:
+      inbound_courier: "<inbound_courier>"
+      outbound_courier: "<outbound_courier>"
+  - target: $.components.schemas.ClientFacingShipment.example
+    update:
+      inbound_courier: "<inbound_courier>"
+      outbound_courier: "<outbound_courier>"
+
+  # Omit sample fields that are absent from the public panel and shipment models.
+  - target: $.components.schemas.ClientFacingOrder.example.lab_test.description
+    remove: true
+  - target: $.components.schemas.ClientFacingOrder.example.details.data.shipment['created_at','updated_at']
+    remove: true
+  - target: $.components.schemas.ClientFacingTestkitOrder.example.shipment['created_at','updated_at']
+    remove: true

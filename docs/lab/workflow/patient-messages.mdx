@@ -1,0 +1,212 @@
+---
+title: "Which Patient Messages Are Sent?"
+description: "Look up what triggers a text or email for each collection method and what can prevent delivery."
+---
+
+import FeatureBeta from '/snippets/feature-beta.mdx';
+
+Use this guide to check which messages a patient can receive. [Configure notifications](/lab/workflow/communications) for your team and check the order's overrides, the patient's contact details, and any opt-outs. Preview the current templates under **Team settings** in **Communication**.
+
+Order and appointment [webhooks](/event-catalog/labtest.order.updated) go to your integration. They don't confirm message delivery.
+
+The examples below show Junction's default SMS templates. Values such as `patient_first_name`, `team_name`, and `booking_link` are replaced with order-specific information. The text patients receive can vary with your settings, billing type and [custom templates](/lab/workflow/communications#customize-or-replace-junction-communications).
+
+<a id="at-home-test-kits" />
+
+## Testkits
+
+Kit updates can use SMS or email, depending on the event and your team's settings. For a results-ready email, enable email under **Results** and include the patient's email address.
+
+| Trigger | Patient Update |
+| --- | --- |
+| `ordered`, `transit_customer`, or `out_for_delivery` | Kit order or shipping update by text. If shipping emails are available and enabled, the patient can also receive email. |
+| `delivered_to_lab` | A text confirms that the lab has the sample. |
+| `completed` | Results-ready notification by the enabled channels. |
+| `cancelled` | Kit cancellation text. |
+
+<Accordion title="Testkit SMS Examples">
+
+| Event | Default SMS Template |
+| --- | --- |
+| Order created with `ordered` status | Hey `{receiver_name}`,<br />Your order for the `{team_name}` health kit has been placed! We'll update you with where it is in the process via messages. |
+| Kit moves to `transit_customer` | Your order for the `{team_name}` test kit is in transit, and should be arriving by `{eta}`. |
+| Kit moves to `out_for_delivery` | Your order for the `{team_name}` test kit is out for delivery, and should be arriving by today |
+| Sample moves to `delivered_to_lab` | Your test kit has arrived at our labs. We're processing your sample now! |
+| Order moves to `completed` | The lab has finished processing your test kit, and your results should be ready soon. |
+| Order moves to `cancelled` | Hey, your order for the `{team_name}` test kit has been cancelled. If this is by accident please contact support. |
+
+</Accordion>
+
+<a id="test-kit-fulfillments" />
+
+### Testkit Fulfillments
+
+For [bulk kit shipments](/lab/testkits/fulfillments), Junction sends one shipping text per applicable fulfillment update to `shipping_details.phone_number`. These updates are `ordered`, `transit_customer`, `out_for_delivery`, and `cancelled`. Individual kits don't send duplicate shipping texts for those updates. Each order still has its own webhooks. When parcel tracking links are available, the message includes all of them.
+
+<Accordion title="Fulfillment SMS Examples">
+
+| Fulfillment Status | Default SMS Template |
+| --- | --- |
+| `ordered` | Your order for `{team_name}` test kits has been placed! We'll update you with where it is in the process via messages. |
+| `transit_customer` | Your `{team_name}` test kits have started shipping. If they come in more than one package, each may arrive separately. |
+| `out_for_delivery` | A package with your `{team_name}` test kits is out for delivery. |
+| `cancelled` | Your order for `{team_name}` test kits has been cancelled. If this is by accident please contact support. |
+
+</Accordion>
+
+### Collection Reminders
+
+When reminders include SMS and the patient portal is enabled, Junction can remind the patient to return a kit that remains in `with_customer` two and seven days after delivery. Reminders stop once the sample moves to the return-shipping or laboratory-processing stages.
+
+<Accordion title="Kit Collection Reminders">
+
+| Timing | Default SMS Template |
+| --- | --- |
+| 2 days after the kit reaches the patient | We're still waiting to receive your testkit sample. Please ship it as soon as possible so we can process your results. You can view collection instructions here: `{patient_portal_shortlink}`. Reply STOP to opt out. |
+| 7 days after the kit reaches the patient | Reminder: we haven't received your testkit sample yet. Please ship it soon so we can process your results. You can view collection instructions here: `{patient_portal_shortlink}`. Reply STOP to opt out. |
+
+</Accordion>
+
+## Mobile Phlebotomy
+
+| Trigger | Patient Update |
+| --- | --- |
+| Order created or cancelled | A text about the order. |
+| `requisition_created` | A booking link by text or email. An email can include the requisition. |
+| Appointment pending | A request acknowledgment. A date and time may still be unset. |
+| Appointment confirmed | The visit time and a link to manage the booking. |
+| Appointment cancelled | A cancellation message with a link to rebook when available. |
+| Draw completed | A text about delivery to the lab. |
+| Results ready | A notification through the enabled results channels. |
+
+Check the SMS and email settings for each appointment event. If your team [books before the requisition is ready](/lab/at-home-phlebotomy/order-appointment-lifecycle#scheduling-appointments-before-a-requisition-has-been-created), appointment messages can arrive first. Check the appointment status to confirm a visit.
+
+<Accordion title="Mobile Phlebotomy SMS Examples">
+
+| Event | Default SMS Template |
+| --- | --- |
+| Order created with `ordered` status | Hi, `{patient_first_name}`, your order for the `{team_name}` at-home phlebotomy service has been placed! We'll provide you with updates on the status of your order via text messages. |
+| Order moves to `requisition_created` | Hey `{patient_first_name}`, it's time to book your at-home phlebotomy draw. Please book a slot here: `{booking_link}` |
+| Appointment is pending | Your appointment with the phlebotomist has been requested! The assigned Phlebotomist should contact you in the next few days via e-mail or phone. |
+| Appointment is confirmed | Your appointment with the phlebotomist has been booked at `{date}`! You can reschedule or cancel using the following link `{booking_link}`. |
+| Appointment is cancelled | Hey, your at-home-phlebotomy appointment at `{date}` for the `{team_name}` has been cancelled. You can rebook using the following link `{booking_link}`. |
+| Draw is completed | Your at-home phlebotomy draw is complete! We're delivering your sample to the lab for processing. |
+| Order moves to `completed` | The lab has finished processing your blood sample, and your results should be ready soon. |
+| Order moves to `cancelled` | Hey, your order for the `{team_name}` at-home-phlebotomy appointment has been cancelled. If this is by accident please contact support. |
+
+</Accordion>
+
+## Walk-In
+
+| Trigger | Patient Update |
+| --- | --- |
+| Order created or cancelled | A text about the order. |
+| `requisition_created` | Visit instructions by SMS or email. |
+| Appointment confirmed or cancelled | An appointment update. Check which channels your team has enabled. |
+| `redraw_available` | A notice that the patient needs another collection. |
+| Results ready | A notification through the enabled results channels. |
+
+<Accordion title="Walk-In SMS Examples">
+
+| Event | Default SMS Template |
+| --- | --- |
+| Order created with `ordered` status | Hi, `{patient_first_name}`, your order for the `{team_name}` walk-in-test has been placed! We'll provide you with updates on the status of your order via text messages. |
+| Order moves to `requisition_created` | With the patient portal<br />Hey `{patient_first_name}`, it's time to visit your local `{lab_name}` center. You can book your appointment at `{patient_portal_shortlink}`.<br /><br />Without the portal<br />Hey `{patient_first_name}`, it's time to visit your local `{lab_name}` center. Please check the email you just received for instructions.<br /><br />Without email<br />Hey `{patient_first_name}`, it's time to visit your local `{lab_name}` center. |
+| Junction appointment is confirmed | Your appointment with the lab has been booked at `{date}` over at `{address}`! Here's your appointment key: `{appointment_key}`. |
+| Junction appointment is cancelled | Hey, your lab appointment at `{date}` for `{team_name}` has been cancelled. |
+| Order moves to `redraw_available` | Hi `{patient_first_name}`, your `{team_name}` results have come back with at least one missing biomarker. We recommend a redraw to complete your lab testing. We will send you an email shortly with more information.<br /><br />When patient emails are disabled, the last sentence is left out. |
+| Order moves to `completed` | Your results have finished processing, and your results should be ready soon. |
+| Order moves to `cancelled` | Hey, your order for the `{team_name}` walk-in-test has been cancelled. If this is by accident please contact support. |
+
+</Accordion>
+
+### Requisition-Ready Communication
+
+The requisition-ready communication occurs when the order moves from `ordered` to `requisition_created`. If SMS is enabled, Junction tells the patient they can visit the lab. The email can include the following information.
+
+- The partner laboratory.
+- Instructions for completing the collection.
+- An appointment-booking link.
+- The requisition PDF, when available.
+
+When the [patient portal](https://support.junction.com/articles/7021490417-patient-portal-product-guide?lang=en) (shown as **Patient experience** in the Dashboard) is enabled, the SMS and email actions open the patient's order in the portal. Otherwise, the email action opens the partner laboratory's appointment-booking page.
+
+<a id="user-portal-links" />
+
+### Links to the Patient Portal
+
+When the patient portal is enabled for your Team, Junction creates a time-limited link to the order when the requisition is created. You can turn the portal on yourself with the **Patient experience** toggle in **Team settings**.
+
+The patient can use the link to find a Patient Service Center, review their order and appointment details, and manage appointments:
+
+- **Quest and Labcorp:** patients book, reschedule and cancel appointments directly in the portal.
+- **BioReference:** the portal links to BioReference's website for booking.
+
+Because the link is pre-authorized, anyone with access to it may be able to open the patient's portal. Treat it as sensitive patient information and do not place it in logs or share it with anyone other than the patient.
+
+<Note>
+  The automated link is scoped to the relevant order. You do not need to call the [Create Portal URL endpoint](/api-reference/user/create-portal-url) for Junction-managed communications.
+</Note>
+
+### Appointment Communications
+
+Appointments booked through Junction have a lifecycle separate from the order itself. See [PSC appointment scheduling](/lab/walk-in/psc-appointment-scheduling) and the [appointment lifecycle](/lab/walk-in/order-lifecycle#appointment-lifecycle).
+
+Junction can send confirmation and cancellation messages for appointments booked through Junction. Patients can also book directly with supported labs using the link in the requisition-ready communication.
+
+#### Closed Patient Service Centers
+
+If a Patient Service Center closes, Junction cancels confirmed upcoming appointments there and can text the patient that the lab is closed, with a link to rebook at another location. The link opens the patient portal when it is enabled for your Team, and otherwise the laboratory's booking page. This applies to Quest, Sonora Quest and Labcorp appointments.
+
+These cancellations arrive through the existing `labtest.appointment.updated` webhook with `cancellation_reason: site_closed` on the cancelled entry in `data.events`. See [Walk-in webhooks](/lab/walk-in/order-lifecycle#junction-initiated-cancellations).
+
+### Appointment Reminders
+
+Choose the channel under **Team settings → General → Patient communications → Reminders**. When reminders include SMS and the patient portal is enabled, the patient can receive booking reminders 24 hours, 72 hours and seven days after requisition creation. Booking reminders stop after Junction receives a scheduled appointment event.
+
+<Accordion title="Booking Reminder Examples">
+
+| Timing | Default SMS Template |
+| --- | --- |
+| 24 hours | Lab appointments can fill up fast. Booking now helps you avoid long wait times: `{patient_portal_shortlink}`. Reply STOP to opt out. |
+| 72 hours | Still need to book your lab? It only takes a minute and guarantees your spot: `{patient_portal_shortlink}`. Reply STOP to opt out. |
+| 7 days | There's a lab appointment available at `{psc_address}`. Use this booking link before it is gone: `{patient_portal_shortlink}`. Reply STOP to opt out.<br /><br />If no nearby location is available<br />A quick reminder that your lab order is still open. Use this booking link to schedule an appointment: `{patient_portal_shortlink}`. Reply STOP to opt out. |
+
+</Accordion>
+
+For appointments scheduled through Junction, visit reminders can go out 24 hours and two hours before the appointment. If an appointment is booked less than 24 hours before its start time, Junction skips the elapsed 24-hour reminder. Rescheduling recalculates the reminder times, and cancelling clears pending appointment reminders.
+
+<Accordion title="Visit Reminder Examples">
+
+| Timing | Default SMS Template |
+| --- | --- |
+| 24 hours before the appointment | Reminder: You have a lab appointment tomorrow at `{appointment_time}`. View details: `{patient_portal_shortlink}`. Reply STOP to opt out.<br /><br />Without an appointment time<br />Reminder: You have a lab appointment tomorrow. View details: `{patient_portal_shortlink}`. Reply STOP to opt out. |
+| 2 hours before the appointment | Your lab appointment at `{appointment_address}` is in 2 hours. Don't forget to account for traffic and parking on your way in. To reschedule: `{patient_portal_shortlink}`. Reply STOP to opt out. |
+
+</Accordion>
+
+### Scheduling Before Requisition Creation
+
+If your team books before the requisition is ready, appointment updates and the requisition-ready message can arrive at different times. Check the appointment's status for confirmation and the order's `requisition_created` event for the requisition.
+
+### Redraw Communications
+
+If an order becomes eligible for a [redraw](/lab/workflow/redraws), Junction can send an SMS telling the patient that another collection is recommended and a redraw notification email. The email includes a new requisition PDF when one is available.
+
+## On-Site Collection
+
+<FeatureBeta />
+
+Patients can receive order, cancellation, and draw updates by text. The requisition-ready email can include the PDF and collection instructions. Results-ready notifications use the channels enabled under **Results**.
+
+<Accordion title="On-Site Collection SMS Examples">
+
+| Event | Default SMS Template |
+| --- | --- |
+| Order created with `ordered` status | Hi `{patient_first_name}`, your lab test with `{team_name}` has been ordered. Updates will be sent here. If you need help, please ask your on-site provider as this is a no-reply phone number. |
+| Order moves to `requisition_created` | Your lab order form is ready! Please check your email for the PDF and follow your provider's instructions for sample collection. You will receive follow-up communications when results are ready.<br /><br />Without email<br />Your lab order form is ready! Please follow your provider's instructions for sample collection. You will receive follow-up communications when results are ready. |
+| Draw is completed | Your on-site collection is complete! We're delivering your sample to the lab for processing. |
+| Order moves to `completed` | Your results have finished processing and should be ready soon. |
+| Order moves to `cancelled` | Hey, your order for the `{team_name}` on-site collection has been cancelled. If this is by accident, please contact support. |
+
+</Accordion>

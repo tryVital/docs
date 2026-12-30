@@ -1,8 +1,12 @@
 ---
-title: 'Create A Test'
-description: "Create or submit lab tests via the Junction API. Requires authentication with your team API key."
+title: "Create Lab Test"
+description: "Create a reusable panel for one lab and collection method."
 openapi: 'POST /v3/lab_tests'
 ---
+
+<Note>
+  Use the same lab for every marker. Check the returned `status` before [ordering the panel](/lab/workflow/create-test#approval-status). The sample codes are illustrative. Replace them with codes available to your team.
+</Note>
 
 <RequestExample>
 
@@ -16,10 +20,10 @@ client = Junction(
 )
 
 data = client.lab_tests.create(
-    name="<name>",
-    method=LabTestCollectionMethod.TESTKIT,
-    description="<description>",
-    provider_ids=["000110"],
+    name="Example panel",
+    method=LabTestCollectionMethod.WALK_IN_TEST,
+    description="Walk-in collection",
+    provider_ids=["116004"],
 )
 ```
 
@@ -32,10 +36,10 @@ const client = new JunctionClient({
 });
 
 const data = await client.labTests.create({
-    name: "<name>",
-    method: "testkit",
-    description: "<description>",
-    providerIds: ["000110"],
+    name: "Example panel",
+    method: "walk_in_test",
+    description: "Walk-in collection",
+    providerIds: ["116004"],
 });
 ```
 
@@ -53,21 +57,22 @@ Junction client = Junction.builder()
 
 var data = client.labTests().create(
     CreateLabTestRequest.builder()
-        .name("<name>")
-        .method(LabTestCollectionMethod.TESTKIT)
-        .description("<description>")
-        .providerIds(List.of("000110"))
+        .name("Example panel")
+        .method(LabTestCollectionMethod.WALK_IN_TEST)
+        .description("Walk-in collection")
+        .providerIds(List.of("116004"))
         .build()
 );
 ```
 
 ```go Go
 import (
+    "fmt"
     "context"
 
-    junction "github.com/junction-api/junction-go"
-    "github.com/junction-api/junction-go/client"
-    "github.com/junction-api/junction-go/option"
+    junction "github.com/junction-api/junction-go/v3"
+    "github.com/junction-api/junction-go/v3/client"
+    "github.com/junction-api/junction-go/v3/option"
 )
 
 c := client.NewClient(
@@ -76,15 +81,15 @@ c := client.NewClient(
 )
 
 response, err := c.LabTests.Create(context.TODO(), &junction.CreateLabTestRequest{
-    Name:        "<name>",
-    Method:      junction.LabTestCollectionMethodTestkit,
-    Description: "<description>",
-    ProviderIds: []string{"000110"},
+    Name:        "Example panel",
+    Method:      junction.LabTestCollectionMethodWalkInTest,
+    Description: "Walk-in collection",
+    ProviderIds: []string{"116004"},
 })
 if err != nil {
     return err
 }
-fmt.Printf("Received data %s\n", response)
+fmt.Printf("Status: %s\n", response.Status)
 ```
 
 </RequestExample>
@@ -94,10 +99,10 @@ fmt.Printf("Received data %s\n", response)
 ```json Response
 {
   "id": "2e82a1d4-e2e6-421c-9c54-2210d667ce48",
-  "slug": "a94e3005-labcorp-panel",
-  "name": "Labcorp panel",
+  "slug": "example-panel",
+  "name": "Example panel",
   "sample_type": "serum",
-  "method": "at_home_phlebotomy",
+  "method": "walk_in_test",
   "price": 0.0,
   "is_active": true,
   "status": "active",
@@ -109,8 +114,15 @@ fmt.Printf("Received data %s\n", response)
     "first_line_address": "labcorp address",
     "city": "Lincolnshire",
     "zipcode": "60069",
-    "collection_methods": ["at_home_phlebotomy", "walk_in_test"],
-    "sample_types": ["serum", "saliva", "urine"]
+    "collection_methods": [
+      "at_home_phlebotomy",
+      "walk_in_test"
+    ],
+    "sample_types": [
+      "serum",
+      "saliva",
+      "urine"
+    ]
   },
   "markers": [
     {
@@ -128,7 +140,9 @@ fmt.Printf("Received data %s\n", response)
     }
   ],
   "is_delegated": false,
-  "auto_generated": false
+  "auto_generated": false,
+  "updated_at": "2027-01-12T12:00:00Z",
+  "version": 1
 }
 ```
 

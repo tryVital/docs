@@ -1,31 +1,39 @@
 ---
-title: "Collection Instructions"
-description: "Use specimen collection guides to prepare, handle, and transport samples for lab orders."
+title: "Get Collection Instructions"
+description: "Find collection guides for eligible Mobile Phlebotomy and on-site collection orders. Check which tests the PDF covers."
 ---
 
-## Labcorp
+import LabPdfDownload from '/snippets/lab-pdf-download.mdx';
 
-When enabled for your team, Junction uses Labcorp AccuDraw to generate a specimen collection guide PDF for Labcorp orders using `at_home_phlebotomy` or `on_site_collection` modalities. This guide is separate from the requisition and is intended for phlebotomists or clinical staff collecting and preparing the specimens. [Contact Junction support](/home/getting-support) to enable collection instructions and PDF access.
+A collection guide is a PDF for phlebotomists or clinical staff collecting and preparing specimens. It's separate from the requisition and from the [tube count estimate](/lab/at-home-phlebotomy/ordering#how-the-14-tube-limit-works) used to check Mobile Phlebotomy orders.
 
-### What the guide contains
+Guides are available for eligible `at_home_phlebotomy` and `on_site_collection` orders. [Contact Junction support](/home/getting-support) to enable collection instructions and PDF access.
 
-Junction generates the guide from the order's Labcorp test codes and selected lab account (see [Lab Accounts](/lab/overview/lab-accounts)), so the handling and shipping instructions reflect the account used for that order. Based on the instructions returned by AccuDraw, the PDF includes:
+## Downloading and Using the Guide
 
-- Required collection containers and quantities, with tube images when available.
-- The collection sequence, container sizes, expected sample yields, and special draw instructions.
-- Transport containers, storage temperatures, processing volumes, and shipping details, including destination labs when supplied.
-- The Labcorp account and test codes and names covered by the guide.
+For a patient's draw, use the order ID to [request the order's guide](/api-reference/lab-testing/create-order-collection-instruction-url). It reflects the tests on the order, including add-ons.
 
-If AccuDraw returns instructions for only some tests, the PDF is labeled as a partial guide and lists the uncovered tests with guidance from Labcorp.
+To review a saved panel before ordering, [request the panel's guide](/api-reference/lab-testing/create-lab-test-collection-instruction-url) with the lab test ID. For the estimated tube count, read `total_tubes` in [the panel's collection requirements](/api-reference/lab-testing/lab-test-collection-instructions). This estimate excludes tests you add when placing the order.
 
-### When instructions are generated
+<LabPdfDownload />
 
-After the order is created, Junction attempts to generate and save the guide before submitting the requisition to Labcorp. For orders with a future `activate_by` date, generation is deferred until the order is due for submission. These guides are not automatically generated for sandbox orders or testkit orders.
+<a id="labcorp" />
 
-A failure to generate the guide does not prevent requisition submission. A successfully created order or requisition therefore does not guarantee that collection instructions are available.
+## What the Guide Contains
 
-### Downloading and using the guide
+**Collection instructions can vary by lab.** The guide may include the following details.
 
-Retrieve the saved PDF with [Get Collection Instructions PDF for Order](/api-reference/lab-testing/order-collection-instructions-pdf): `GET /v3/order/{order_id}/collection_instruction_pdf`. The endpoint returns `application/pdf` when the guide is available and `404` when the order has no saved guide. Downloading does not generate or regenerate instructions.
+- Test codes and names, the [lab account](/lab/overview/lab-accounts), and the destination lab.
+- Collection containers, quantities, sizes, and tube images.
+- Draw sequence, expected sample yields, and special collection instructions.
+- Processing volumes, transport containers, storage temperatures, and shipping instructions.
 
-For at-home phlebotomy appointments, Junction attaches the saved guide to the provider's appointment when available. Booking does not call AccuDraw again and can continue if the guide is unavailable.
+Before collection, compare the guide with the tests on the order. If the PDF is marked as a partial guide, check which tests it excludes and get the missing instructions from the lab.
+
+## When Instructions Are Generated
+
+In production, Junction tries to generate a guide for eligible orders. For [scheduled orders](/lab/workflow/scheduled-orders), the guide may become available only after activation.
+
+In sandbox, Junction skips automatic generation when you place an order or book an appointment.
+
+In either environment, requesting an eligible order's guide can generate it if it hasn't been saved. If the request returns `404`, [check the order status](/api-reference/lab-testing/get-order) separately. A missing guide alone doesn't mean the order failed.

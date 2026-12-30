@@ -1,10 +1,27 @@
 ---
-title: 'Update A Test'
-description: "Partially update lab tests via the Junction API. Requires authentication with your team API key."
+title: "Update Lab Test"
+description: "Edit a panel or replace its complete set of markers."
 openapi: 'PATCH /v3/lab_tests/{lab_test_id}'
 ---
 
+<Note>
+  To rename a panel, send `name`. To replace its markers, send the full `marker_ids` or `provider_ids` list. Omitting a marker from a replacement list removes it. See [panel versioning](/lab/workflow/lab-test-versioning#create-a-new-version) for eligibility and examples.
+</Note>
+
 <RequestExample>
+
+```bash Replace Markers
+curl --request PATCH \
+  --url '{{BASE_URL}}/v3/lab_tests/{lab_test_id}' \
+  --header 'x-vital-api-key: YOUR_API_KEY' \
+  --header 'Content-Type: application/json' \
+  --data '{
+  "marker_ids": [
+    6859,
+    8213
+  ]
+}'
+```
 
 ```python Python
 from junction import Junction
@@ -17,7 +34,7 @@ client = Junction(
 
 data = client.lab_tests.update_lab_test(
     "<lab_test_id>",
-    name="<name>",
+    name="Example panel",
     active=True,
 )
 ```
@@ -32,7 +49,7 @@ const client = new JunctionClient({
 
 const data = await client.labTests.updateLabTest({
     labTestId: "<lab_test_id>",
-    name: "<name>",
+    name: "Example panel",
     active: true,
 });
 ```
@@ -50,7 +67,7 @@ Junction client = Junction.builder()
 var data = client.labTests().updateLabTest(
     "<lab_test_id>",
     UpdateLabTestRequest.builder()
-        .name("<name>")
+        .name("Example panel")
         .active(true)
         .build()
 );
@@ -58,11 +75,12 @@ var data = client.labTests().updateLabTest(
 
 ```go Go
 import (
+    "fmt"
     "context"
 
-    junction "github.com/junction-api/junction-go"
-    "github.com/junction-api/junction-go/client"
-    "github.com/junction-api/junction-go/option"
+    junction "github.com/junction-api/junction-go/v3"
+    "github.com/junction-api/junction-go/v3/client"
+    "github.com/junction-api/junction-go/v3/option"
 )
 
 c := client.NewClient(
@@ -72,13 +90,13 @@ c := client.NewClient(
 
 response, err := c.LabTests.UpdateLabTest(context.TODO(), &junction.UpdateLabTestRequest{
     LabTestId: "<lab_test_id>",
-    Name:      junction.String("<name>"),
+    Name:      junction.String("Example panel"),
     Active:    junction.Bool(true),
 })
 if err != nil {
     return err
 }
-fmt.Printf("Received data %s\n", response)
+fmt.Printf("Status: %s\n", response.Status)
 ```
 
 </RequestExample>
@@ -88,8 +106,8 @@ fmt.Printf("Received data %s\n", response)
 ```json Response
 {
   "id": "5af405fc-fafb-49e8-b0bf-fe9d91df6a7d",
-  "slug": "a94e3005-new-test",
-  "name": "New test",
+  "slug": "example-panel",
+  "name": "Example panel",
   "sample_type": "serum",
   "method": "at_home_phlebotomy",
   "price": 0.0,
@@ -103,8 +121,15 @@ fmt.Printf("Received data %s\n", response)
     "first_line_address": "100 Tri State International #100",
     "city": "Lincolnshire",
     "zipcode": "60069",
-    "collection_methods": ["at_home_phlebotomy", "walk_in_test"],
-    "sample_types": ["serum", "saliva", "urine"]
+    "collection_methods": [
+      "at_home_phlebotomy",
+      "walk_in_test"
+    ],
+    "sample_types": [
+      "serum",
+      "saliva",
+      "urine"
+    ]
   },
   "markers": [
     {
@@ -135,7 +160,9 @@ fmt.Printf("Received data %s\n", response)
     }
   ],
   "is_delegated": false,
-  "auto_generated": false
+  "auto_generated": false,
+  "updated_at": "2027-01-12T12:00:00Z",
+  "version": 3
 }
 ```
 

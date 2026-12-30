@@ -1,13 +1,179 @@
 ---
-title: 'Cancelling an Order'
-description: "Cancel lab test orders based on their current status and collection method, with guidance on timing to avoid unnecessary costs."
+title: "Cancel an Order or Visit"
+description: "Release a visit, cancel a lab order, or stop a bulk kit shipment. Check the response and follow any pending cancellation."
 ---
 
-Order cancellation depends on the current status of your order and its collection method. Orders follow a finite state machine (FSM) with specific rules governing when cancellation is permitted.
+| What You Want to Do | Action |
+| --- | --- |
+| Release an appointment and keep the order open | [Cancel a Mobile Phlebotomy appointment](#cancel-a-mobile-phlebotomy-appointment) or [cancel a PSC visit](#cancel-a-psc-appointment). |
+| Stop the lab work | [Cancel the order](#cancel-the-order). |
+| Stop a bulk kit shipment | [Cancel the fulfillment](#testkit-fulfillments). You can't cancel its child orders individually. |
 
-## Test kit fulfillments
+<Warning>
+  **Mobile Phlebotomy**: Appointments cancelled more than 24 hours in advance will be fully refunded. Cancellations made less than 24 hours before the scheduled appointment are non-refundable.
+</Warning>
 
-Registrable test kits ordered with [`POST /v3/testkit_fulfillment`](/lab/testkits/fulfillments) are cancelled together, through their fulfillment. Their child orders cannot be cancelled individually: [`POST /v3/order/{order_id}/cancel`](/api-reference/lab-testing/cancel-order) returns `409 Conflict` for a child order.
+## When Orders Can Be Cancelled
+
+[Get the order](/api-reference/lab-testing/get-order) and check `last_event.status` before cancelling. Send the request as soon as you know the patient won't need the test. A cancellation request can't undo a sample collection or stop a shipment that has already left.
+
+- An order in `ordered` or `requisition_created` can generally be cancelled. An order with upfront payment can't be cancelled through this endpoint.
+- For a previously cancelled order, the endpoint can return success with the message `order already cancelled`.
+
+## Collection Method-Specific Rules
+
+Select the collection method to see which order statuses usually allow cancellation. Orders with `partial_results`, `completed`, `corrected` or a failure status are no longer eligible for cancellation.
+
+<Tabs>
+<Tab title="Walk-In Tests">
+
+- `received.walk_in_test.ordered`
+- `received.walk_in_test.requisition_created`
+- `received.walk_in_test.requisition_bypassed`
+- `collecting_sample.walk_in_test.appointment_scheduled`
+- `collecting_sample.walk_in_test.appointment_cancelled`
+- `collecting_sample.walk_in_test.appointment_pending`
+
+To keep the order open, [cancel just the PSC visit](#cancel-a-psc-appointment). You can't cancel an initial order in `collecting_sample.walk_in_test.redraw_available`. If there is a separate [redraw order](/lab/workflow/redraws), use that order's ID.
+
+</Tab>
+
+<Tab title="Mobile Phlebotomy">
+
+- `received.at_home_phlebotomy.ordered`
+- `received.at_home_phlebotomy.requisition_created`
+- `received.at_home_phlebotomy.requisition_bypassed`
+- `collecting_sample.at_home_phlebotomy.appointment_pending`
+- `collecting_sample.at_home_phlebotomy.appointment_scheduled`
+- `collecting_sample.at_home_phlebotomy.appointment_cancelled`
+
+To change a visit and keep the order open, [cancel just the Mobile Phlebotomy appointment](#cancel-a-mobile-phlebotomy-appointment). The API can accept cancellation at `collecting_sample.at_home_phlebotomy.draw_completed`, but cancellation can't undo the draw or guarantee that the lab will stop processing the sample.
+
+</Tab>
+
+<Tab title="Testkits">
+
+- `received.testkit.ordered`
+- `received.testkit.awaiting_registration`
+- `received.testkit.requisition_created`
+- `received.testkit.requisition_bypassed`
+- `received.testkit.registered`
+
+Cancel before shipment. Once the kit is in transit, cancellation can't stop delivery. For kits ordered in bulk, [cancel the fulfillment](#testkit-fulfillments) instead.
+
+</Tab>
+
+<Tab title="On-Site Collection">
+
+- `received.on_site_collection.ordered`
+- `received.on_site_collection.requisition_created`
+- `received.on_site_collection.requisition_bypassed`
+
+The API can accept cancellation at `sample_with_lab.on_site_collection.draw_completed`. If the sample has already been collected, cancellation can't guarantee that processing will stop.
+
+</Tab>
+
+</Tabs>
+
+## How to Cancel
+
+<a id="cancel-a-mobile-appointment" />
+
+### Cancel a Mobile Phlebotomy Appointment
+
+First, [get the cancellation reasons for this visit](/api-reference/lab-testing/at-home-phlebotomy/get-appointment-cancellation-reasons). Use the order ID and the same credentials you use to manage the appointment.
+
+```http
+GET /v3/order/{order_id}/phlebotomy/appointment/cancellation_reason
+```
+
+Choose a returned `code`. Send it as `cancellation_reason` when you [cancel the visit](/api-reference/lab-testing/at-home-phlebotomy/appointment-cancelling). If an existing integration uses a legacy reason ID, send `cancellation_reason_id` instead. Sending both fields, neither field, or an invalid reason returns `422`.
+
+This example assumes the lookup returned `scheduled_time_no_longer_works`. Replace the order ID, API key, and reason with values for your request.
+
+```bash cURL
+curl --request PATCH \
+  --url '{{BASE_URL}}/v3/order/{order_id}/phlebotomy/appointment/cancel' \
+  --header 'accept: application/json' \
+  --header 'x-vital-api-key: YOUR_API_KEY' \
+  --header 'Content-Type: application/json' \
+  --data '{"cancellation_reason":"scheduled_time_no_longer_works"}'
+```
+
+Check the returned appointment status. If the lookup returns `400`, [check the appointment](/api-reference/lab-testing/at-home-phlebotomy/get-appointment). The order may have no appointment yet, the appointment may already be cancelled, or the visit may require direct cancellation.
+
+### Cancel a PSC Appointment
+
+For Sonora Quest appointments in Arizona, the patient must use the link in the lab's email to cancel or reschedule.
+
+For other supported walk-in visits, [get the PSC cancellation reasons](/api-reference/lab-testing/psc-scheduling/appointment-psc-cancellation-reasons). Replace the sample UUID with the selected `id`. Send it as `cancellationReasonId` in the [PSC cancellation request](/api-reference/lab-testing/psc-scheduling/appointment-psc-cancelling).
+
+```bash cURL
+curl --request PATCH \
+  --url '{{BASE_URL}}/v3/order/{order_id}/psc/appointment/cancel' \
+  --header 'accept: application/json' \
+  --header 'x-vital-api-key: YOUR_API_KEY' \
+  --header 'Content-Type: application/json' \
+  --data '{"cancellationReasonId":"5c0257ef-6fea-4a22-b20a-3ddab573d5c9"}'
+```
+
+### Cancel the Order
+
+Send [Cancel Order](/api-reference/lab-testing/cancel-order) with the order ID and no request body. You don't have to cancel a Junction appointment first. Check the appointment separately to confirm it's no longer booked.
+
+```bash cURL
+curl --request POST \
+  --url '{{BASE_URL}}/v3/order/{order_id}/cancel' \
+  --header 'accept: application/json' \
+  --header 'x-vital-api-key: YOUR_API_KEY'
+```
+
+### Successful Cancellation
+
+The response includes the updated order. This excerpt shows a cancelled testkit order.
+
+```json
+{
+  "order": {
+    "id": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
+    "last_event": {
+      "status": "cancelled.testkit.cancelled"
+    }
+  },
+  "status": "success",
+  "message": "order cancelled"
+}
+```
+
+Check `order.last_event.status` in the response. For a walk-in order, `cancelled.walk_in_test.cancelled` confirms that Junction cancelled the order. The API doesn't report a separate confirmation from the lab.
+
+### Successful Appointment Cancellation
+
+When you cancel only a visit, the response describes the appointment. This excerpt shows a cancelled Mobile Phlebotomy appointment. The order stays open.
+
+```json Appointment Excerpt
+{
+  "id": "00000000-0000-4000-8000-000000000005",
+  "order_id": "413d7205-f8a9-42ed-aa4a-edb99e481ca0",
+  "type": "phlebotomy",
+  "status": "cancelled",
+  "event_status": "cancelled",
+  "start_at": "2027-01-15T14:00:00Z",
+  "end_at": "2027-01-15T16:00:00Z",
+  "events": [
+    {
+      "created_at": "2027-01-12T15:00:00Z",
+      "status": "cancelled"
+    }
+  ]
+}
+```
+
+<a id="test-kit-fulfillments" />
+
+## Testkit Fulfillments
+
+Registrable testkits ordered with [`POST /v3/testkit_fulfillment`](/lab/testkits/fulfillments) are cancelled together, through their fulfillment. Use the [Cancel Testkit Fulfillment endpoint](/api-reference/lab-testing/testkit-fulfillment/cancel-testkit-fulfillment).
 
 ```http
 POST /v3/testkit_fulfillment/{testkit_fulfillment_id}/cancel
@@ -15,7 +181,7 @@ POST /v3/testkit_fulfillment/{testkit_fulfillment_id}/cancel
 
 Use your team API key. The request has no body. A fulfillment that does not exist or belongs to another team returns `404 Not Found`.
 
-Cancellation is possible only until the kits are packed. Once any parcel has been reported, including a parcel in `pre_transit`, a new request returns `409 Conflict`. It also returns `409 Conflict` when cancellation needs Junction's help, or when an earlier cancellation request was refused; contact Junction support in those cases.
+Cancellation is possible only until the kits are packed. Once any parcel has been reported, including a parcel in `pre_transit`, a new request returns `409 Conflict`. It also returns `409 Conflict` when cancellation needs Junction's help, or when an earlier cancellation request was refused. [Contact Junction support](/home/getting-support) in those cases.
 
 Otherwise, the endpoint returns the fulfillment with one of these statuses:
 
@@ -29,504 +195,22 @@ The outcome of a pending cancellation is reported by webhook:
 
 Repeating the request while cancellation is pending or complete returns the current fulfillment without starting another cancellation. If the logistics provider accepted the fulfillment before it was cancelled, `submission_status` stays `accepted`. Child orders keep sending their own `labtest.order.updated` events.
 
-<Warning>
-**Important timing considerations to avoid financial costs:**
-
-- **Mobile phlebotomy**: Appointments cancelled more than 24 hours in advance will be fully refunded. Cancellations made less than 24 hours before the scheduled appointment are non-refundable.
-- **Test kits**: Cancel before shipment to avoid fees. Test kits typically ship within the same business day if orders are placed before 1 PM ET.
-- **Walk-in tests**: Can generally be cancelled until sample collection begins.
-- **On-site collection**: Cancel before the collection event.
-</Warning>
-
-## When Orders Can Be Cancelled
-
-### ✅ Generally Cancellable States
-
-All collection methods allow cancellation during these early phases:
-- `ordered` - Initial order placement
-- `requisition_created` - After requisition form is generated
-- `requisition_bypassed` - When requisition is bypassed
-- `awaiting_registration` - For registrable test kits
-
-### ❌ Never Cancellable (Terminal States)
-
-Orders **cannot** be cancelled once they reach these states:
-- **Already cancelled**: `cancelled`, `do_not_process`
-- **Completed**: `completed`, `partial_results`
-- **Failed**: `lost`, `sample_error`, `failure_to_deliver_to_customer`, `failure_to_deliver_to_lab`
-
-## Collection method-specific rules
-
-<Tabs>
-  <Tab title="Walk-in Tests">
-    **✅ Can cancel:**
-    - `received.walk_in_test.ordered`
-    - `received.walk_in_test.requisition_created`
-    - `received.walk_in_test.requisition_bypassed`
-    - `collecting_sample.walk_in_test.appointment_scheduled`
-    - `collecting_sample.walk_in_test.appointment_cancelled`
-    - `collecting_sample.walk_in_test.appointment_pending`
-
-    **❌ Cannot cancel once collection begins:**
-    - `cancelled.walk_in_test.cancelled` - Already cancelled
-    - `completed.walk_in_test.completed` - Order completed
-    - `sample_with_lab.walk_in_test.partial_results` - Has partial results
-    - `collecting_sample.walk_in_test.redraw_available` - Order marked as final but has missing results
-    - `failed.walk_in_test.sample_error` - Sample error occurred
-
-    <Info>Cancelling a walk-in test order also cancels any PSC appointment booked through Junction. To cancel only the appointment and keep the order, use the [PSC appointment cancellation endpoint](/api-reference/lab-testing/psc-scheduling/appointment-psc-cancelling).</Info>
-  </Tab>
-
-  <Tab title="Mobile Phlebotomy">
-    **✅ Can cancel:**
-    - `received.at_home_phlebotomy.ordered`
-    - `received.at_home_phlebotomy.requisition_created`
-    - `received.at_home_phlebotomy.requisition_bypassed`
-    - `collecting_sample.at_home_phlebotomy.appointment_pending`
-    - `collecting_sample.at_home_phlebotomy.appointment_scheduled`
-    - `collecting_sample.at_home_phlebotomy.appointment_cancelled`
-    - `collecting_sample.at_home_phlebotomy.draw_completed`
-
-    **❌ Cannot cancel once collection begins:**
-    - `cancelled.at_home_phlebotomy.cancelled` - Already cancelled
-    - `completed.at_home_phlebotomy.completed` - Order completed
-    - `sample_with_lab.at_home_phlebotomy.partial_results` - Has partial results
-    - `failed.at_home_phlebotomy.sample_error` - Sample error occurred
-
-    <Warning>You can cancel the order directly - the system will automatically cancel any scheduled mobile phlebotomy appointments. Appointments cancelled with less than 24 hours' notice are non-refundable.</Warning>
-  </Tab>
-
-  <Tab title="Test Kits">
-    **✅ Can cancel:**
-    - `received.testkit.ordered`
-    - `received.testkit.awaiting_registration`
-    - `received.testkit.requisition_created`
-    - `received.testkit.requisition_bypassed`
-    - `received.testkit.registered`
-
-    **❌ Cannot cancel once shipped:**
-    - `collecting_sample.testkit.out_for_delivery`
-    - `collecting_sample.testkit.transit_customer`
-    - `collecting_sample.testkit.with_customer`
-    - `collecting_sample.testkit.transit_lab`
-    - `sample_with_lab.testkit.delivered_to_lab`
-
-    <Warning>Test kits become non-cancellable once they enter the shipping phase to avoid logistics costs. Test kits typically ship within the same business day if orders are placed before 1 PM ET.</Warning>
-  </Tab>
-
-  <Tab title="On-Site Collection">
-    **✅ Can cancel:**
-    - `received.on_site_collection.ordered`
-    - `received.on_site_collection.requisition_created`
-    - `received.on_site_collection.requisition_bypassed`
-    - `sample_with_lab.on_site_collection.draw_completed`
-
-    **❌ Cannot cancel once collection begins:**
-    - `cancelled.on_site_collection.cancelled` - Already cancelled
-    - `completed.on_site_collection.completed` - Order completed
-    - `sample_with_lab.on_site_collection.partial_results` - Has partial results
-    - `failed.on_site_collection.sample_error` - Sample error occurred
-  </Tab>
-</Tabs>
-
-## How to Cancel
-
-### Cancel Appointment (Optional - For Reference Only)
-
-<Info>
-**Note**: You can skip this step and go directly to [cancelling the order](#cancel-the-order). The system will automatically cancel mobile phlebotomy appointments and walk-in PSC appointments booked through Junction when you cancel the order.
-</Info>
-
-If you need to cancel only the appointment (without cancelling the entire order), use the appropriate endpoint for your collection method:
-
-- **Mobile phlebotomy**: [Appointment Cancellation endpoint](/api-reference/lab-testing/at-home-phlebotomy/appointment-cancelling)
-- **Walk-in tests (PSC)**: [PSC Appointment Cancellation endpoint](/api-reference/lab-testing/psc-scheduling/appointment-psc-cancelling)
-
-#### Mobile Phlebotomy Appointment Cancellation
-
-<CodeGroup>
-
-```bash cURL
-curl --request PATCH \
-     --url '{{BASE_URL}}/v3/order/<order_id>/phlebotomy/appointment/cancel' \
-     --header 'accept: application/json' \
-     --header 'x-vital-api-key: {YOUR_KEY}' \
-     --data '{"cancellation_reason_id": "7dfd7da5-ed6e-40bb-a7e4-c8003f0c10a9"}'
-```
-
-```python Python
-from junction import Junction
-from junction.environment import JunctionEnvironment
-
-client = Junction(
-    api_key="YOUR_API_KEY",
-    environment=JunctionEnvironment.SANDBOX,
-)
-
-client.lab_tests.cancel_phlebotomy_appointment(
-    "<order_id>",
-    cancellation_reason_id="<cancellation_reason_id>",
-)
-```
-
-```typescript TypeScript
-import { JunctionClient, JunctionEnvironment } from "@junction-api/sdk";
-
-const client = new JunctionClient({
-    apiKey: "YOUR_API_KEY",
-    environment: JunctionEnvironment.Sandbox,
-});
-
-const data = await client.labTests.cancelPhlebotomyAppointment({
-    orderId: "<order_id>",
-    cancellationReasonId: "<cancellation_reason_id>",
-});
-```
-
-```java Java
-import com.junction.api.Junction;
-import com.junction.api.core.Environment;
-import com.junction.api.resources.labtests.requests.ApiApiV1EndpointsVitalApiLabTestingOrdersHelpersAppointmentCancelRequest;
-
-Junction client = Junction.builder()
-    .apiKey("YOUR_API_KEY")
-    .environment(Environment.SANDBOX)
-    .build();
-
-var data = client.labTests().cancelPhlebotomyAppointment(
-    "<order_id>",
-    ApiApiV1EndpointsVitalApiLabTestingOrdersHelpersAppointmentCancelRequest.builder()
-        .cancellationReasonId("<cancellation_reason_id>")
-        .build()
-);
-```
-
-```go Go
-import (
-    "context"
-
-    junction "github.com/junction-api/junction-go"
-    "github.com/junction-api/junction-go/client"
-    "github.com/junction-api/junction-go/option"
-)
-
-c := client.NewClient(
-    option.WithApiKey("YOUR_API_KEY"),
-    option.WithBaseURL(junction.Environments.Sandbox),
-)
-
-response, err := c.LabTests.CancelPhlebotomyAppointment(context.TODO(), &junction.ApiApiV1EndpointsVitalApiLabTestingOrdersHelpersAppointmentCancelRequest{
-    OrderId:              "<order_id>",
-    CancellationReasonId: "<cancellation_reason_id>",
-})
-if err != nil {
-    return err
-}
-fmt.Printf("Received data %s\n", response)
-```
-
-</CodeGroup>
-
-#### Walk-in Test (PSC) Appointment Cancellation
-
-For walk-in tests scheduled at Patient Service Centers, use the PSC appointment cancellation endpoint:
-
-<CodeGroup>
-
-```bash cURL
-curl --request PATCH \
-     --url '{{BASE_URL}}/v3/order/<order_id>/psc/appointment/cancel' \
-     --header 'accept: application/json' \
-     --header 'x-vital-api-key: {YOUR_KEY}' \
-     --data '{"cancellation_reason_id": "<cancellation_reason_id>"}'
-```
-
-```python Python
-from junction import Junction
-from junction.environment import JunctionEnvironment
-
-client = Junction(
-    api_key="YOUR_API_KEY",
-    environment=JunctionEnvironment.SANDBOX,
-)
-
-client.lab_tests.cancel_psc_appointment(
-    "<order_id>",
-    cancellation_reason_id="<cancellation_reason_id>",
-)
-```
-
-```typescript TypeScript
-import { JunctionClient, JunctionEnvironment } from "@junction-api/sdk";
-
-const client = new JunctionClient({
-    apiKey: "YOUR_API_KEY",
-    environment: JunctionEnvironment.Sandbox,
-});
-
-const data = await client.labTests.cancelPscAppointment({
-    orderId: "<order_id>",
-    cancellationReasonId: "<cancellation_reason_id>",
-});
-```
-
-```java Java
-import com.junction.api.Junction;
-import com.junction.api.core.Environment;
-import com.junction.api.resources.labtests.requests.VitalCoreClientsLabTestGetlabsSchemaAppointmentCancelRequest;
-
-Junction client = Junction.builder()
-    .apiKey("YOUR_API_KEY")
-    .environment(Environment.SANDBOX)
-    .build();
-
-var data = client.labTests().cancelPscAppointment(
-    "<order_id>",
-    VitalCoreClientsLabTestGetlabsSchemaAppointmentCancelRequest.builder()
-        .cancellationReasonId("<cancellation_reason_id>")
-        .build()
-);
-```
-
-```go Go
-import (
-    "context"
-
-    junction "github.com/junction-api/junction-go"
-    "github.com/junction-api/junction-go/client"
-    "github.com/junction-api/junction-go/option"
-)
-
-c := client.NewClient(
-    option.WithApiKey("YOUR_API_KEY"),
-    option.WithBaseURL(junction.Environments.Sandbox),
-)
-
-response, err := c.LabTests.CancelPscAppointment(context.TODO(), &junction.VitalCoreClientsLabTestGetlabsSchemaAppointmentCancelRequest{
-    OrderId:              "<order_id>",
-    CancellationReasonId: "<cancellation_reason_id>",
-})
-if err != nil {
-    return err
-}
-fmt.Printf("Received data %s\n", response)
-```
-
-</CodeGroup>
-
-### Cancel the Order
-
-Use the [order cancellation endpoint](/api-reference/lab-testing/cancel-order) to cancel any lab test order.
-
-<Info>
-**Automatic Appointment Handling**:
-- **Mobile phlebotomy**: Appointments are automatically cancelled when you cancel the order
-- **Walk-in PSC**: Appointments booked through Junction are automatically cancelled when you cancel the order
-</Info>
-
-<CodeGroup>
-
-```bash cURL
-curl --request POST \
-     --url {{BASE_URL}}/v3/order/<order_id>/cancel \
-     --header 'Accept: application/json' \
-     --header 'x-vital-api-key: <API_KEY>' \
-     --header 'Content-Type: application/json'
-```
-
-```python Python
-from junction import Junction
-from junction.environment import JunctionEnvironment
-
-client = Junction(
-    api_key="YOUR_API_KEY",
-    environment=JunctionEnvironment.SANDBOX,
-)
-
-data = client.lab_tests.cancel_order("<order_id>")
-```
-
-```typescript TypeScript
-import { JunctionClient, JunctionEnvironment } from "@junction-api/sdk";
-
-const client = new JunctionClient({
-    apiKey: "YOUR_API_KEY",
-    environment: JunctionEnvironment.Sandbox,
-});
-
-const data = await client.labTests.cancelOrder({ orderId: "<order_id>" });
-```
-
-```java Java
-import com.junction.api.Junction;
-import com.junction.api.core.Environment;
-
-Junction client = Junction.builder()
-    .apiKey("YOUR_API_KEY")
-    .environment(Environment.SANDBOX)
-    .build();
-
-var data = client.labTests().cancelOrder("<order_id>");
-```
-
-```go Go
-import (
-    "context"
-
-    junction "github.com/junction-api/junction-go"
-    "github.com/junction-api/junction-go/client"
-    "github.com/junction-api/junction-go/option"
-)
-
-c := client.NewClient(
-    option.WithApiKey("YOUR_API_KEY"),
-    option.WithBaseURL(junction.Environments.Sandbox),
-)
-
-response, err := c.LabTests.CancelOrder(context.TODO(), &junction.CancelOrderLabTestsRequest{
-    OrderId: "<order_id>",
-})
-if err != nil {
-    return err
-}
-fmt.Printf("Received data %s\n", response)
-```
-
-</CodeGroup>
-
 ## Error Handling
 
-When attempting to cancel an order that cannot be cancelled, you'll receive an error response:
-
-```json Error Response
-{
-  "detail": "This order is not in a Cancellable Status. Refer to the documentation to check the order lifecycle (https://docs.tryvital.io/lab/workflow/lab-test-lifecycle)."
-}
-```
-
-**Common reasons for cancellation failure:**
-- Order is already in a terminal state (completed, failed, or cancelled)
-- Test kit has already shipped
-- Sample has been collected or is with the lab
-- Results are already available (partial or complete)
+| Response | Next Step |
+| --- | --- |
+| `400` on order cancellation | Check the latest status and payment type. An upfront-payment order can't be cancelled this way. |
+| `404` on fulfillment cancellation | Check the fulfillment ID and that the API key belongs to the team that created it. |
+| `409` on a fulfillment child order | Use the fulfillment ID to cancel the shipment instead. |
 
 ## Checking Cancellation Eligibility
 
-Before attempting cancellation, check the order's current status using the [get order endpoint](/api-reference/lab-testing/get-order):
+If a cancellation fails or you don't receive a response, [retrieve the order](/api-reference/lab-testing/get-order) again.
 
 ```bash Check Order Status
 curl --request GET \
-     --url {{BASE_URL}}/v3/order/<order_id> \
-     --header 'x-vital-api-key: <API_KEY>'
+     --url '{{BASE_URL}}/v3/order/<order_id>' \
+     --header 'x-vital-api-key: YOUR_API_KEY'
 ```
 
-Look for these indicators in the response:
-- `status` field shows the current high-level status
-- `events` array shows the detailed state progression
-- Orders in early states (`ordered`, `requisition_created`) are typically cancellable
-- Orders with `cancelled`, `completed`, or `failed` status cannot be cancelled
-
-## Response Examples
-
-### Successful Cancellation
-
-```json Cancellation Success Response
-{
-        "id": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
-        "user_id": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
-        "patient_details": {"dob": "2020-01-01", "gender": "male"},
-        "patient_address": {
-            "receiver_name": "John Doe",
-            "first_line": "123 Main St.",
-            "second_line": "Apt. 208",
-            "city": "San Francisco",
-            "state": "CA",
-            "zip": "91189",
-            "country": "United States",
-            "phone_number": "+1123456789",
-        },
-        "details": {
-            "type": "testkit",
-            "data": {
-                "id": "a655f0e4-6405-4a1d-80b7-66f06c2108a7",
-                "shipment": {
-                    "id": "d55210cc-3d9f-4115-8262-5013f700c7be",
-                    "outbound_tracking_number": "<outbound_tracking_number>",
-                    "outbound_tracking_url": "<outbound_tracking_url>",
-                    "inbound_tracking_number": "<inbound_tracking_number>",
-                    "inbound_tracking_url": "<inbound_tracking_url>",
-                    "outbound_courier": "usps",
-                    "inbound_courier": "usps",
-                    "notes": "<notes>",
-                    "created_at": "2020-01-01T00:00:00.000Z",
-                    "updated_at": "2020-01-01T00:00:00.000Z",
-                },
-                "created_at": "2020-01-01T00:00:00Z",
-                "updated_at": "2020-01-01T00:00:00Z",
-            },
-        },
-        "diagnostic_lab_test": {
-            "name": "Lipids Panel",
-            "description": "Cholesterol test",
-            "method": "testkit",
-        },
-        "sample_id": "123456789",
-        "notes": "This is a note",
-        "created_at": "2020-01-01T00:00:00Z",
-        "updated_at": "2020-01-01T00:00:00Z",
-        "status": "cancelled",
-        "events": [
-            {
-                "id": 1,
-                "created_at": "2022-01-01T00:00:00Z",
-                "status": "received.testkit.ordered",
-            },
-            {
-                "id": 2,
-                "created_at": "2022-01-01T00:00:00Z",
-                "status": "cancelled.testkit.cancelled",
-            }
-        ],
-}
-```
-
-### Successful Appointment Cancellation
-
-```json Appointment Cancellation Response
-{
-    "id": "413d7205-f8a9-42ed-aa4a-edb99e481ca0",
-    "user_id": "202b2c2f-fb4c-44dc-a4f8-621186fde227",
-    "address": {
-        "first_line": "West Lincoln Street",
-        "second_line": "",
-        "city": "Phoenix",
-        "state": "AZ",
-        "zip_code": "85004",
-        "unit": "14"
-    },
-    "location": {
-        "lng": -112.0772235,
-        "lat": 33.4421912
-    },
-    "start_at": "2023-05-17T20:00:00+00:00",
-    "end_at": "2023-05-17T22:00:00+00:00",
-    "iana_timezone": "America/Phoenix",
-    "type": "phlebotomy",
-    "provider": "getlabs",
-    "status": "cancelled",
-    "provider_id": "e89eb489-7382-4966-bb14-7ab4763eba6c",
-    "can_reschedule": true
-}
-```
-
-## Related Resources
-
-- [Order Lifecycle Overview](/lab/workflow/lab-test-lifecycle)
-- [API Reference: Cancel Order](/api-reference/lab-testing/cancel-order)
-- [API Reference: Cancel Mobile Phlebotomy Appointment](/api-reference/lab-testing/at-home-phlebotomy/appointment-cancelling)
-- [API Reference: Cancel PSC Appointment](/api-reference/lab-testing/psc-scheduling/appointment-psc-cancelling)
-- [Webhooks for Order Events](/lab/testkits/webhooks)
-
----
-
-For questions about a specific cancellation scenario, [contact Junction support](/home/getting-support).
+Read `last_event.status` for the current state and `events` for the history. Check the [order lifecycle](/lab/workflow/lab-test-lifecycle) before retrying.

@@ -4,11 +4,15 @@ description: "Check ICD-10-CM codes for unknown or inactive codes, missing prima
 openapi: "POST /v3/insurance/validate_icd_codes"
 ---
 
+<Note>
+  Check `valid`, `errors`, `violations`, and `warnings` before [ordering with insurance](/lab/overview/insurance).
+</Note>
+
 <RequestExample>
 
 ```bash cURL
 curl --request POST \
-     --url 'https://api.us.junction.com/v3/insurance/validate_icd_codes' \
+     --url '{{BASE_URL}}/v3/insurance/validate_icd_codes' \
      --header 'Content-Type: application/json' \
      --header 'x-vital-api-key: YOUR_API_KEY' \
      --data '{"codes": ["G93.3"]}'
@@ -18,7 +22,7 @@ curl --request POST \
 
 <ResponseExample>
 
-```json "Unknown or inactive code"
+```json "Unknown or Inactive Code"
 {
   "valid": false,
   "errors": ["Unknown or inactive codes: G93.3"],

@@ -1,27 +1,20 @@
 ---
-title: "Order and Appointment Lifecycle"
-description: "Reference for all order and appointment lifecycle statuses in the mobile phlebotomy flow, from order creation through results delivery."
+title: "Track a Mobile Phlebotomy Visit"
+description: "Track Mobile Phlebotomy orders and appointments from booking through collection."
 ---
 
-**Mobile Phlebotomy** orders are composed of two different lifecycles, the **Order** lifecycle and
-the **Appointment** lifecycle, detailed in the following sections.
+Track the order and the appointment separately. An appointment can be cancelled while the order stays open for another visit.
 
-## Order lifecycle
+## Order Lifecycle
 
-As described in [Order Status and Lifecycle](/lab/workflow/lab-test-lifecycle#statuses),
-each lab testing modality has the following format:
+Read `order.last_event.status` for the [current order event](/lab/workflow/lab-test-lifecycle#statuses). For example, `received.at_home_phlebotomy.ordered` means Junction has received the order. The lists below use the last part of the event name.
 
-`[HIGH-LEVEL STATUS].[TEST MODALITY].[LOW-LEVEL STATUS]`
-
-For each modality, there can be multiple **low-level statuses**. For **Mobile Phlebotomy**, the
-possible low-level statuses are:
-
-- `ordered`: Junction received the order, stored it into our system, and started processing it asynchronously.
-- `requisition_created`: An order requisition form was validated and created with the partner laboratory, making the order available to be carried out.
-- `requisition_bypassed`: An order requisition form wasn't created when the order was placed with us because it already existed.
-- `appointment_pending`: An appointment was placed in Junction's system for the order, but doesn't have a scheduled date.
+- `ordered`: Junction received the order.
+- `requisition_created`: The requisition is ready.
+- `requisition_bypassed`: Junction skipped requisition creation, for example when you imported an order with an existing requisition.
+- `appointment_pending`: Junction is processing the booking. A requested time may already be on the appointment.
 - `appointment_scheduled`: An appointment was scheduled or rescheduled for the order.
-- `draw_completed`: The phlebotomy appointment was completed and the blood was drawn successfully.
+- `draw_completed`: The phlebotomist completed the blood draw.
 - `appointment_cancelled`: The appointment was cancelled by either the patient, Junction, or you.
 - `partial_results`: The laboratory has started making partial results available.
 - `completed`: The laboratory processed the blood sample and final results are available.
@@ -29,22 +22,19 @@ possible low-level statuses are:
 - `sample_error`: The collected sample was unprocessable by the lab.
 - `cancelled`: The order was cancelled by either the patient, Junction, or you.
 
-The Finite State Machine that defines the possible transitions for the low-level statuses described above is illustrated
-in the following diagram.
+The diagram shows common paths. An order with an existing requisition can skip `requisition_created`.
 
-<Frame caption="Possible state transitions for the Mobile Phlebotomy Order low-level statuses.">
-    <img src="/img/at_home_phleb_order_lifecycle.png"/>
+<Frame caption="Common order transitions for Mobile Phlebotomy.">
+    <img src="/img/at_home_phleb_order_lifecycle.png" alt="Common Mobile Phlebotomy order events" />
 </Frame>
 
-<br />
+In sandbox, advance supported orders with the dashboard or [Simulate Order](/api-reference/lab-testing/simulate-order).
 
-<Info>In **sandbox**, there is no async transition from the `ordered` state to the `requisition_created` state. This must be **manually triggered** via the **Junction Dashboard**.</Info>
-
-## Appointment lifecycle
+## Appointment Lifecycle
 
 Each appointment has both a current `status` and a normalized `event_status`. The `events` array contains the history of normalized appointment events.
 
-### Appointment status
+### Appointment Status
 
 The appointment object's `status` describes its current scheduling or provider state:
 
@@ -57,11 +47,11 @@ The appointment object's `status` describes its current scheduling or provider s
 | `completed` | The sample collection was completed. |
 | `cancelled` | The appointment was cancelled. |
 
-### Appointment event status
+### Appointment Event Status
 
 The appointment object's `event_status` and each `events[].status` use normalized lifecycle values:
 
-| Event status | Meaning |
+| Event Status | Meaning |
 | --- | --- |
 | `pending` | The appointment request is awaiting provider acknowledgment or assignment. |
 | `reserved` | The appointment is held until its requisition is created. |
@@ -72,102 +62,80 @@ The appointment object's `event_status` and each `events[].status` use normalize
 
 Not every provider produces every status. Treat both enums as non-exhaustive and handle unknown values gracefully.
 
-The Finite State Machine that defines the possible transitions for the appointment statuses described above is illustrated
-in the following diagram.
+The diagram shows a common sequence of appointment events. Use the latest appointment record to check the current status.
 
-<Frame caption="Common mobile phlebotomy appointment event-status transitions.">
-    <img src="/img/at_home_phleb_appointment_lifecycle.png"/>
+<Frame caption="Common appointment events for Mobile Phlebotomy.">
+    <img src="/img/at_home_phleb_appointment_lifecycle.png" alt="Common Mobile Phlebotomy appointment events" />
 </Frame>
 
-The events are related to a single appointment. An order can have multiple existing appointments in Junction's system, although only one appointment will be considered active
-and returned when using the [GET Appointment endpoint](/api-reference/lab-testing-at-home-phlebotomy/get-appointment).
+Each appointment has its own events. An order can have several appointments over time. [Get Mobile Phlebotomy Appointment](/api-reference/lab-testing/at-home-phlebotomy/get-appointment) returns the appointment currently linked to the order. Check its `status` to see whether it is still active.
 
-## Scheduling appointments before a requisition has been created
+## Scheduling Appointments Before a Requisition Has Been Created
 
-<Note>
-  This feature is **off by default**. You can turn it on or off for your Team in the Junction Dashboard under
-  **Team settings → General → Appointments without requisition**, or via the [PATCH Update Team endpoint](https://docs.junction.com/api-reference/org-management/team/update-team).
+Early booking is off by default. In the dashboard, open **Team settings** and select **General** to manage **Appointments without a requisition**. You can also [update the team](/api-reference/org-management/team/update-team) through the API. Handle [automatic cancellations](#auto-cancellation-of-appointments-without-requisition) before enabling it.
 
-  Before enabling it, make sure your system handles the `reserved` appointment status and Junction's
-  [auto-cancellation](https://docs.junction.com/lab/at-home-phlebotomy/order-appointment-lifecycle#auto-cancellation-of-appointments-without-requisition)
-  of appointments whose requisition isn't created within the established timeframes. If disabled, new appointment bookings
-  for orders without a requisition will be rejected.
-</Note>
+<a id="api-journey" />
 
-When this feature is enabled on your Team, you can create a Mobile Phlebotomy appointment even before the requisition has been created for
-the corresponding Order (i.e., reaching the `requisition_created` status).
+### What Happens After Booking
 
-This allows you to build an experience that can order the lab test _and_ book an appointment consecutively, without having to wait on the
-asynchronous requisition creation process that may take an indeterminate amount of time.
+For an [Appointment Ready visit](/lab/at-home-phlebotomy/service-tiers#book-a-time), the appointment can move from `pending` to `reserved` as soon as the service holds the slot. For an [Appointment Request](/lab/at-home-phlebotomy/service-tiers#request-a-visit), it stays `pending` until the service agrees on a time with the patient.
 
-### API Journey
+| What You See | What to Do |
+| --- | --- |
+| `pending` | The service hasn't confirmed a time. Wait for an [appointment update](/event-catalog/labtest.appointment.updated). |
+| `reserved` | The service has held the time while the requisition is pending. Wait for confirmation before telling the patient the visit is booked. |
+| `confirmed` | The visit is booked. Check `start_at` and `end_at`. The corresponding event status is `scheduled`. |
 
-<Steps>
-  <Step title="Creating an appointment">
-  You create an Appointment for an Order which does not yet have a requisition.
+If the requisition is ready when the service confirms the time, the appointment can skip `reserved`. When the requisition is created, the order can move through `requisition_created` and `appointment_pending` in quick succession. Once the time is confirmed, the order moves to `appointment_scheduled` and the appointment to `confirmed`. [Fetch the appointment](/api-reference/lab-testing/at-home-phlebotomy/get-appointment) to see its current state.
 
-  For an [Appointment Ready Tier](/lab/at-home-phlebotomy/service-tiers) service, the Appointment starts with the `pending` status and immediately moves to the `reserved` status.
+## Cancelling an Appointment
 
-  For an [Appointment Request Tier](/lab/at-home-phlebotomy/service-tiers) service, the Appointment starts with the `pending`
-  status. Once the service has penciled in the time slot, the Appointment moves to the `reserved` status — if the order
-  requisition still has not yet been created by then.
+[Cancel the appointment](/lab/workflow/cancelling-an-order#cancel-a-mobile-phlebotomy-appointment) to release the visit. The order stays open. To stop the lab work, [check whether you can cancel the order](/lab/workflow/cancelling-an-order#when-orders-can-be-cancelled).
 
-  <Note>
-  If the order requisition has been created on or before the time slot confirmation, the Appointment moves directly to the
-  `confirmed` status. The `reserved` status would be skipped.
-  </Note>
-  </Step>
+If a visit is cancelled before the requisition is ready, the appointment becomes `cancelled` and the order can stay `ordered`. After requisition creation, the order can move from `appointment_pending` or `appointment_scheduled` to `appointment_cancelled`.
 
-  <Step title="Waiting for Requisition Creation">
-  The requisition is being created asynchronously.
-  </Step>
+### Auto-Cancellation of Appointments Without Requisition
 
-  <Step title="Requisition has been created">
-  The requisition has now been created.
+If a reservation still lacks a requisition, Junction can cancel it when fewer than two hours remain before the visit. For orders without `activate_by`, it can also cancel the reservation when the order is more than eight hours old. The eight-hour rule doesn't apply to [scheduled orders](/lab/workflow/scheduled-orders).
 
-  For all types of Appointments:
+<a id="order-webhook-events" />
+<a id="appointment-webhook-events" />
 
-  1. The Order will move through the `requisition_created` and `appointment_pending` Order statuses in quick succession.
+<a id="home-visit-webhooks" />
 
-  You will receive two `labtest.order.updated` events, one each for the two status transitions.
+## Mobile Phlebotomy Webhooks
 
-  For all [Appointment Ready Tier](/lab/at-home-phlebotomy/service-tiers) Appointments and all the penciled
-  [Appointment Request Tier](/lab/at-home-phlebotomy/service-tiers) Appointments:
+Track the order with [order created](/event-catalog/labtest.order.created) and [order updated](/event-catalog/labtest.order.updated). Check your [partial-result notification settings](/lab/results/overview#partial-results).
 
-  1. The Order will move further to the `appointment_scheduled` Order status in quick succession.
-  2. The Appointment will move to the `confirmed` status automatically, which corresponds to the `scheduled` appointment event.
+Track the visit with [appointment created](/event-catalog/labtest.appointment.created) and [appointment updated](/event-catalog/labtest.appointment.updated). Read `data.status` for the current appointment state and `data.event_status` for the latest event.
 
-  You will additionally receive a `labtest.order.updated` event and a `labtest.appointment.updated` event for the status transition.
-  </Step>
-</Steps>
+<Accordion title="Appointment Update After a Reschedule">
 
+This excerpt shows two `scheduled` events for one appointment. The second is a reschedule. Use `data.order_id` to link the appointment to its order and `start_at` and `end_at` for the new time.
 
-## Cancelling an appointment
+```json
+{
+  "event_type": "labtest.appointment.updated",
+  "data": {
+    "id": "00000000-0000-4000-8000-000000000005",
+    "order_id": "413d7205-f8a9-42ed-aa4a-edb99e481ca0",
+    "type": "phlebotomy",
+    "status": "confirmed",
+    "event_status": "scheduled",
+    "start_at": "2027-01-15T14:00:00Z",
+    "end_at": "2027-01-15T16:00:00Z",
+    "events": [
+      {
+        "created_at": "2027-01-10T09:30:00Z",
+        "status": "scheduled"
+      },
+      {
+        "created_at": "2027-01-12T15:00:00Z",
+        "status": "scheduled"
+      }
+    ]
+  }
+}
+```
 
-If an Appointment is cancelled **before** a requisition has been created:
-
-- The Appointment will move to the `cancelled` status; and
-- There is no change to the Order, which will remain in the `ordered` status.
-
-If an Appointment is cancelled **after** a requisition has been created:
-
-1. The Appointment will move to the `cancelled` status; and
-2. The Order will move from the `appointment_pending` or `appointment_scheduled` status to the `appointment_cancelled` status.
-
-### Auto-cancellation of appointments without requisition
-
-In cases where appointments can be scheduled before a requisition has been created, the appointment will be automatically cancelled by Junction if the following happens:
-
-1. More than 8 hours have passed since the order was created, and no requisition has been received.
-2. There are fewer than 2 hours until the appointment start time, and no requisition has been received.
-
-<Note>
-  The 8-hour auto-cancellation rule does not apply to [scheduled orders](/lab/workflow/scheduled-orders#scheduled-orders).
-  Scheduled orders are fulfilled on their `activate_by` date, so Junction does not cancel their appointments based solely on
-  the fact that more than 8 hours have passed since order creation without a requisition.
-</Note>
-
-When booking an appointment with Getlabs, we strongly recommend that the appointment is booked at least 48 hours in advance to allow sufficient time for the requisition to be received and sent to the phlebotomist.
-Getlabs automatically reschedules appointments that do not have a requisition form around 24 hours before the appointment start time. They also inform the patient about the rescheduling, directly via SMS.
-Restricting the scheduling of appointments to at least 48 hours in advance allows Junction to handle the auto-cancellation of the appointment, which triggers an appointment cancelled webhook.
-You can then use this for patient communications, rather than relying on Getlabs to do so.
+</Accordion>

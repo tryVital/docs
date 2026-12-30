@@ -1,12 +1,12 @@
 ---
 title: "Create Unregistered Testkit Order"
-description: "Create or submit order testkit via the Junction API. Requires authentication with your team API key."
+description: "Order a single kit that the patient will register later."
 openapi: "POST /v3/order/testkit"
 ---
 
-<Tip>
-  Ordering many kits for one location, such as a clinic? Use the early-access [fulfillment API](/lab/testkits/fulfillments) to ship them all in a single request.
-</Tip>
+<Note>
+  A single-kit order needs an existing `user_id`. To receive unassigned inventory at one address, use [bulk kit fulfillment](/lab/testkits/fulfillments) if your team has access. [Register the kit](/api-reference/lab-testing/register-order) when you know the patient.
+</Note>
 
 <RequestExample>
 
@@ -28,9 +28,9 @@ data = client.testkit.create_order(
         second_line="Apt. 208",
         city="San Francisco",
         state="CA",
-        zip="91189",
+        zip="94105",
         country="US",
-        phone_number="+11234567890",
+        phone_number="+16025550123",
     ),
 )
 ```
@@ -52,9 +52,9 @@ const data = await client.testkit.createOrder({
         secondLine: "Apt. 208",
         city: "San Francisco",
         state: "CA",
-        zip: "91189",
+        zip: "94105",
         country: "US",
-        phoneNumber: "+11234567890",
+        phoneNumber: "+16025550123",
     },
 });
 ```
@@ -80,9 +80,9 @@ var data = client.testkit().createOrder(
                 .firstLine("123 Main St.")
                 .city("San Francisco")
                 .state("CA")
-                .zip("91189")
+                .zip("94105")
                 .country("US")
-                .phoneNumber("+11234567890")
+                .phoneNumber("+16025550123")
                 .build()
         )
         .build()
@@ -91,11 +91,12 @@ var data = client.testkit().createOrder(
 
 ```go Go
 import (
+    "fmt"
     "context"
 
-    junction "github.com/junction-api/junction-go"
-    "github.com/junction-api/junction-go/client"
-    "github.com/junction-api/junction-go/option"
+    junction "github.com/junction-api/junction-go/v3"
+    "github.com/junction-api/junction-go/v3/client"
+    "github.com/junction-api/junction-go/v3/option"
 )
 
 c := client.NewClient(
@@ -112,15 +113,15 @@ response, err := c.Testkit.CreateOrder(context.TODO(), &junction.CreateRegistrab
         SecondLine:   junction.String("Apt. 208"),
         City:         "San Francisco",
         State:        "CA",
-        Zip:          "91189",
+        Zip:          "94105",
         Country:      "US",
-        PhoneNumber:  "+11234567890",
+        PhoneNumber:  "+16025550123",
     },
 })
 if err != nil {
     return err
 }
-fmt.Printf("Received data %s\n", response)
+fmt.Printf("Order status: %s\n", response.Order.LastEvent.Status)
 ```
 
 ```bash cURL
@@ -128,6 +129,7 @@ curl --request POST \
      --url '{{BASE_URL}}/v3/order/testkit' \
      --header 'Accept: application/json' \
      --header 'x-vital-api-key: YOUR_API_KEY' \
+     --header 'Content-Type: application/json' \
      --data '
 {
     "user_id": "63661a2b-2bb3-4125-bb1a-b590f64f057f",
@@ -138,9 +140,9 @@ curl --request POST \
       "second_line": "Apt. 208",
       "city": "San Francisco",
       "state": "CA",
-      "zip": "91189",
+      "zip": "94105",
       "country": "US",
-      "phone_number": "+1123456789"
+      "phone_number": "+16025550123"
     }
 }
 '
@@ -150,56 +152,40 @@ curl --request POST \
 
 <ResponseExample>
 
-```json Response
+```json Response Excerpt
 {
-"order": {
+  "order": {
     "id": "96edc6ef-3b2c-412b-b9e5-96f361f93aec",
-    "team_id": "b080b20c-e162-4cf1-9c7d-8faee72ee08e",
-    "user_id": "9f1e094e-1641-466b-b668-d4d3300e569f",
-    "shipping_details": {
-      "receiver_name": "John Doe",
-      "first_line": "123 Main St.",
-      "second_line": "Apt. 208",
-      "city": "San Francisco",
-      "state": "CA",
-      "zip": "91189",
-      "country": "United States",
-      "phone_number": "+11234567890"
-    },
-    "details": {
-      "type": "testkit",
-      "data": {
-        "id": "a655f0e4-6405-4a1d-80b7-66f06c2108a7",
-        "created_at": "2020-01-01T00:00:00Z",
-        "updated_at": "2020-01-01T00:00:00Z"
-      }
-    },
+    "user_id": "63661a2b-2bb3-4125-bb1a-b590f64f057f",
     "lab_test": {
-      "name": "Lipids Panel",
-      "description": "Cholesterol test",
+      "id": "5b41f610-ebc5-4803-8f0c-a61c3bdc7faf",
+      "version": 1,
       "method": "testkit"
     },
-    "sample_id": "123456789",
-    "health_insurance_id": "7695cc28-f9e5-400d-95d2-ec7d9ec580df",
-    "notes": "This is a note",
-    "created_at": "2020-01-01T00:00:00Z",
-    "updated_at": "2020-01-01T00:00:00Z",
-    "status": "received",
+    "details": {
+      "type": "testkit"
+    },
+    "sample_id": "123123123",
     "events": [
       {
         "id": 1,
-        "created_at": "2022-01-01T00:00:00Z",
+        "created_at": "2027-01-12T12:00:00Z",
         "status": "received.testkit.ordered"
       },
       {
         "id": 2,
-        "created_at": "2022-01-02T00:00:00Z",
+        "created_at": "2027-01-12T13:00:00Z",
         "status": "received.testkit.awaiting_registration"
       }
-    ]
+    ],
+    "last_event": {
+      "id": 2,
+      "created_at": "2027-01-12T13:00:00Z",
+      "status": "received.testkit.awaiting_registration"
+    }
   },
-  "status": "string",
-  "message": "string"
+  "status": "success",
+  "message": "Order created successfully"
 }
 ```
 

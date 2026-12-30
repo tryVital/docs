@@ -1,6 +1,6 @@
 ---
 title: "Import Order"
-description: "Create or submit order import via the Junction API. Requires authentication with your team API key."
+description: "Import an order placed outside Junction so you can track it and receive results."
 openapi: "POST /v3/order/import"
 ---
 
@@ -9,9 +9,13 @@ import FeatureBeta from '/snippets/feature-beta.mdx';
 <FeatureBeta />
 
 <Note>
-Patient name fields (`first_name`, `last_name`) must follow specific validation rules due to lab restrictions. See [Patient Name Validation](/lab/workflow/order-requirements#patient-name-validation) for complete details.
+Follow the [patient name requirements](/lab/workflow/order-requirements#patient-name-validation) for `first_name` and `last_name`.
 </Note>
 
+
+<Note>
+  Use a valid lab test ID, the lab's sample ID, and the ordering physician's details. Set `lab_test_id`, `physician_first_name`, `physician_last_name`, and `physician_npi` before running the Python example. See [Import an Existing Order](/lab/workflow/importing-order).
+</Note>
 
 <RequestExample>
 
@@ -27,16 +31,20 @@ client = Junction(
 data = client.lab_tests.import_order(
     user_id="63661a2b-2bb3-4125-bb1a-b590f64f057f",
     billing_type=Billing.CLIENT_BILL,
-    order_set=OrderSetRequest(lab_test_ids=[]),
+    order_set=OrderSetRequest(lab_test_ids=[lab_test_id]),
     collection_method=LabTestCollectionMethod.WALK_IN_TEST,
-    physician=PhysicianCreateRequest(first_name="Jane", last_name="Doe", npi=""),
+    physician=PhysicianCreateRequest(
+        first_name=physician_first_name,
+        last_name=physician_last_name,
+        npi=physician_npi,
+    ),
     patient_details=PatientDetailsWithValidation(
         first_name="John",
         last_name="Doe",
-        dob="2020-01-01",
+        dob="1990-01-01",
         gender=Gender.MALE,
-        phone_number="+1123456789",
-        email="email@email.com",
+        phone_number="+16025550123",
+        email="john@example.com",
     ),
     patient_address=PatientAddress(
         receiver_name="John Doe",
@@ -44,7 +52,7 @@ data = client.lab_tests.import_order(
         second_line="Apt. 208",
         city="San Francisco",
         state="CA",
-        zip="91189",
+        zip="94105",
         country="US",
     ),
     sample_id="1234567890",
@@ -63,21 +71,21 @@ const data = await client.labTests.importOrder({
     userId: "63661a2b-2bb3-4125-bb1a-b590f64f057f",
     billingType: "client_bill",
     orderSet: {
-        labTestIds: [],
+        labTestIds: ["<lab_test_id>"],
     },
     collectionMethod: "walk_in_test",
     physician: {
         firstName: "Jane",
         lastName: "Doe",
-        npi: "",
+        npi: "<physician_npi>",
     },
     patientDetails: {
         firstName: "John",
         lastName: "Doe",
-        dob: "2020-01-01",
+        dob: "1990-01-01",
         gender: "male",
-        phoneNumber: "+1123456789",
-        email: "email@email.com",
+        phoneNumber: "+16025550123",
+        email: "john@example.com",
     },
     patientAddress: {
         receiverName: "John Doe",
@@ -85,7 +93,7 @@ const data = await client.labTests.importOrder({
         secondLine: "Apt. 208",
         city: "San Francisco",
         state: "CA",
-        zip: "91189",
+        zip: "94105",
         country: "US",
     },
     sampleId: "1234567890",
@@ -113,16 +121,16 @@ var data = client.labTests().importOrder(
     ImportOrderBody.builder()
         .userId("63661a2b-2bb3-4125-bb1a-b590f64f057f")
         .billingType(Billing.CLIENT_BILL)
-        .orderSet(OrderSetRequest.builder().build())
+        .orderSet(OrderSetRequest.builder().labTestIds(java.util.List.of("<lab_test_id>")).build())
         .collectionMethod(LabTestCollectionMethod.WALK_IN_TEST)
         .patientDetails(
             PatientDetailsWithValidation.builder()
                 .firstName("John")
                 .lastName("Doe")
-                .dob("2020-01-01")
+                .dob("1990-01-01")
                 .gender(Gender.MALE)
-                .phoneNumber("+1123456789")
-                .email("email@email.com")
+                .phoneNumber("+16025550123")
+                .email("john@example.com")
                 .build()
         )
         .patientAddress(
@@ -131,7 +139,7 @@ var data = client.labTests().importOrder(
                 .firstLine("123 Main St.")
                 .city("San Francisco")
                 .state("CA")
-                .zip("91189")
+                .zip("94105")
                 .country("US")
                 .build()
         )
@@ -140,7 +148,7 @@ var data = client.labTests().importOrder(
             PhysicianCreateRequest.builder()
                 .firstName("Jane")
                 .lastName("Doe")
-                .npi("")
+                .npi("<physician_npi>")
                 .build()
         )
         .build()
@@ -149,11 +157,12 @@ var data = client.labTests().importOrder(
 
 ```go Go
 import (
+    "fmt"
     "context"
 
-    junction "github.com/junction-api/junction-go"
-    "github.com/junction-api/junction-go/client"
-    "github.com/junction-api/junction-go/option"
+    junction "github.com/junction-api/junction-go/v3"
+    "github.com/junction-api/junction-go/v3/client"
+    "github.com/junction-api/junction-go/v3/option"
 )
 
 c := client.NewClient(
@@ -164,20 +173,20 @@ c := client.NewClient(
 response, err := c.LabTests.ImportOrder(context.TODO(), &junction.ImportOrderBody{
     UserId:           "63661a2b-2bb3-4125-bb1a-b590f64f057f",
     BillingType:      junction.BillingClientBill,
-    OrderSet:         &junction.OrderSetRequest{},
+    OrderSet:         &junction.OrderSetRequest{LabTestIds: []string{"<lab_test_id>"}},
     CollectionMethod: junction.LabTestCollectionMethodWalkInTest,
     Physician: &junction.PhysicianCreateRequest{
-        FirstName: junction.String("Jane"),
-        LastName:  junction.String("Doe"),
-        Npi:       "",
+        FirstName: "Jane",
+        LastName:  "Doe",
+        Npi:       "<physician_npi>",
     },
     PatientDetails: &junction.PatientDetailsWithValidation{
         FirstName:   "John",
         LastName:    "Doe",
-        Dob:         "2020-01-01",
+        Dob:         "1990-01-01",
         Gender:      junction.GenderMale,
-        PhoneNumber: "+1123456789",
-        Email:       "email@email.com",
+        PhoneNumber: "+16025550123",
+        Email:       "john@example.com",
     },
     PatientAddress: &junction.PatientAddress{
         ReceiverName: "John Doe",
@@ -185,7 +194,7 @@ response, err := c.LabTests.ImportOrder(context.TODO(), &junction.ImportOrderBod
         SecondLine:   junction.String("Apt. 208"),
         City:         "San Francisco",
         State:        "CA",
-        Zip:          "91189",
+        Zip:          "94105",
         Country:      "US",
     },
     SampleId: "1234567890",
@@ -193,94 +202,47 @@ response, err := c.LabTests.ImportOrder(context.TODO(), &junction.ImportOrderBod
 if err != nil {
     return err
 }
-fmt.Printf("Received data %s\n", response)
+fmt.Printf("Order status: %s\n", response.Order.LastEvent.Status)
 ```
 
 </RequestExample>
 
 <ResponseExample>
 
-```json Response
+```json Response Excerpt
 {
-    "order": {
-        "user_id": "7ea94b27-a536-461f-ac4b-1c26c854d180",
-        "id": "d3ec7ac7-2584-4254-9709-fc61d80635c4",
-        "team_id": "59d4dfa1-e7c8-4d96-af15-74ca5ac5d189",
-        "patient_details": {
-            "first_name": "John",
-            "last_name": "Doe",
-            "dob": "1990-01-01T00:00:00+00:00",
-            "gender": "male",
-            "phone_number": "+11231234123",
-            "email": "john@example.com"
-        },
-        "patient_address": {
-            "receiver_name": "John Doe",
-            "first_line": "123 Main Street",
-            "second_line": null,
-            "city": "New York",
-            "state": "NY",
-            "zip": "12345",
-            "country": "US",
-            "phone_number": "+11231234123"
-        },
-        "lab_test": {
-            "id": "d0b479ec-afcc-4763-985c-4e23f17149f5",
-            "slug": "59d4dfa1-testosterone",
-            "name": "Testosterone",
-            "sample_type": "serum",
-            "method": "at_home_phlebotomy",
-            "price": 0.0,
-            "is_active": true,
-            "status": "active",
-            "fasting": false,
-            "lab": null,
-            "markers": null,
-            "is_delegated": false,
-            "auto_generated": false
-        },
-        "details": {
-            "type": "at_home_phlebotomy",
-            "data": {
-                "id": "21cb5e3f-25e3-443d-9fee-272de1393310",
-                "appointment_id": null,
-                "created_at": "2025-03-20T13:07:32+00:00",
-                "updated_at": "2025-03-20T13:07:32+00:00"
-            }
-        },
-        "sample_id": "1234567890",
-        "notes": null,
-        "created_at": "2025-03-20T13:07:32+00:00",
-        "updated_at": "2025-03-20T13:07:32+00:00",
-        "events": [
-            {
-                "id": 74769,
-                "created_at": "2025-03-20T13:07:32+00:00",
-                "status": "received.at_home_phlebotomy.ordered"
-            },
-            {
-                "id": 74770,
-                "created_at": "2025-03-20T13:07:32+00:00",
-                "status": "received.at_home_phlebotomy.requisition_bypassed"
-            }
-        ],
-        "status": "received",
-        "physician": {
-            "first_name": "Jane",
-            "last_name": "Doe",
-            "npi": "123"
-        },
-        "health_insurance_id": null,
-        "requisition_form_url": null,
-        "priority": false,
-        "shipping_details": null,
-        "activate_by": null,
-        "passthrough": null,
-        "billing_type": "client_bill",
-        "icd_codes": null
+  "order": {
+    "id": "413d7205-f8a9-42ed-aa4a-edb99e481ca0",
+    "user_id": "63661a2b-2bb3-4125-bb1a-b590f64f057f",
+    "lab_test": {
+      "id": "5b41f610-ebc5-4803-8f0c-a61c3bdc7faf",
+      "version": 1,
+      "method": "walk_in_test"
     },
-    "status": "success",
-    "message": "Order created successfully"
+    "details": {
+      "type": "walk_in_test"
+    },
+    "sample_id": "1234567890",
+    "events": [
+      {
+        "id": 1,
+        "created_at": "2027-01-12T12:00:00Z",
+        "status": "received.walk_in_test.ordered"
+      },
+      {
+        "id": 2,
+        "created_at": "2027-01-12T13:00:00Z",
+        "status": "received.walk_in_test.requisition_bypassed"
+      }
+    ],
+    "last_event": {
+      "id": 2,
+      "created_at": "2027-01-12T13:00:00Z",
+      "status": "received.walk_in_test.requisition_bypassed"
+    }
+  },
+  "status": "success",
+  "message": "Order created successfully"
 }
 ```
 

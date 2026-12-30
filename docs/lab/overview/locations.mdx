@@ -1,13 +1,15 @@
 ---
-title: "Find Patient Service Centers"
+title: "Find a Service Center"
 description: "Find supported Patient Service Centers for walk-in collection using the Area Info and PSC Info endpoints."
 ---
 
 A Patient Service Center (PSC) is a partner laboratory location where staff can collect a sample for a walk-in order. Find a PSC belonging to the same laboratory as the test being ordered.
 
-## 1. Check coverage
+## 1. Check Coverage
 
 Call the [Area Info endpoint](/api-reference/lab-testing/area-info) with the patient's ZIP code. The `central_labs` response identifies laboratories with nearby PSCs, the search radius, and the capabilities available within that radius.
+
+In this example, Labcorp (`lab_id` 27) has five service centers within 25 miles of ZIP code `85004`. Use `lab_id` to look up the individual locations, then check which ones offer the service the patient needs.
 
 ```json
 {
@@ -17,18 +19,31 @@ Call the [Area Info endpoint](/api-reference/lab-testing/area-info) with the pat
       "patient_service_centers": {
         "within_radius": 5,
         "radius": "25",
-        "capabilities": ["stat", "appointment_scheduling_with_lab"]
+        "capabilities": [
+          "stat",
+          "appointment_scheduling_via_junction"
+        ],
+        "appointment_with_vital": true
       },
-      "supported_bill_types": ["client_bill"],
+      "supported_bill_types": [
+        "client_bill"
+      ],
       "lab_id": 27
     }
   }
 }
 ```
 
-## 2. Retrieve locations
+## 2. Retrieve Locations
 
-Call the [PSC Info endpoint](/api-reference/lab-testing/psc-info) to retrieve addresses, operating hours, distance, site codes, and capabilities for individual locations.
+| When | Request | Inputs |
+| --- | --- | --- |
+| Before creating the order | [Get PSC Info](/api-reference/lab-testing/psc-info) | Send `zip_code` and `lab_id`. |
+| Once you have an order | [Get Order PSC Info](/api-reference/lab-testing/order-psc-info) | Send the order ID. Junction uses the patient's ZIP code and the order's lab. |
+
+Read `patient_service_centers`. Check the address, opening hours, and `supported_bill_types` for each location. `distance` is in whole miles. Keep `site_code` to [look up available appointments](/api-reference/lab-testing/psc-scheduling/appointment-psc-availability) at the selected site.
+
+<Accordion title="Example Location Returned by PSC Info">
 
 ```json
 {
@@ -37,26 +52,35 @@ Call the [PSC Info endpoint](/api-reference/lab-testing/psc-info) to retrieve ad
   "patient_service_centers": [
     {
       "metadata": {
-        "name": "LABCORP",
+        "name": "Example service center",
         "state": "AZ",
         "city": "Phoenix",
-        "zip_code": "85006",
-        "first_line": "1300 N 12th St",
-        "second_line": "Ste 300",
-        "phone_number": "480-878-3988",
+        "zip_code": "85004",
+        "first_line": "100 Example Street",
         "hours": null
       },
-      "distance": 25,
-      "site_code": "ABC",
-      "capabilities": ["appointment_scheduling_with_lab"]
+      "site_code": "EX123",
+      "location": {
+        "lng": -112.07,
+        "lat": 33.45
+      },
+      "distance": 4,
+      "supported_bill_types": [
+        "client_bill"
+      ],
+      "capabilities": [
+        "appointment_scheduling_via_junction"
+      ]
     }
   ]
 }
 ```
 
+</Accordion>
+
 If `hours` is `null`, direct the patient to confirm operating hours with the laboratory before visiting.
 
-## Scheduling capabilities
+## Scheduling Capabilities
 
 | Capability | Meaning |
 | --- | --- |
@@ -65,4 +89,4 @@ If `hours` is `null`, direct the patient to confirm operating hours with the lab
 
 If neither capability is present, the location either does not offer appointments or its scheduling availability is unknown. Appointments are not required for most walk-in collections.
 
-To book an appointment at a supported Quest or Labcorp location through Junction, continue to [Schedule PSC Appointments](/lab/walk-in/psc-appointment-scheduling).
+To book an appointment at a supported Quest or Labcorp location through Junction, continue to [Book or Change a PSC Visit](/lab/walk-in/psc-appointment-scheduling).

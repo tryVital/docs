@@ -1,24 +1,24 @@
 ---
-title: "Advanced PSC Scheduling Options"
+title: "Advanced PSC Booking"
 description: "Use cached availability, idempotent booking, and asynchronous confirmation for PSC appointments."
 ---
 
-These options help integrations manage provider latency and safely retry appointment requests. Availability depends on your Team configuration.
+Use these options when your team needs to reserve a time before the requisition is ready, reuse availability, or wait for confirmation. An available slot can be taken before you book it.
 
-## Cached availability
+## Cached Availability
 
-Junction maintains an availability cache containing the next 21 days of availability for supported locations. Each location is refreshed every five minutes on average.
+Junction refreshes availability for supported locations about every five minutes. Each refresh covers the next 21 days for Quest and 14 days for Labcorp, including today.
 
-[PSC Appointment Availability](/api-reference/lab-testing/psc-scheduling/appointment-psc-availability) uses the cache by default for providers that support it (Quest, Sonora Quest, and Labcorp). Junction serves cached availability when:
+[Check PSC Appointment Availability](/api-reference/lab-testing/psc-scheduling/appointment-psc-availability) uses cached times by default for Quest, Sonora Quest, and Labcorp. Junction first checks for entries from the past 15 minutes.
 
-1. Every requested location has a cache entry.
-2. Each entry is less than 15 minutes old.
+- For Quest and Sonora Quest, the cache needs an entry for each requested location.
+- For Labcorp, entries must also cover the requested date range.
 
-If the cache cannot fulfill the request, Junction requests availability from the PSC appointment provider. Set `allow_stale` to `false` to always request live availability from the provider.
+If coverage is incomplete, Junction requests availability from the lab. If the lab times out, the response can include older cached times. Set `allow_stale` to `false` to request live availability only.
 
 Cached availability gives a faster response, but a displayed slot may have recently changed. Always handle slot conflicts when the patient books.
 
-## Idempotent booking
+## Idempotent Booking
 
 Provide an `X-Idempotency-Key` header when calling [Book PSC Appointment](/api-reference/lab-testing/psc-scheduling/appointment-psc-booking). Requests with the same key within the 14-day retention window return the response saved for the original request.
 
@@ -28,20 +28,70 @@ Use an idempotency key when retrying after a connection error or timeout. The or
   The saved response does not change when the appointment changes later. If the original response contains a `pending` appointment that later becomes `confirmed`, a retry with the same key still returns the original `pending` response. Retrieve the appointment or process its webhooks to obtain the current state.
 </Note>
 
-## Asynchronous confirmation
+## Asynchronous Confirmation
 
-By default, booking returns an error when the PSC appointment provider does not acknowledge the request within the synchronous request window. With asynchronous confirmation enabled, Junction waits for `sync_confirmation_timeout_millisecond` and then:
+By default, booking returns an error if the lab doesn't respond in time. Set `async_confirmation` to `true` in the booking request to let Junction keep trying in the background. Junction waits for `sync_confirmation_timeout_millisecond` and then:
 
 - Returns a `reserved` or `confirmed` appointment if the provider responds in time.
 - Creates and returns a `pending` appointment if the provider has not responded.
 
-For a pending appointment, Junction retries in the background until `async_confirmation_timeout_millisecond` elapses. The appointment then transitions to `confirmed` or `cancelled`, depending on the provider response.
+For a `pending` appointment, Junction keeps trying until the lab responds or `async_confirmation_timeout_millisecond` elapses. Check the next appointment update for a reservation, confirmation, or cancellation.
 
 Subscribe to `labtest.appointment.updated` to receive these transitions. Do not present a pending appointment to the patient as confirmed.
 
-The supported configuration ranges are:
+These optional timeouts are in milliseconds. Set them only when `async_confirmation` is `true`.
 
 | Setting | Default | Range |
 | --- | --- | --- |
-| `sync_confirmation_timeout_millisecond` | 2.5 seconds | 1–10 seconds |
-| `async_confirmation_timeout_millisecond` | 15 minutes | 1 minute–48 hours |
+| `sync_confirmation_timeout_millisecond` | `2500` (2.5 seconds) | `1000`–`10000` (1–10 seconds) |
+| `async_confirmation_timeout_millisecond` | `900000` (15 minutes) | `60000`–`172800000` (1 minute–48 hours) |
+
+## Booking Before a Requisition Is Ready
+
+First handle `reserved` in your integration. This status means Junction is holding a slot. Wait for `confirmed` before telling the patient the visit is confirmed.
+
+Early booking is off by default. In the dashboard, open **Team settings**, select **General**, and enable **Appointments without a requisition**. You can also [update the team](/api-reference/org-management/team/update-team).
+
+### Reserve a Time
+
+<Steps>
+  <Step title="Book the Appointment">
+    If the lab holds the slot before the requisition is ready, the appointment starts as `reserved`.
+
+    <Note>
+      If the requisition is ready when the lab confirms the slot, the appointment can skip `reserved` and move directly to `confirmed`.
+    </Note>
+  </Step>
+  <Step title="Wait for the Requisition">
+    Junction creates the requisition in the background. Keep the appointment marked as reserved until you receive confirmation.
+  </Step>
+  <Step title="Check the Updates">
+    1. The order moves through `requisition_created`, `appointment_pending`, and `appointment_scheduled` in quick succession. Expect one `labtest.order.updated` event for each change.
+    2. The appointment moves to `confirmed`. The `labtest.appointment.updated` event shows `status: confirmed` and `event_status: scheduled`.
+  </Step>
+</Steps>
+
+### When a Reservation Can Be Cancelled
+
+If the requisition is still missing, Junction can cancel an upcoming reservation when either condition applies.
+
+- More than eight hours have passed since you created the order. This condition doesn't apply to [scheduled orders](/lab/workflow/scheduled-orders).
+- Fewer than two hours remain before the appointment. This condition applies to scheduled orders too.
+
+Use [appointment updates](/event-catalog/labtest.appointment.updated) to check the outcome. Cancellation of a reservation doesn't cancel the order.
+
+## Arizona Appointments
+
+If your team supports Sonora Quest in Arizona, a new booking starts as `reserved`. This reservation uses a separate confirmation window. If the lab hasn't confirmed it after about 40 minutes, Junction can cancel the reservation. Listen for [appointment updates](/event-catalog/labtest.appointment.updated) and check the order separately.
+
+### Appointment Confirmation
+
+Once Sonora Quest confirms the appointment, the order can move through `appointment_pending` and `appointment_scheduled` in quick succession. The appointment moves to `confirmed`, which corresponds to the `scheduled` appointment event.
+
+### Appointment Booking Failure
+
+If booking fails or the reservation expires, the appointment moves to `cancelled`. Junction sends a `labtest.appointment.updated` event for the cancellation. The order remains in its previous state.
+
+### Cancellation and Rescheduling
+
+To change or cancel a confirmed visit, the patient must use the link in the Sonora Quest email. Junction can't change these appointments.

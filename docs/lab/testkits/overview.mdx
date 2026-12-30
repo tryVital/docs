@@ -1,29 +1,29 @@
 ---
-title: "Overview"
-description: "Understand how patients receive, collect, and return an at-home test kit for laboratory processing."
+title: "Choose a Kit Workflow"
+description: "Learn how patients receive a kit, collect their own sample, and mail it to the laboratory."
 ---
 
-With an at-home test kit, Junction ships collection materials to the patient. The patient collects their sample by following the kit instructions and returns it to the laboratory by mail.
+With Testkits, patients collect their own samples and mail them to the laboratory. If a phlebotomist will visit the patient to collect the sample, choose [Mobile Phlebotomy](/lab/at-home-phlebotomy/overview).
 
-Junction supports both registered test kits, which are associated with a patient before shipment, and registrable test kits, which are associated with a patient when the kit is activated.
+Junction supports both registered testkits, which are associated with a patient before shipment, and registrable testkits, which are associated with a patient when the kit is activated.
 
-## How it works
+## How It Works
 
-1. Place an order through the Junction Dashboard or the [Create Order endpoint](/api-reference/lab-testing/create-order).
+1. Place an order in the dashboard or through the API. For a standard [Create Order](/api-reference/lab-testing/create-order) request, pass one Testkit panel ID in `order_set.lab_test_ids` and omit `collection_method`. For a [registrable kit](/lab/workflow/order-registrable-testkit), use [Create Unregistered Testkit Order](/api-reference/lab-testing/create-unregistered-order).
 2. Junction validates the order and prepares the kit for shipment to the provided address.
 3. The patient receives the kit and, for a registrable kit, completes [patient registration](/lab/workflow/order-registrable-testkit).
 4. The patient follows the collection instructions and returns the sample using the supplied packaging.
 5. The laboratory receives and processes the sample.
-6. Junction makes results available as structured data and a PDF. See [Result Formats](/lab/results/result-formats).
+6. Retrieve the structured results and, if the lab provides one, the PDF report. See [Read Result Fields](/lab/results/result-formats).
 
-## What to plan for
+## What to Plan For
 
 - **Kit type:** Decide whether the kit should be registered to a known patient before shipment or registered after it reaches the recipient.
 - **Patient registration:** Junction cannot provide results for a registrable kit until a patient registers it.
-- **Shipping:** Track both outbound kit delivery and the sample's return to the laboratory. See the [At-Home Test Kit Order Lifecycle](/lab/testkits/order-lifecycle).
-- **Patient communications:** At-home test kit lifecycle updates use SMS, and Junction can also email the patient when results finish processing. See [Patient Communications](/lab/workflow/communications#at-home-test-kits).
+- **Shipping:** Track both outbound kit delivery and the sample's return to the laboratory. See [Track a Testkit](/lab/testkits/order-lifecycle).
+- [Check which shipping, reminder, and results messages patients can receive](/lab/workflow/patient-messages#testkits).
 
-## Kit components
+## Kit Components
 
 Kit contents depend on the test and collection method. A kit may include:
 
@@ -34,14 +34,11 @@ Kit contents depend on the test and collection method. A kit may include:
 
 To discuss custom kit components, [contact Junction support](/home/getting-support).
 
-<Frame caption="Example of an at-home test kit.">
-  <img src="/img/wyndly.png" />
-</Frame>
 
-## Related guides
+## Related Guides
 
-- [At-Home Test Kit Order Lifecycle](/lab/testkits/order-lifecycle)
-- [Registrable Test Kits](/lab/workflow/order-registrable-testkit)
-- [Proxy and Inventory Workflows for Registrable Test Kits](/lab/workflow/registrable-testkit-proxy-inventory-workflows)
-- [Ordering Multiple Registrable Test Kits](/lab/testkits/fulfillments)
-- [At-Home Test Kit Webhooks](/lab/testkits/webhooks)
+- [Track a Testkit](/lab/testkits/order-lifecycle)
+- [Register a Kit](/lab/workflow/order-registrable-testkit)
+- [Assign Kits From Inventory](/lab/workflow/registrable-testkit-proxy-inventory-workflows)
+- [Fulfill Kits in Bulk](/lab/testkits/fulfillments)
+- [Testkit Webhooks](/lab/testkits/order-lifecycle#testkit-webhooks)
